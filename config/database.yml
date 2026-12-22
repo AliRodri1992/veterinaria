@@ -1,0 +1,51 @@
+default: &default
+  adapter: postgresql
+  encoding: utf8
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 10} %>
+  username: <%= ENV['POSTGRES_USER'] %>
+  password: <%= ENV['POSTGRES_PASSWORD'] %>
+  host: <%= ENV['POSTGRES_HOST'] || 'db' %>
+  port: <%= ENV['POSTGRES_PORT'] || 5432 %>
+
+
+development:
+  <<: *default
+  database: <%= ENV['POSTGRES_DB'] %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("POSTGRES_DB_TEST", "veterinaria_test") %>
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: <%= ENV.fetch("POSTGRES_DB", "veterinaria_production") %>
+  cache:
+    <<: *primary_production
+    database: <%= ENV.fetch("POSTGRES_DB_CACHE", "veterinaria_production_cache") %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: <%= ENV.fetch("POSTGRES_DB_QUEUE", "veterinaria_production_queue") %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: <%= ENV.fetch("POSTGRES_DB_CABLE", "veterinaria_production_cable") %>
+    migrations_paths: db/cable_migrate
+
+staging:
+  primary: &primary_staging
+    <<: *default
+    database: <%= ENV.fetch("POSTGRES_DB", "veterinaria_staging") %>
+  cache:
+    <<: *primary_staging
+    database: <%= ENV.fetch("POSTGRES_DB_CACHE", "veterinaria_staging_cache") %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_staging
+    database: <%= ENV.fetch("POSTGRES_DB_QUEUE", "veterinaria_staging_queue") %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_staging
+    database: <%= ENV.fetch("POSTGRES_DB_CABLE", "veterinaria_staging_cable") %>
+    migrations_paths: db/cable_migrate
