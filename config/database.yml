@@ -1,3 +1,13 @@
+<%# Rails parses all environments at once. Apply POSTGRES_DB only to the active one. %>
+<%
+  database_name = lambda do |environment|
+    default = "veterinaria_#{environment}"
+    Rails.env == environment ? ENV.fetch("POSTGRES_DB", default) : default
+  end
+
+  raise "Development cannot use a test database" if database_name.call("development").end_with?("_test")
+  raise "POSTGRES_DB must end in _test for tests" unless database_name.call("test").end_with?("_test")
+%>
 default: &default
   adapter: postgresql
   encoding: utf8
@@ -10,16 +20,16 @@ default: &default
 
 development:
   <<: *default
-  database: <%= ENV['POSTGRES_DB'] %>
+  database: <%= database_name.call("development") %>
 
 test:
   <<: *default
-  database: <%= ENV.fetch("POSTGRES_DB_TEST", "veterinaria_test") %>
+  database: <%= database_name.call("test") %>
 
 production:
   primary: &primary_production
     <<: *default
-    database: <%= ENV.fetch("POSTGRES_DB", "veterinaria_production") %>
+    database: <%= database_name.call("production") %>
   cache:
     <<: *primary_production
     database: <%= ENV.fetch("POSTGRES_DB_CACHE", "veterinaria_production_cache") %>
@@ -36,7 +46,7 @@ production:
 staging:
   primary: &primary_staging
     <<: *default
-    database: <%= ENV.fetch("POSTGRES_DB", "veterinaria_staging") %>
+    database: <%= database_name.call("staging") %>
   cache:
     <<: *primary_staging
     database: <%= ENV.fetch("POSTGRES_DB_CACHE", "veterinaria_staging_cache") %>

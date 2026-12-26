@@ -118,6 +118,8 @@ plantillas/
 
 *.example
 !.env.example
+!.env.development.example
+!.env.test.example
 
 # Development-only Active Record Encryption keys (never commit)
 /config/financial_encryption.local.json

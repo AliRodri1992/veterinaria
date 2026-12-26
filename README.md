@@ -1,18 +1,24 @@
 # Veterinaria
 
-Rails 8.1, Ruby 3.3.14, PostgreSQL 16 y Node.js 24.14.1. Para trabajar en local basta con Docker y Docker Compose v2.20 o posterior.
+Rails 8.1, Ruby 3.3.14, PostgreSQL 16 y Node.js 24.14.1. Para trabajar en local basta con Docker y Docker Compose v2.24 o posterior.
 
 ## Desarrollo
 
-Desde la raíz del repositorio, copia la plantilla solo si aún no existe un archivo local.
+Desde la raíz del repositorio, copia las plantillas sin sobrescribir tus archivos locales.
 
 ```sh
 cp -n .env.example .env
+cp -n .env.development.example .env.development
+cp -n .env.test.example .env.test
 docker compose up --build --wait web
 curl -fsS http://localhost:3000/up
 ```
 
 Abre [la página de salud](http://localhost:3000/up). La aplicación todavía no define una ruta raíz. Si el puerto está ocupado, cambia WEB_PORT en .env y ajusta la URL. PostgreSQL solo se expone en la red interna. El usuario y la contraseña de la plantilla son exclusivos para desarrollo y se aplican al inicializar el volumen por primera vez.
+
+Compose carga `.env.development` en `web` y `db`, y `.env.test` en `test`. Si faltan los archivos locales, usa las plantillas versionadas. Ambos entornos comparten servidor, usuario y contraseña. Define `POSTGRES_DB=veterinaria_development` en desarrollo y `POSTGRES_DB=veterinaria_test` en pruebas. Reserva el sufijo `_test` para pruebas. Deja solo los ajustes comunes como `WEB_PORT` en `.env`.
+
+Para ejecutar pruebas usa el servicio `test`. El servicio `web` recibe las variables de desarrollo y Rails rechaza ese nombre de base al cambiar al entorno de pruebas.
 
 El servicio web monta el código local, prepara la base de datos y compila CSS. Para recompilar al editar SCSS, ejecuta en otra terminal:
 
