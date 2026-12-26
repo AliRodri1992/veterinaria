@@ -42,7 +42,7 @@ El servicio test usa una copia del código incluida en la imagen. Reconstruye la
 docker compose run --build --rm test
 ```
 
-La suite prepara veterinaria_test y ejecuta Rails y RSpec con Chromium sin interfaz gráfica. Reserva una base que termine en _test exclusivamente para las pruebas. DatabaseCleaner revierte las transacciones y borra los datos de prueba tras los ejemplos con JavaScript. La cobertura queda en coverage/index.html y las capturas de fallos en tmp/screenshots/.
+La suite prepara veterinaria_test y ejecuta RSpec con Chromium sin interfaz gráfica. Reserva una base que termine en _test exclusivamente para las pruebas. DatabaseCleaner revierte las transacciones y borra los datos de prueba tras los ejemplos con JavaScript. La cobertura queda en coverage/index.html y las capturas de fallos en tmp/screenshots/.
 
 Para ejecutar controles individuales con web en marcha:
 
@@ -65,7 +65,7 @@ Después de cambiar el Gemfile, reconstruye el servicio con `docker compose up -
 
 ```sh
 docker compose exec web bin/rubocop
-docker compose exec web bin/rubocop spec test
+docker compose exec web bin/rubocop spec
 docker compose exec web bin/rubocop -a
 ```
 
@@ -73,5 +73,4 @@ El último comando aplica las correcciones que RuboCop clasifica como seguras. R
 
 - Mantén las líneas en 120 caracteres y los métodos en 15 líneas como máximo. El límite de complejidad ciclomática es 7 y se permiten hasta 4 parámetros posicionales.
 - En RSpec, limita cada ejemplo a 10 líneas y 2 expectativas. Evita ejemplos enfocados, pendientes o sin expectativas, y usa dobles verificados.
-- En Minitest, incluye aserciones y agrupa hasta 3 por prueba. Usa la aserción específica para cada comparación.
 - Si una regla requiere una excepción, limita la directiva a la sección afectada y documenta el motivo. No se excluyen directorios completos de pruebas del análisis.

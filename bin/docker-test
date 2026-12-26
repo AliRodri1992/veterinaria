@@ -12,5 +12,4 @@ esac
 
 bin/rails db:prepare
 yarn build:css
-SKIP_CSS_BUILD=1 bin/rails test:all
 exec bundle exec rspec

@@ -50,7 +50,7 @@ jobs:
           docker compose build web
       - name: Check PostgreSQL and Rails health
         run: docker compose up --no-build --wait --wait-timeout 180 web
-      - name: Run Rails and RSpec against PostgreSQL
+      - name: Run RSpec against PostgreSQL
         run: docker compose run --rm test
       - name: Show startup logs on failure
         if: failure()

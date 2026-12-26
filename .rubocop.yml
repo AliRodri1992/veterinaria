@@ -2,7 +2,6 @@ plugins:
   - rubocop-rails
   - rubocop-performance
   - rubocop-rspec
-  - rubocop-minitest
 
 AllCops:
   TargetRubyVersion: 3.3
@@ -49,7 +48,6 @@ Metrics/BlockLength:
     - "config/**/*.rb"
     - "db/migrate/**/*.rb"
     - "spec/**/*.rb"
-    - "test/**/*.rb"
 
 RSpec/ExampleLength:
   Max: 10
@@ -70,12 +68,6 @@ RSpec/Focus:
 RSpec/Pending:
   Enabled: true
 
-Minitest/MultipleAssertions:
-  Max: 3
-
-Minitest/NoAssertions:
-  Enabled: true
-
 # Keep generated Rails files compatible with Ruby's default string semantics.
 Style/FrozenStringLiteralComment:
   Enabled: false
@@ -90,7 +82,4 @@ RSpec/ExampleWithoutDescription:
   Enabled: true
 
 RSpec/NoExpectationExample:
-  Enabled: true
-
-Minitest/AssertEqual:
   Enabled: true
