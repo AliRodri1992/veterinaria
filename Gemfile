@@ -52,7 +52,14 @@ group :development, :test do
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem "brakeman", require: false
 
+  gem "dotenv-rails"
+  gem "factory_bot_rails"
+  gem "rspec-rails", "~> 8.0"
+
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
+  gem "rubocop", require: false
+  gem "rubocop-performance", require: false
+  gem "rubocop-rails", require: false
   gem "rubocop-rails-omakase", require: false
 end
 
@@ -62,7 +69,11 @@ group :development do
 end
 
 group :test do
-  # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
+  gem "database_cleaner-active_record", require: false
+  gem "faker"
   gem "selenium-webdriver"
+  gem "shoulda-matchers", require: false
+  gem "simplecov", require: false
+  gem "timecop"
 end

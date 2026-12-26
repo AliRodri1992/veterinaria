@@ -1,0 +1,42 @@
+require "spec_helper"
+require_relative "../config/environment"
+abort "Expected Rails test environment" unless Rails.env.test?
+
+require "rspec/rails"
+require "database_cleaner/active_record"
+require "shoulda/matchers"
+
+database = ActiveRecord::Base.connection_db_config
+abort "Expected a PostgreSQL test database ending in _test" unless database.adapter == "postgresql" && database.database.to_s.end_with?("_test")
+
+ActiveRecord::Migration.maintain_test_schema! unless RSpec.configuration.dry_run?
+
+Shoulda::Matchers.configure do |config|
+  config.integrate do |with|
+    with.test_framework :rspec
+    with.library :rails
+  end
+end
+
+RSpec.configure do |config|
+  config.infer_spec_type_from_file_location!
+  config.include FactoryBot::Syntax::Methods
+  config.use_transactional_fixtures = false
+  config.before(:suite) { Faker::Config.random = Random.new(config.seed) }
+
+  config.around do |example|
+    cleaner = DatabaseCleaner[:active_record]
+    cleaner.strategy = example.metadata[:js] ? :deletion : :transaction
+    cleaner.cleaning { example.run }
+  end
+
+  config.before(:each, type: :system) do |example|
+    if example.metadata[:js]
+      driven_by :selenium, using: :headless_chrome do |options|
+        options.add_argument("--no-sandbox") if Process.uid.zero?
+      end
+    else
+      driven_by :rack_test
+    end
+  end
+end
