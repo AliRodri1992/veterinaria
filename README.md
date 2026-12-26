@@ -58,3 +58,20 @@ docker compose exec web bin/importmap audit
 El flujo CI se ejecuta en pull requests, en pushes a main, develop y feature/** y mediante ejecución manual. Comprueba el estilo y las dependencias, construye la imagen de desarrollo, espera a que PostgreSQL y Rails estén saludables y ejecuta las pruebas. Los resultados disponibles se guardan en el artefacto test-results. El volumen de PostgreSQL del runner se elimina al terminar.
 
 Dockerfile.dev corresponde a desarrollo y pruebas. Dockerfile se reserva para producción.
+
+## RuboCop
+
+Después de cambiar el Gemfile, reconstruye el servicio con `docker compose up --build -d web`. El paso de RuboCop de GitHub Actions revisa todo el repositorio con la misma configuración que estos comandos locales.
+
+```sh
+docker compose exec web bin/rubocop
+docker compose exec web bin/rubocop spec test
+docker compose exec web bin/rubocop -a
+```
+
+El último comando aplica las correcciones que RuboCop clasifica como seguras. Revisa el diff antes de confirmar los cambios. Con Ruby instalado en el equipo puedes ejecutar los mismos comandos sin `docker compose exec web` después de `bundle install`.
+
+- Mantén las líneas en 120 caracteres y los métodos en 15 líneas como máximo. El límite de complejidad ciclomática es 7 y se permiten hasta 4 parámetros posicionales.
+- En RSpec, limita cada ejemplo a 10 líneas y 2 expectativas. Evita ejemplos enfocados, pendientes o sin expectativas, y usa dobles verificados.
+- En Minitest, incluye aserciones y agrupa hasta 3 por prueba. Usa la aserción específica para cada comparación.
+- Si una regla requiere una excepción, limita la directiva a la sección afectada y documenta el motivo. No se excluyen directorios completos de pruebas del análisis.

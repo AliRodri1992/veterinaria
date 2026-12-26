@@ -23,12 +23,12 @@ gem "jbuilder"
 # gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem "tzinfo-data", platforms: %i[ windows jruby ]
+gem "tzinfo-data", platforms: %i[windows jruby]
 
 # Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
+gem "solid_cable"
 gem "solid_cache"
 gem "solid_queue"
-gem "solid_cable"
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", ">= 1.27.1", require: false
@@ -45,7 +45,7 @@ gem "ruby-vips", "~> 2.0", require: false
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
-  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+  gem "debug", platforms: %i[mri windows], require: "debug/prelude"
 
   # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
   gem "bundler-audit", require: false
@@ -57,11 +57,12 @@ group :development, :test do
   gem "factory_bot_rails"
   gem "rspec-rails", "~> 8.0"
 
-  # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
+  # Static analysis for application and test code
   gem "rubocop", require: false
+  gem "rubocop-minitest", "~> 0.39.1", require: false
   gem "rubocop-performance", require: false
   gem "rubocop-rails", require: false
-  gem "rubocop-rails-omakase", require: false
+  gem "rubocop-rspec", "~> 3.9", require: false
 end
 
 group :development do

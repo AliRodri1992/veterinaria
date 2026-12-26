@@ -7,7 +7,9 @@ require "database_cleaner/active_record"
 require "shoulda/matchers"
 
 database = ActiveRecord::Base.connection_db_config
-abort "Expected a PostgreSQL test database ending in _test" unless database.adapter == "postgresql" && database.database.to_s.end_with?("_test")
+unless database.adapter == "postgresql" && database.database.to_s.end_with?("_test")
+  abort "Expected a PostgreSQL test database ending in _test"
+end
 
 ActiveRecord::Migration.maintain_test_schema! unless RSpec.configuration.dry_run?
 

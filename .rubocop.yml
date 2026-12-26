@@ -1,15 +1,96 @@
-# Omakase loads both rubocop-rails and rubocop-performance.
-inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+plugins:
+  - rubocop-rails
+  - rubocop-performance
+  - rubocop-rspec
+  - rubocop-minitest
 
 AllCops:
   TargetRubyVersion: 3.3
+  TargetRailsVersion: 8.1
+  NewCops: enable
+  SuggestExtensions: false
   Exclude:
+    - "bin/**/*"
     - "coverage/**/*"
+    - "db/*schema.rb"
     - "node_modules/**/*"
     - "tmp/**/*"
     - "vendor/**/*"
 
-Performance/MapCompact:
+Layout/LineLength:
+  Max: 120
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Enabled: false
+
+Metrics/MethodLength:
+  Max: 15
+  CountAsOne: [array, hash, heredoc]
+
+Metrics/AbcSize:
+  Max: 17
+
+Metrics/CyclomaticComplexity:
+  Max: 7
+
+Metrics/ParameterLists:
+  Max: 4
+  CountKeywordArgs: false
+
+# DSL blocks group related declarations. Methods inside them still have limits.
+Metrics/BlockLength:
+  Exclude:
+    - "config/**/*.rb"
+    - "db/migrate/**/*.rb"
+    - "spec/**/*.rb"
+    - "test/**/*.rb"
+
+RSpec/ExampleLength:
+  Max: 10
+  CountAsOne: [array, hash, heredoc]
+
+RSpec/MultipleExpectations:
+  Max: 2
+
+RSpec/NestedGroups:
+  Max: 3
+
+RSpec/MultipleMemoizedHelpers:
+  Max: 5
+
+RSpec/Focus:
   Enabled: true
-Rails/FindBy:
+
+RSpec/Pending:
+  Enabled: true
+
+Minitest/MultipleAssertions:
+  Max: 3
+
+Minitest/NoAssertions:
+  Enabled: true
+
+# Keep generated Rails files compatible with Ruby's default string semantics.
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+RSpec/AnyInstance:
+  Enabled: true
+
+RSpec/VerifiedDoubles:
+  Enabled: true
+
+RSpec/ExampleWithoutDescription:
+  Enabled: true
+
+RSpec/NoExpectationExample:
+  Enabled: true
+
+Minitest/AssertEqual:
   Enabled: true
