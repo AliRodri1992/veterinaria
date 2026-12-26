@@ -1,10 +1,10 @@
-ENV["RAILS_ENV"] ||= "test"
-abort "Run specs in the test environment only" unless ENV["RAILS_ENV"] == "test"
+ENV['RAILS_ENV'] ||= 'test'
+abort 'Run specs in the test environment only' unless ENV['RAILS_ENV'] == 'test'
 
-require "simplecov"
-SimpleCov.start "rails"
+require 'simplecov'
+SimpleCov.start 'rails'
 
-require "timecop"
+require 'timecop'
 
 RSpec.configure do |config|
   config.order = :random

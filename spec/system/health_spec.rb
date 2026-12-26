@@ -1,7 +1,7 @@
-require "rails_helper"
+require 'rails_helper'
 
-RSpec.describe "Health page", type: :system do
-  it "renders the healthy Rails response in Chrome", :js do
+RSpec.describe 'Health page', type: :system do
+  it 'renders the healthy Rails response in Chrome', :js do
     visit rails_health_check_path
     expect(page).to have_css("body[style*='green']", visible: :all)
   end

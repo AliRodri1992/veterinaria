@@ -1,14 +1,14 @@
-require "spec_helper"
-require_relative "../config/environment"
-abort "Expected Rails test environment" unless Rails.env.test?
+require 'spec_helper'
+require_relative '../config/environment'
+abort 'Expected Rails test environment' unless Rails.env.test?
 
-require "rspec/rails"
-require "database_cleaner/active_record"
-require "shoulda/matchers"
+require 'rspec/rails'
+require 'database_cleaner/active_record'
+require 'shoulda/matchers'
 
 database = ActiveRecord::Base.connection_db_config
-unless database.adapter == "postgresql" && database.database.to_s.end_with?("_test")
-  abort "Expected a PostgreSQL test database ending in _test"
+unless database.adapter == 'postgresql' && database.database.to_s.end_with?('_test')
+  abort 'Expected a PostgreSQL test database ending in _test'
 end
 
 ActiveRecord::Migration.maintain_test_schema! unless RSpec.configuration.dry_run?
@@ -35,7 +35,7 @@ RSpec.configure do |config|
   config.before(:each, type: :system) do |example|
     if example.metadata[:js]
       driven_by :selenium, using: :headless_chrome do |options|
-        options.add_argument("--no-sandbox") if Process.uid.zero?
+        options.add_argument('--no-sandbox') if Process.uid.zero?
       end
     else
       driven_by :rack_test
