@@ -2,9 +2,7 @@ ENV["RAILS_ENV"] ||= "test"
 abort "Run specs in the test environment only" unless ENV["RAILS_ENV"] == "test"
 
 require "simplecov"
-SimpleCov.start "rails" do
-  add_filter "/spec/"
-end
+SimpleCov.start "rails"
 
 require "timecop"
 
