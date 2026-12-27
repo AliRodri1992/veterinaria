@@ -1,0 +1,29 @@
+require 'rails_helper'
+
+RSpec.describe 'PawCare toolbar layout', :js, type: :system do
+  shared_examples 'a readable menu' do |label|
+    it "keeps #{label} inside the viewport with large targets", :aggregate_failures do
+      find("button[aria-label='#{label}']").click
+      menu = find('.pc-menu.show')
+      expect(menu.native.rect.x).to be >= 0
+      expect(menu.native.rect.x + menu.native.rect.width).to be <= page.evaluate_script('window.innerWidth')
+      expect(menu.native.rect.width).to be >= 280
+      expect(menu.all('.dropdown-item', minimum: 2).map { |item| item.native.rect.height }.min).to be >= 48
+      panel = find('.pc-panel:not(.pc-welcome)', match: :first)
+      expect(menu.native.css_value('background-color')).to eq(panel.native.css_value('background-color'))
+    end
+  end
+
+  [390, 1366].each do |width|
+    context "with a viewport of #{width}px" do
+      before do
+        page.current_window.resize_to(width, 840)
+        visit app_dashboard_path
+        find('.pc-switch').click if width == 390
+      end
+
+      it_behaves_like 'a readable menu', 'Idioma'
+      it_behaves_like 'a readable menu', 'Mi perfil'
+    end
+  end
+end

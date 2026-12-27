@@ -81,3 +81,29 @@ docker compose run --rm test
 ```
 
 La validación automática cubre la aplicación y los servicios de prueba. Antes de publicar comprueba también el certificado, el reenvío del proxy, los permisos reales y la protección de red.
+
+## 7. Repositorio y cadena de suministro
+
+- Desarrollo revisa los archivos preparados. Overcommit ejecuta Gitleaks en el árbol exportado del índice y en cada árbol saliente antes de construir Docker. Los valores detectados se ocultan. Ante un hallazgo, aplica [el procedimiento de respuesta](../SECURITY.md).
+- GitHub Actions revisa con Gitleaks el historial alcanzable desde HEAD. El trabajo production construye el Dockerfile final y ejecuta Trivy sobre una copia de la imagen sin montar el socket de Docker. Una vulnerabilidad crítica con corrección disponible o un fallo del escáner bloquea el trabajo. El equipo de mantenimiento evalúa aparte las vulnerabilidades aún sin parche.
+- Mantenimiento revisa semanalmente las propuestas de Dependabot para Bundler, npm con Yarn, Docker y GitHub Actions. Cada acción externa debe quedar fijada a un SHA completo. Actualiza el SHA y su comentario de versión juntos. Dependabot comienza a leer la configuración al integrarla en la rama predeterminada.
+- Administración mantiene Push Protection activo y exige en main los trabajos secrets, production, test y las seis entradas de quality antes de integrar cambios. Al renombrar un trabajo actualiza las reglas en GitHub. Los permisos de la cuenta y las reglas del servidor se revisan por separado.
+- Para reproducir las verificaciones de CI con Docker activo y un clon completo, ejecuta `bin/scan-secrets history`, `docker build -t veterinaria:ci .` y `bin/scan-image veterinaria:ci`. Tras cambios de dependencias reconstruye el entorno con `docker compose up --build --wait web`.
+
+## 8. Arquitectura y pruebas
+
+Los archivos package.yml declaran dependencias de constantes. La aplicación coordina los componentes, los modelos y las políticas. Los componentes reciben datos preparados. Las políticas pueden consultar modelos. Los modelos pueden usar servicios de formato. Los servicios y componentes carecen de dependencias hacia otros paquetes. Revisión debe investigar cada dependencia nueva antes de permitirla. Packwerk analiza referencias estáticas en Ruby y ERB, por lo que el equipo también revisa usos dinámicos.
+
+El pre-push y CI ejecutan bin/docker-test, que incluye Zeitwerk, validación y análisis de Packwerk, consistencia de base de datos y RSpec. Reproduce la suite con `docker compose run --build --rm test`. En las pruebas de sistema, comprueba tamaños, visibilidad, colores de superficie y límites del viewport para los menús de PawCare. Mantén ejemplos compartidos para controles que siguen el mismo contrato.
+
+SimpleCov mide líneas y ramas. En CI exige 90 % de líneas, 80 % de ramas, 80 % de líneas por archivo y 100 % de líneas en las políticas y ApplicationController. La tolerancia de caída de líneas es cero cuando existe una medición anterior en el mismo directorio de cobertura. Una ejecución limpia solo dispone de los umbrales absolutos. Las pruebas parciales locales no imponen estos mínimos.
+
+## 9. Autorización y aislamiento
+
+Toda acción de ApplicationController requiere por defecto una membresía verificada y una llamada a `authorize`. Solo las acciones enumeradas en `public_actions` son públicas. Las vistas de ejemplo se limitan a desarrollo y pruebas. El servicio de identidad futuro deberá establecer `Current.access` con una instancia de BranchAccess derivada de la sesión y de una membresía vigente. Nunca uses empresa, sucursal o rol recibidos del navegador como fuente de autoridad. Sin contexto se responde 401 y ante una denegación de Pundit se responde 403.
+
+Para recursos clínicos con company_id y branch_id, hereda de BranchPolicy. Declara explícitamente `self.permissions` con roles y operaciones como símbolos. La lista inicial está vacía. Distingue consultar, crear, editar, borrar, exportar, descargar y restaurar. Cada operación individual comprueba ambas claves. Un rol de administrador tampoco las omite. Aplica una política específica para recursos globales o personales y verifica también la titularidad cuando corresponda.
+
+En index, search y export aplica `policy_scope` además de autorizar la operación. Para colecciones adicionales amplía collection_action?. Una consulta individual debe partir del alcance autorizado y llamar a authorize antes de leer contenido privado o efectuar cambios. Los callbacks posteriores detectan omisiones, pero no revierten efectos. No aceptes reasignaciones de empresa o sucursal en parámetros editables. Autoriza archivos por su registro propietario y vuelve a validar la membresía en trabajos en segundo plano.
+
+Cada recurso nuevo requiere pruebas con datos reales de prueba en dos empresas y dos sucursales, accesos permitidos, rol incorrecto, ausencia de sesión y manipulación de identificadores. Las pruebas actuales ejercitan el contrato con registros simulados hasta que existan los modelos clínicos.

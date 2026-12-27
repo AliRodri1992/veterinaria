@@ -307,3 +307,7 @@ En [Lookbook](http://localhost:3000/lookbook) abre **PawCare Vet** para probar l
 ```
 
 Usa etiquetas de texto en los controles. Los símbolos SVG de `app/assets/images/pawcare/icons.svg` son decorativos y heredan el color del texto. Para sumar un icono, añade su símbolo y registra el nombre en `Ui::IconComponent::NAMES`.
+
+## Controles de integración
+
+Consulta las [convenciones de seguridad, arquitectura y autorización](docs/seguridad.md) y el [procedimiento de reporte privado](SECURITY.md).

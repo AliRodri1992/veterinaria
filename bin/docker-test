@@ -17,6 +17,9 @@ if [ "${CI:-}" = true ]; then
 fi
 # Keep the full schema check in CI, hooks and complete local runs.
 if [ "$#" -eq 0 ] || [ "${CI:-}" = true ]; then
+  bin/rails zeitwerk:check
+  bundle exec packwerk validate
+  bundle exec packwerk check
   bundle exec database_consistency
 fi
 yarn build:css

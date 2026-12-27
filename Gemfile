@@ -68,6 +68,7 @@ group :development, :test do
   gem 'erb_lint', '0.9.0', require: false
   gem 'factory_bot_rails'
   gem 'i18n-tasks', '1.3.0', require: false
+  gem 'packwerk', '3.3.0', require: false
   gem 'reek', '6.6.0', require: false
   gem 'rspec-rails', '~> 8.0'
   gem 'rubocop', require: false

@@ -3,7 +3,16 @@ abort 'Run specs in the test environment only' unless ENV['RAILS_ENV'] == 'test'
 
 require 'simplecov'
 SimpleCov.start 'rails' do
-  minimum_coverage line: 90 if ENV['CI'] == 'true'
+  enable_coverage :branch
+  if ENV['CI'] == 'true'
+    coverage :line do
+      minimum 90
+      minimum 80, per: :file
+      minimum 100, per: %r{app/(policies/|controllers/application_controller)}
+      maximum_drop 0
+    end
+    coverage :branch, minimum: 80
+  end
 end
 
 require 'timecop'
