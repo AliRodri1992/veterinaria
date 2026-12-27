@@ -2,6 +2,30 @@
 
 Rails 8.1, Ruby 3.3.14, PostgreSQL 16 y Node.js 24.14.1. Para trabajar en local basta con Docker y Docker Compose v2.24 o posterior.
 
+## Responsabilidades y convenciones
+
+| Ubicación | Responsabilidad |
+| --- | --- |
+| `app/controllers` | Validar parámetros permitidos, autorizar con Pundit, delegar la operación y responder en HTTP. |
+| `app/policies` | Decidir permisos por acción y limitar los registros visibles con `Scope#resolve`. Denegar por defecto. |
+| `app/models` | Mantener asociaciones, validaciones y reglas del dominio. Respaldar la integridad con restricciones de PostgreSQL. |
+| `app/services` | Coordinar operaciones con varios modelos cuando sea necesario. Delimitar la transacción y exponer `call`. |
+| `app/jobs` y `app/mailers` | Ejecutar tareas que toleren reintentos y preparar correos, respectivamente. Encolar efectos externos tras confirmar la transacción. |
+| `app/views`, `app/components` y `app/helpers` | Componer páginas, encapsular interfaz reutilizable con ViewComponent y dar formato a datos ya cargados. |
+| `app/javascript/controllers` | Gestionar interacciones del navegador con Stimulus. Validar las reglas también en el servidor. |
+
+Usa nombres en inglés, clases en `CamelCase` y archivos y métodos en `snake_case`. Respeta las rutas de Zeitwerk. Por ejemplo, `Appointments::Schedule` corresponde a `app/services/appointments/schedule.rb`. Crea los directorios opcionales al introducir su primera clase. Mantén los textos visibles en `es-MX` y `en` con las mismas claves de traducción.
+
+En listados usa `policy_scope` y en acciones sobre registros usa `authorize`. Prueba tanto el acceso permitido como el denegado. Coloca los ejemplos RSpec en el directorio equivalente de `spec/` con sufijo `_spec.rb`. Cubre las respuestas HTTP en `spec/requests` y reserva `spec/system` para flujos de usuario. Usa `js: true` cuando el flujo requiera navegador.
+
+## Cobertura de pruebas
+
+SimpleCov exige **90 % de cobertura global de líneas** con el perfil Rails, que incluye archivos Ruby de `app/` y `lib/` aunque la suite no los cargue. Si el resultado queda por debajo del mínimo, el proceso falla incluso cuando pasan los ejemplos.
+
+- Ejecuta `docker compose run --build --rm test` para validar la suite y consultar `coverage/index.html`. El servicio define `CI=true`, también en GitHub Actions.
+- Con el entorno local de pruebas preparado, usa `CI=true bundle exec rspec` para aplicar el mismo mínimo que `bin/ci`.
+- Para depurar un archivo usa `bundle exec rspec spec/policies/application_policy_spec.rb` sin definir `CI`. El informe parcial no representa la cobertura de la suite completa.
+
 ## Desarrollo
 
 Desde la raíz del repositorio, copia las plantillas sin sobrescribir tus archivos locales.
