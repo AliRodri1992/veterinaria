@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [rubocop, brakeman, bundler-audit, importmap]
+        check: [rubocop, reek, brakeman, bundler-audit, importmap]
     steps:
       - uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
@@ -29,6 +29,9 @@ jobs:
       - name: Ruby style
         if: matrix.check == 'rubocop'
         run: bin/rubocop -f github
+      - name: Check for code smells with Reek
+        if: matrix.check == 'reek'
+        run: bundle exec reek app
       - name: Rails security
         if: matrix.check == 'brakeman'
         run: bin/brakeman --no-pager
@@ -55,9 +58,6 @@ jobs:
           docker compose exec -T web bundle exec erb_lint --lint-all
           docker compose exec -T web bundle exec i18n-tasks health
           docker compose exec -T web yarn lint
-      - name: Report code smells
-        continue-on-error: true
-        run: docker compose exec -T web bundle exec reek app
       - name: Check database consistency and run RSpec against PostgreSQL
         run: docker compose run --rm test
       - name: Show startup logs on failure
