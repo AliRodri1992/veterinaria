@@ -1,0 +1,38 @@
+# Country codes use ISO 3166-1 alpha-2. Patterns describe syntax, not postal coverage.
+# Reference: https://www.upu.int/en/Postal-Solutions/Programmes-Services/Addressing-Solutions
+MX:
+  required: [street, settlement, municipality, administrative_division, postal_code]
+  postal_pattern: '[0-9]{5}'
+  lines:
+    - [street]
+    - [settlement]
+    - [municipality]
+    - [postal_code, city, administrative_division]
+US:
+  required: [street, city, administrative_division, postal_code]
+  postal_pattern: '[0-9]{5}(?:-[0-9]{4})?'
+  lines:
+    - [street]
+    - [city, administrative_division, postal_code]
+CA:
+  required: [street, city, administrative_division, postal_code]
+  postal_pattern: '[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z] [0-9][ABCEGHJ-NPRSTV-Z][0-9]'
+  lines:
+    - [street]
+    - [city, administrative_division, postal_code]
+ES:
+  required: [street, postal_code, city, administrative_division]
+  postal_pattern: '(?:0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}'
+  lines:
+    - [street]
+    - [settlement]
+    - [postal_code, city]
+    - [administrative_division]
+BR:
+  required: [street, settlement, city, administrative_division, postal_code]
+  postal_pattern: '[0-9]{5}-[0-9]{3}'
+  lines:
+    - [street]
+    - [settlement]
+    - [city, administrative_division]
+    - [postal_code]

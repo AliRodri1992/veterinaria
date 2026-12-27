@@ -18,6 +18,29 @@ Usa nombres en inglés, clases en `CamelCase` y archivos y métodos en `snake_ca
 
 En listados usa `policy_scope` y en acciones sobre registros usa `authorize`. Prueba tanto el acceso permitido como el denegado. Coloca los ejemplos RSpec en el directorio equivalente de `spec/` con sufijo `_spec.rb`. Cubre las respuestas HTTP en `spec/requests` y reserva `spec/system` para flujos de usuario. Usa `js: true` cuando el flujo requiera navegador.
 
+## Catálogos y direcciones
+
+Las 13 migraciones de la base principal se aplican con `docker compose up --build --wait web`. Para cargar o completar los catálogos en una base existente, ejecuta `docker compose exec web bin/rails db:seed`. La carga usa una transacción, busca por claves naturales y conserva las ediciones locales. Las semillas son un conjunto inicial de referencia.
+
+- Las traducciones de datos son únicas por espacio de nombres, idioma y clave. Los textos de la interfaz siguen en `config/locales/`.
+- Cada categoría de medida comparte una escala base. `unit.to_base(cantidad)` multiplica por el factor y suma el desplazamiento decimal. Las bases iniciales son kg, L, m y °C.
+- Los países definen idioma y moneda predeterminados. Una división admite una división superior del mismo país. Usa códigos de división únicos en el país, incluyendo la clave de la división superior cuando las claves locales se repitan.
+- Cada ciudad pertenece a una división y tiene una zona IANA. El código postal es texto único dentro del país. Cada asentamiento enlaza ciudad, código postal y tipo. Un código postal admite varios asentamientos. Las claves de país y los vínculos geográficos de ciudades, divisiones y códigos postales quedan fijos una vez creados.
+- México queda reservado para la futura importación de SEPOMEX. Las semillas incluyen el idioma `es-MX` y la moneda `MXN`, sin crear el país MX ni registros de su geografía. La jerarquía inicial de España procede del [ejemplo postal de la UPU](https://www.upu.int/UPU/media/upu/PostalEntitiesFiles/addressingUnit/espEn.pdf).
+
+### Formatos postales
+
+`config/address_formats.yml` contiene campos obligatorios, patrón postal y líneas de dirección para MX, US, CA, ES y BR. Las reglas validan sintaxis. La existencia y cobertura real de una dirección requieren un catálogo postal. Usa `street` para la vía y el número. Tras editar el YAML reinicia Rails.
+
+```ruby
+format = AddressFormat.new('ES')
+format.required_fields
+format.valid_postal_code?('09692')
+format.lines_for(street: 'Calle Mayor 1', postal_code: '28001', city: 'Madrid', administrative_division: 'Madrid')
+```
+
+Un país sin reglas genera `KeyError` al construir el formato. Un código inválido o un campo obligatorio vacío genera `ArgumentError` al formar las líneas. Los modelos rechazan códigos sin formato configurado.
+
 ## Traducciones por módulo
 
 El idioma predeterminado es español de México (`es-MX`). Cada módulo guarda sus traducciones en `config/locales/<modulo>/es-MX.yml` y `config/locales/<modulo>/en.yml`. Crea ambos archivos cuando el módulo necesite su primer texto. Mantén las mismas claves y variables de interpolación en los dos idiomas.

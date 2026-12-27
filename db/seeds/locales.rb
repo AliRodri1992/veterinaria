@@ -1,0 +1,13 @@
+languages = [
+  ['es-MX', 'Mexican Spanish', 'Español (México)'],
+  ['es', 'Spanish', 'Español'],
+  ['en', 'English', 'English'],
+  ['pt-BR', 'Brazilian Portuguese', 'Português (Brasil)']
+].to_h do |code, name, native_name|
+  [code, Language.create_with(name:, native_name:).find_or_create_by!(code:)]
+end
+
+namespace = TranslationNamespace.create_with(name: 'Unidades').find_or_create_by!(code: 'units')
+{ 'es-MX' => 'Kilogramo', 'es' => 'Kilogramo', 'en' => 'Kilogram', 'pt-BR' => 'Quilograma' }.each do |code, value|
+  namespace.translations.create_with(value:).find_or_create_by!(language: languages.fetch(code), key: 'kg')
+end

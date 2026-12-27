@@ -1,0 +1,8 @@
+# IANA identifier used to resolve daylight saving rules.
+class TimeZone < ApplicationRecord
+  has_many :cities, dependent: :restrict_with_error
+
+  validates :identifier, presence: true
+  validates :identifier, uniqueness: true
+  validates :identifier, inclusion: { in: TZInfo::Timezone.all_identifiers }
+end
