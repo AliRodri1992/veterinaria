@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  if Rails.env.in?(%w[development production staging])
+    constraints ->(request) { Rails.env.development? || request.ssl? } do
+      mount MissionControl::Jobs::Engine, at: '/jobs'
+    end
+  end
+
   if Rails.env.development?
     mount Lookbook::Engine, at: '/lookbook'
     mount LetterOpenerWeb::Engine, at: '/letter_opener'

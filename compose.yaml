@@ -29,6 +29,7 @@ services:
     env_file: *development_env
     environment:
       RAILS_ENV: development
+      SOLID_QUEUE_IN_PUMA: "true"
     volumes:
       - .:/rails
       - /rails/node_modules

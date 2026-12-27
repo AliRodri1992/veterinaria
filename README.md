@@ -117,6 +117,16 @@ El comando `yarn lint` ejecuta ESLint, Stylelint y Prettier sin modificar archiv
 
 En desarrollo abre [Lookbook](http://localhost:3000/lookbook) para consultar las vistas previas de ViewComponent en `spec/components/previews`. Ajusta el puerto según WEB_PORT. Para RSpec usa `type: :component` con `render_inline` o `type: :policy` con los matchers de Pundit. En pruebas de sistema con `js: true`, visita una página HTML y usa `expect(page).to be_axe_clean` para revisar accesibilidad.
 
+## Mission Control Jobs
+
+El [panel local](http://localhost:3000/jobs) permite consultar colas, revisar fallos y reintentar o descartar trabajos de Solid Queue. Solo se carga en desarrollo, staging y producción. No está disponible en pruebas.
+
+Para habilitarlo en desarrollo, define `MISSION_CONTROL_JOBS_USER` y `MISSION_CONTROL_JOBS_PASSWORD` en `.env.development.local` (ignorado por Git). Usa una contraseña exclusiva y reinicia el servicio web. La primera vez ejecuta `docker compose up --build --wait web`. Compose prepara la base independiente `veterinaria_development_queue` y ejecuta el trabajador con Puma. Puedes cambiar el nombre de la base con `POSTGRES_DB_QUEUE` en `.env.development`.
+
+En staging y producción configura ambos secretos en el entorno del servicio o usa las credenciales cifradas de Rails bajo `mission_control.http_basic_auth_user` y `mission_control.http_basic_auth_password`. Las variables de entorno tienen prioridad. Sin credenciales el panel rechaza el acceso. Publica `/jobs` únicamente mediante HTTPS y limita el acceso al personal de operaciones. Si usas un proxy, configura el protocolo reenviado para que Rails reconozca HTTPS.
+
+En cada despliegue prepara las bases con `bin/rails db:prepare` en el entorno correspondiente. Ejecuta `bin/jobs` como proceso separado o activa `SOLID_QUEUE_IN_PUMA=true` en el servidor web. Evita enviar secretos como argumentos de los trabajos. El filtro del panel solo cubre las claves configuradas.
+
 ## Registros HTTP en producción
 
 Lograge escribe en la salida estándar una línea JSON por acción de controlador a nivel `info`. El nivel se controla con `RAILS_LOG_LEVEL`. Si se configura en `warn` o superior se omiten estos resúmenes. La comprobación de salud `/up` queda excluida. Desarrollo y pruebas conservan los registros habituales de Rails.

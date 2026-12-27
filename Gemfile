@@ -24,6 +24,10 @@ gem 'turbo-rails'
 gem 'tzinfo-data', platforms: %i[windows jruby]
 gem 'view_component', '4.25.0'
 
+group :development, :production, :staging do
+  gem 'mission_control-jobs'
+end
+
 group :development, :test do
   gem 'brakeman', require: false
   gem 'bullet', '8.3.1'

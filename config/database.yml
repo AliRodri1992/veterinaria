@@ -19,8 +19,13 @@ default: &default
 
 
 development:
-  <<: *default
-  database: <%= database_name.call("development") %>
+  primary:
+    <<: *default
+    database: <%= database_name.call("development") %>
+  queue:
+    <<: *default
+    database: <%= ENV.fetch("POSTGRES_DB_QUEUE", "veterinaria_development_queue") %>
+    migrations_paths: db/queue_migrate
 
 test:
   <<: *default
