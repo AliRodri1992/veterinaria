@@ -6,6 +6,7 @@ gem 'image_processing', '~> 2.0', '>= 2.0.3'
 gem 'importmap-rails'
 gem 'jbuilder'
 gem 'kamal', require: false
+gem 'lograge'
 gem 'pg', '~> 1.1'
 gem 'propshaft'
 gem 'puma', '>= 5.0'

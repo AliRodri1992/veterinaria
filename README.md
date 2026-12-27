@@ -117,6 +117,14 @@ El comando `yarn lint` ejecuta ESLint, Stylelint y Prettier sin modificar archiv
 
 En desarrollo abre [Lookbook](http://localhost:3000/lookbook) para consultar las vistas previas de ViewComponent en `spec/components/previews`. Ajusta el puerto según WEB_PORT. Para RSpec usa `type: :component` con `render_inline` o `type: :policy` con los matchers de Pundit. En pruebas de sistema con `js: true`, visita una página HTML y usa `expect(page).to be_axe_clean` para revisar accesibilidad.
 
+## Registros HTTP en producción
+
+Lograge escribe en la salida estándar una línea JSON por acción de controlador a nivel `info`. El nivel se controla con `RAILS_LOG_LEVEL`. Si se configura en `warn` o superior se omiten estos resúmenes. La comprobación de salud `/up` queda excluida. Desarrollo y pruebas conservan los registros habituales de Rails.
+
+Para investigar una petición, busca el valor de la cabecera de respuesta `X-Request-Id` en el campo `request_id`. Cada resumen incluye la fecha UTC, método, controlador, acción y estado. Los tiempos `duration`, `db` y `view` se expresan en milisegundos cuando están disponibles. Si Rails informa una excepción, se conserva solo su clase.
+
+`lib/request_log.rb` limita los campos del resumen. Omite rutas, parámetros, destinos de redirección y mensajes de excepción. Los registros independientes de Rails y de otras bibliotecas mantienen su propio formato y filtrado.
+
 ## GitHub Actions
 
 El flujo CI se ejecuta en pull requests, en pushes a main, develop y feature/** y mediante ejecución manual. Comprueba el estilo y las dependencias, construye la imagen de desarrollo, espera a que PostgreSQL y Rails estén saludables y ejecuta las pruebas. Los resultados disponibles se guardan en el artefacto test-results. El volumen de PostgreSQL del runner se elimina al terminar.

@@ -1,3 +1,4 @@
+require_relative '../../lib/request_log'
 require 'active_support/core_ext/integer/time'
 
 Rails.application.configure do
@@ -41,6 +42,13 @@ Rails.application.configure do
   config.log_level = ENV.fetch('RAILS_LOG_LEVEL', 'info')
 
   # Prevent health checks from clogging up the logs.
+  # Use an untagged stream so each request line is valid JSON.
+  config.lograge.enabled = true
+  config.lograge.logger = ActiveSupport::Logger.new($stdout, level: config.log_level)
+  config.lograge.formatter = Lograge::Formatters::Json.new
+  config.lograge.before_format = RequestLog
+  config.lograge.ignore_actions = ['Rails::HealthController#show']
+
   config.silence_healthcheck_path = '/up'
 
   # Don't log any deprecations.
