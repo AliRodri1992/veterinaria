@@ -5,19 +5,8 @@
   </p>
   <fieldset aria-describedby="login-status">
     <legend class="visually-hidden">Datos de acceso</legend>
-    <%= label_tag 'login-email', 'Correo electrónico', class: 'form-label' %>
-    <div class="pc-credential">
-      <%= helpers.ui_icon(:mail) %>
-      <%= tag.input id: 'login-email', type: 'email', placeholder: 'nombre@ejemplo.com', autocomplete: 'off', disabled: !@preview, data: { sign_in_target: 'email' } %>
-    </div>
-    <%= label_tag 'login-password', 'Contraseña', class: 'form-label' %>
-    <div class="pc-credential">
-      <%= helpers.ui_icon(:lock) %>
-      <%= tag.input id: 'login-password', type: 'password', placeholder: 'Tu contraseña', autocomplete: 'off', disabled: !@preview, data: { sign_in_target: 'password' } %>
-      <button type="button" class="pc-reveal" aria-label="Mostrar contraseña" aria-controls="login-password" data-sign-in-target="toggle" data-action="sign-in#toggleVisibility" <%= 'disabled' unless @preview %>>
-        <%= helpers.ui_icon(:eye) %><%= helpers.ui_icon(:eye_off) %>
-      </button>
-    </div>
+    <%= helpers.auth_field(:login, :email) %>
+    <%= helpers.auth_field(:login, :password) %>
     <div class="pc-access-options">
       <label><%= tag.input type: 'checkbox', disabled: !@preview, autocomplete: 'off', data: { sign_in_target: 'remember' } %> Recordar sesión</label>
       <%= helpers.link_to '¿Olvidaste tu contraseña?', helpers.forgot_password_path %>

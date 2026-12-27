@@ -17,6 +17,16 @@ class PawcarePreview < ViewComponent::Preview
     render Auth::SignInComponent.new
   end
 
+  # @label Registrar mi veterinaria
+  def registration
+    render Auth::RegistrationComponent.new
+  end
+
+  # @label Recuperar contraseña
+  def recovery
+    render Auth::RecoveryComponent.new
+  end
+
   # @label Actividad semanal
   def activity
     render Ui::ActivityComponent.new('Citas por día', values: [8, 12, 9, 14, 11, 6, 5])

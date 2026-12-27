@@ -1,25 +1,27 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["password", "toggle", "remember", "email"]
+  static targets = ["field", "toggle", "remember"]
 
   toggleVisibility() {
-    this.setVisible(this.passwordTarget.type === "password")
+    this.setVisible(!this.toggleTarget.classList.contains("is-visible"))
   }
 
   setVisible(visible) {
-    this.passwordTarget.type = visible ? "text" : "password"
-    this.toggleTarget.setAttribute(
-      "aria-label",
-      visible ? "Ocultar contraseña" : "Mostrar contraseña",
+    const button = this.toggleTarget
+    const password = this.fieldTargets.find(
+      (field) => field.id === button.getAttribute("aria-controls"),
     )
-    this.toggleTarget.classList.toggle("is-visible", visible)
+    password.type = visible ? "text" : "password"
+    button.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña")
+    button.classList.toggle("is-visible", visible)
   }
 
   reset() {
-    this.setVisible(false)
-    this.passwordTarget.value = ""
-    this.emailTarget.value = ""
-    this.rememberTarget.checked = false
+    if (this.hasToggleTarget) this.setVisible(false)
+    this.fieldTargets.forEach((field) => {
+      field.value = ""
+    })
+    if (this.hasRememberTarget) this.rememberTarget.checked = false
   }
 }

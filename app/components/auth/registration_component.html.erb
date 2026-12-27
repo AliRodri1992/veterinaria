@@ -1,0 +1,27 @@
+<%= helpers.auth_preview_panel('registration-title') do %>
+  <h1 id="registration-title">Registrar mi veterinaria</h1>
+  <p class="text-body-secondary mb-4"><%= Rails.env.local? ? 'Vista previa. Usa solo datos ficticios.' : 'El registro estará disponible próximamente.' %></p>
+  <ol class="pc-steps" aria-label="Pasos del registro">
+    <% ['Veterinaria', 'Cuenta'].each_with_index do |label, index| %>
+      <%= tag.li data: { account_preview_target: 'marker' }, aria: { current: index.zero? ? 'step' : nil } do %>
+        <span><%= index + 1 %></span> <%= label %>
+      <% end %>
+    <% end %>
+  </ol>
+  <fieldset data-account-preview-target="step">
+    <legend class="visually-hidden">Datos de la veterinaria</legend>
+    <%= helpers.auth_field(:register, :clinic) %>
+    <%= helpers.auth_field(:register, :contact) %>
+    <%= helpers.auth_action('Continuar') %>
+    <p class="text-center mt-3 mb-0"><%= helpers.link_to 'Comparar planes', helpers.pricing_path %></p>
+  </fieldset>
+  <fieldset data-account-preview-target="step" hidden>
+    <legend class="visually-hidden">Cuenta administradora</legend>
+    <%= helpers.auth_field(:register, :email) %>
+    <%= helpers.auth_field(:register, :password) %>
+    <%= helpers.auth_action('Registrar mi veterinaria') %>
+    <%= helpers.ui_button('Anterior', variant: :ghost, class: 'w-100 mt-2', data: { action: 'account-preview#back' }) %>
+  </fieldset>
+  <p class="pc-preview-result" role="status" data-account-preview-target="result" hidden>Datos válidos para la vista previa. No se creó ninguna cuenta.</p>
+  <p class="pc-register">¿Ya tienes cuenta? <%= helpers.link_to 'Iniciar sesión', helpers.login_path %></p>
+<% end %>

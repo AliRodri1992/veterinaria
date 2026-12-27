@@ -12,6 +12,22 @@ module UiHelper
     link_to label, path, class: Ui::ButtonComponent.styles(**)
   end
 
+  def auth_preview_panel(title_id, &)
+    actions = %w[turbo:before-cache@document->sign-in#reset turbo:before-cache@document->account-preview#reset
+                 input->account-preview#edit keydown.enter->account-preview#enter]
+    data = { controller: 'sign-in account-preview', action: actions.join(' ') }
+    tag.section(class: 'pc-sign-in', aria: { labelledby: title_id }, data: data, &)
+  end
+
+  def auth_field(scope, kind)
+    render Auth::FieldComponent.new(scope, kind)
+  end
+
+  def auth_action(label)
+    ui_button(label, size: :lg, class: 'w-100', disabled: !Rails.env.local?,
+                     data: { action: 'account-preview#advance' })
+  end
+
   def theme_switch
     button_tag(type: 'button', class: 'pc-switch', aria: { label: t('application.theme') },
                data: { theme_target: 'toggle', action: 'theme#switch' }) do
