@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   root 'marketing#home'
   get 'pricing', to: 'marketing#pricing'
   get 'login', to: 'authentication#login'
+  get 'forgot-password', to: 'authentication#forgot_password', as: :forgot_password
   get 'register', to: 'authentication#register'
 
   # Synthetic workspaces only. Never expose these previews as authenticated routes.

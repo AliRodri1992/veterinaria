@@ -7,28 +7,6 @@
   justify-content: center;
   padding-block: 32px;
 
-  header,
-  footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 22px 0;
-  }
-
-  footer .pc-icon {
-    transform: rotate(180deg);
-    width: 16px;
-  }
-
-  footer a:not(.btn) {
-    text-decoration: none;
-    color: var(--vet-muted);
-  }
-
-  footer a:hover {
-    text-decoration: underline;
-  }
-
   main {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -66,7 +44,25 @@
 .pc-entry {
   display: grid;
   align-content: center;
-  padding: clamp(36px, 5vw, 70px);
+  position: relative;
+  min-width: 0;
+  padding: 42px clamp(30px, 4vw, 64px);
+
+  .pc-entry-header {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 26px;
+  }
+
+  .pc-brand {
+    font-size: 1.45rem;
+  }
+
+  .pc-switch {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
 
   h1 {
     font-size: clamp(1.8rem, 3vw, 2.1rem);
@@ -109,6 +105,10 @@
     font-size: 1rem;
   }
 
+  input:focus-visible {
+    outline: none;
+  }
+
   input::placeholder {
     color: var(--vet-muted);
     opacity: 1;
@@ -116,6 +116,58 @@
 
   &:focus-within {
     outline: 2px solid var(--vet-focus);
+  }
+}
+
+.pc-reveal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  margin-right: -10px;
+  color: var(--vet-muted);
+  background: transparent;
+
+  &:enabled:hover {
+    color: var(--vet-link);
+    background: var(--vet-selected-bg);
+  }
+
+  &:not(.is-visible) svg:last-child,
+  &.is-visible svg:first-child {
+    display: none;
+  }
+}
+
+.pc-access-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  margin: -8px 0 20px;
+  font-size: 0.84rem;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    cursor: pointer;
+  }
+
+  input {
+    accent-color: var(--vet-button-primary-bg);
+    width: 17px;
+    height: 17px;
+  }
+
+  a {
+    font-weight: 600;
+    padding-block: 6px;
   }
 }
 
@@ -143,7 +195,26 @@
     }
 
     .pc-entry {
-      padding: 28px 22px;
+      padding: 24px 20px;
+
+      .pc-brand {
+        font-size: 1.12rem;
+        gap: 6px;
+      }
+
+      .pc-switch {
+        right: 10px;
+        top: 22px;
+      }
+
+      .pc-entry-header {
+        margin-bottom: 20px;
+      }
+
+      .pc-access-options {
+        font-size: 0.8rem;
+        column-gap: 8px;
+      }
     }
   }
 

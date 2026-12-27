@@ -1,14 +1,15 @@
 <% content_for :shell do %>
   <div class="pc-auth">
-    <header><%= brand_link %><%= theme_switch %></header>
     <main>
       <aside class="pc-welcome">
         <p>Cuidamos juntos<br>de quienes más quieres.</p>
         <%= image_tag 'pawcare/companions.svg', alt: '', width: 500, height: 350 %>
       </aside>
-      <div class="pc-entry"><%= yield %></div>
+      <div class="pc-entry">
+        <header class="pc-entry-header"><%= brand_link %><%= theme_switch %></header>
+        <%= yield %>
+      </div>
     </main>
-    <footer><%= link_to root_path do %><%= ui_icon(:chevron) %> Volver al inicio<% end %></footer>
   </div>
 <% end %>
 <%= render template: 'layouts/application' %>
