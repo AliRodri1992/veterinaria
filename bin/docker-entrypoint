@@ -1,8 +1,14 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
-if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+# Migrations run separately with the schema owner's credentials.
+if [[ "${RAILS_ENV:-}" == production || "${RAILS_ENV:-}" == staging ]]; then
+  case " $* " in
+    *" server "*|*" puma "*|*" bin/jobs "*|*" ./bin/jobs "*|*" sidekiq "*)
+      ./bin/rails runner 'DatabaseRole.verify_all!'
+      ;;
+  esac
+elif [ "${@: -2:1}" == "./bin/rails server" ]; then
   ./bin/rails db:prepare
 fi
 
-exec "${@}"
+exec "$@"

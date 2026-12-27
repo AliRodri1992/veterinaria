@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+# Exercise the real production middleware without deployment credentials or live services.
+export RAILS_ENV=production ALLOWED_HOSTS=security.invalid SECRET_KEY_BASE_DUMMY=1
+export REDIS_URL=redis://127.0.0.1:6379/0
+unset DATABASE_URL RAILS_MASTER_KEY
+exec bin/rails runner script/check_production_http.rb

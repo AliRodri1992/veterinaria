@@ -34,7 +34,7 @@ jobs:
         run: bundle exec reek app
       - name: Rails security
         if: matrix.check == 'brakeman'
-        run: bin/brakeman --no-pager
+        run: bin/brakeman --no-pager --exit-on-warn --exit-on-error
       - name: Gem advisories
         if: matrix.check == 'bundler-audit'
         run: bin/bundler-audit check --update
@@ -53,6 +53,8 @@ jobs:
           docker compose build web
       - name: Check PostgreSQL and Rails health
         run: docker compose up --no-build --wait --wait-timeout 180 web
+      - name: Verify production HTTPS, HSTS and host filtering
+        run: docker compose run --rm --no-deps test bin/security-check
       - name: Audit JavaScript dependencies
         run: docker compose exec -T web yarn audit
       - name: Check templates, locales and frontend

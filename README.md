@@ -216,7 +216,7 @@ Para habilitarlo en desarrollo, define `MISSION_CONTROL_JOBS_USER` y `MISSION_CO
 
 En staging y producción configura ambos secretos en el entorno del servicio o usa las credenciales cifradas de Rails bajo `mission_control.http_basic_auth_user` y `mission_control.http_basic_auth_password`. Las variables de entorno tienen prioridad. Sin credenciales el panel rechaza el acceso. Publica `/jobs` únicamente mediante HTTPS y limita el acceso al personal de operaciones. Si usas un proxy, configura el protocolo reenviado para que Rails reconozca HTTPS.
 
-En cada despliegue prepara las bases con `bin/rails db:prepare` en el entorno correspondiente. Ejecuta `bin/jobs` como proceso separado o activa `SOLID_QUEUE_IN_PUMA=true` en el servidor web. Evita enviar secretos como argumentos de los trabajos. El filtro del panel solo cubre las claves configuradas.
+En cada despliegue prepara las bases con `bin/rails db:prepare` en un proceso separado con el rol de migración. Ejecuta `bin/jobs` como proceso separado o activa `SOLID_QUEUE_IN_PUMA=true` en el servidor web. Evita enviar secretos como argumentos de los trabajos. El filtro del panel solo cubre las claves configuradas.
 
 ## Servicios y bibliotecas
 
@@ -231,7 +231,7 @@ El servicio web de desarrollo arranca Redis dentro de la red de Compose. Redis u
 
 ### HTTP y archivos
 
-Rack::Attack limita a 300 solicitudes por minuto e IP, con excepción de `/up` y `/assets/`. Devuelve HTTP 429 y `Retry-After`. Usa el cliente identificado por Rails, así que verifica los proxies de confianza en el despliegue. Los contadores usan Redis cuando se define `REDIS_URL`, la caché Rails en su ausencia y memoria en pruebas. Secure Headers configura las cabeceras de protección. Rails controla las directivas CSP para objetos, origen base y marcos.
+Consulta las [convenciones de seguridad y responsabilidades](docs/seguridad.md) antes de añadir rutas o desplegar. Incluyen HTTPS, hosts permitidos, límites por IP con Redis, CSP, consultas parametrizadas, permisos de PostgreSQL y controles automáticos.
 
 - Wicked PDF usa wkhtmltopdf con UTF-8, JavaScript y lectura de archivos locales desactivados. Usa únicamente plantillas propias y escapa los datos dinámicos. No le entregues HTML ni direcciones remotas de terceros. Fuera de Docker instala wkhtmltopdf y, si hace falta, indica el ejecutable con `WKHTMLTOPDF_PATH`.
 - MiniMagick usa ImageMagick con un límite de 15 segundos. Las variantes de Active Storage conservan su procesador habitual.

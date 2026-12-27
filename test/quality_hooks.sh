@@ -26,7 +26,7 @@ echo "$0 $*" >> "$TRACE"
 [ "${0##*/}" != "${FAIL_TOOL:-}" ]
 SCRIPT
 chmod +x "$temp/tools/check"
-for tool in bin/rubocop bin/brakeman bin/bundler-audit bin/importmap bin/docker-test bundle yarn; do
+for tool in bin/rubocop bin/security-check bin/brakeman bin/bundler-audit bin/importmap bin/docker-test bundle yarn; do
   ln -s "$temp/tools/check" "$temp/tools/$tool"
 done
 checks="$PWD/bin/quality-checks"
@@ -39,6 +39,7 @@ checks="$PWD/bin/quality-checks"
   if FAIL_TOOL=brakeman sh "$checks" pre-push; then exit 1; fi
   if grep -q 'docker-test' "$TRACE"; then exit 1; fi
   sh "$checks" pre-push
+  grep -q 'bin/security-check' "$TRACE"
   grep -q 'yarn audit' "$TRACE"
   grep -q 'bin/docker-test' "$TRACE"
 )

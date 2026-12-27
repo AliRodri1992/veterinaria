@@ -1,20 +1,25 @@
-Rack::Attack.cache.store = if Rails.env.test?
-                             ActiveSupport::Cache::MemoryStore.new
-                           elsif ENV['REDIS_URL'].present?
-                             ActiveSupport::Cache::RedisCacheStore.new(url: ENV.fetch('REDIS_URL'))
-                           else
-                             Rails.cache
-                           end
+require_relative '../../lib/request_limits'
+
+Rack::Attack.cache.store = RequestLimits.store
 Rack::Attack.cache.prefix = "veterinaria:#{Rails.env}:throttle"
+Rack::Attack.cache.prefix += ":#{SecureRandom.hex(8)}" if Rails.env.test?
 
 Rack::Attack.throttle('requests/ip', limit: 300, period: 1.minute) do |request|
   next if request.path == '/up' || request.path.start_with?('/assets/')
 
-  request.env['action_dispatch.remote_ip'].to_s.presence || request.ip
+  RequestLimits.client(request)
+end
+
+RequestLimits::RULES.each do |name, (pattern, limit, period)|
+  Rack::Attack.throttle("#{name}/ip", limit: limit, period: period) do |request|
+    RequestLimits.client(request) if RequestLimits.match?(request, name, pattern)
+  end
 end
 
 Rack::Attack.throttled_responder = lambda do |request|
-  period = request.env.fetch('rack.attack.match_data').fetch(:period)
-  headers = { 'content-type' => 'application/json', 'retry-after' => period.to_s }
+  data = request.env.fetch('rack.attack.match_data')
+  period = data.fetch(:period).to_i
+  remaining = period - (Time.now.to_i % period)
+  headers = { 'content-type' => 'application/json', 'retry-after' => remaining.to_s, 'cache-control' => 'no-store' }
   [429, headers, [JSON.generate(error: 'too_many_requests')]]
 end

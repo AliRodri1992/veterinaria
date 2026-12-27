@@ -11,6 +11,10 @@
 default: &default
   adapter: postgresql
   encoding: utf8
+  variables:
+    statement_timeout: "15s"
+    lock_timeout: "3s"
+    idle_in_transaction_session_timeout: "60s"
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 10} %>
   username: <%= ENV['POSTGRES_USER'] %>
   password: <%= ENV['POSTGRES_PASSWORD'] %>

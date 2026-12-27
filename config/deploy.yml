@@ -40,6 +40,11 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - ALLOWED_HOSTS
+    - REDIS_URL
+    - POSTGRES_HOST
+    - POSTGRES_USER
+    - POSTGRES_PASSWORD
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.

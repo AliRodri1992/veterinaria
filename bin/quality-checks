@@ -14,6 +14,7 @@ check bundle exec i18n-tasks health
 check yarn lint
 
 if [ "$1" = pre-push ]; then
+  check bin/security-check
   check bin/brakeman --no-pager --exit-on-warn --exit-on-error
   check bin/bundler-audit check --update
   check bin/importmap audit

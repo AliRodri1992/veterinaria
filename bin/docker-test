@@ -11,6 +11,10 @@ case "${POSTGRES_DB:-}" in
 esac
 
 bin/rails db:prepare
+if [ "${CI:-}" = true ]; then
+  PGPASSWORD="$POSTGRES_PASSWORD" psql -X -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" \
+    -d "$POSTGRES_DB" -f db/security/test_grants.sql
+fi
 # Keep the full schema check in CI, hooks and complete local runs.
 if [ "$#" -eq 0 ] || [ "${CI:-}" = true ]; then
   bundle exec database_consistency
