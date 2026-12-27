@@ -1,5 +1,5 @@
 <%= render Ui::WorkspaceComponent.new(title: 'PawCare Vet', group: 'Diseño', sections: { layouts: [:grid, 'Layouts'] }) do %>
-  <section id="layouts">
+  <section id="layouts" data-search="Layouts">
     <%= render Ui::CardComponent.new('Explorar las cinco vistas', icon: :external) do %>
       <% { 'Comercial' => '/', 'Acceso' => '/login', 'Clínica' => '/app/dashboard', 'Tutores' => '/portal/dashboard', 'Administración' => '/admin/dashboard' }.each do |name, path| %>
         <%= link_to name, path, target: '_blank', rel: 'noopener', class: 'd-block py-2' %>

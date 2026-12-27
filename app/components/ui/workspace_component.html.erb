@@ -1,24 +1,59 @@
-<div class="pc-workspace">
-  <aside class="pc-sidebar">
+<div class="pc-workspace" data-controller="workspace" data-action="keydown.esc@window->workspace#close click@window->workspace#dismiss hashchange@window->workspace#reveal">
+  <aside class="pc-sidebar" id="workspace-menu">
     <%= helpers.brand_link %>
-    <nav data-controller="section" data-action="hashchange@window->section#sync" aria-label="<%= @title %>">
+    <div class="pc-account">
+      <%= helpers.ui_icon(:paw) %>
+      <div><strong><%= @group %></strong><small>Demostración</small></div>
+    </div>
+    <nav data-turbo="false" data-controller="section" data-action="hashchange@window->section#sync click->workspace#navigate" aria-label="<%= @title %>">
+      <small class="pc-caption">Principal</small>
       <a href="#overview"><%= helpers.ui_icon(:grid) %> Resumen</a>
       <details open>
-        <summary><%= @group %></summary>
+        <summary>Secciones</summary>
         <% @sections.each do |id, (icon, label)| %>
           <a href="#<%= id %>"><%= helpers.ui_icon(icon) %> <%= label %></a>
         <% end %>
       </details>
     </nav>
+    <div class="pc-bottom">
+      <%= helpers.link_to helpers.login_path do %>
+        <%= helpers.ui_icon(:settings) %> Cambiar perfil
+      <% end %>
+    </div>
   </aside>
   <div class="pc-content">
-    <header class="pc-bar d-flex gap-3 align-items-center px-3 py-2 flex-wrap">
-      <span class="me-auto">Demostración · Datos ficticios</span>
-      <%= helpers.link_to 'Cambiar perfil', helpers.login_path %>
+    <header class="pc-bar pc-toolbar">
+      <button class="pc-tool" aria-label="Menú principal" aria-controls="workspace-menu" data-workspace-target="menu" data-action="workspace#toggle"><%= helpers.ui_icon(:menu) %></button>
+      <div class="pc-search">
+        <%= helpers.ui_icon(:search) %>
+        <input type="search" placeholder="Buscar" aria-label="Buscar en el panel" data-action="focus->workspace#search input->workspace#search" data-workspace-target="query" autocomplete="off">
+        <div data-turbo="false" class="pc-results" data-workspace-target="results" hidden></div>
+      </div>
       <%= helpers.theme_switch %>
+      <div class="dropdown">
+        <button class="pc-tool" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificaciones"><%= helpers.ui_icon(:bell) %></button>
+        <div class="dropdown-menu dropdown-menu-end p-3">
+          <strong>Notificaciones</strong>
+          <p class="mb-0 mt-2 text-body-secondary">No tienes avisos pendientes.</p>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="pc-user" aria-label="Mi perfil" data-bs-toggle="dropdown" aria-expanded="false">
+          <%= @group.split.first(2).map(&:first).join.upcase %>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <span class="dropdown-header"><%= @group %></span>
+          <%= helpers.link_to 'Cambiar perfil', helpers.login_path, class: 'dropdown-item' %>
+          <%= helpers.link_to 'Ir al inicio', helpers.root_path, class: 'dropdown-item' %>
+        </div>
+      </div>
     </header>
-    <main id="overview" class="p-3 p-lg-5">
-      <h1 class="mb-4"><%= @title %></h1>
+    <main id="overview" class="pc-main">
+      <div class="pc-crumb">PawCare Vet <%= helpers.ui_icon(:chevron) %> <%= @group %></div>
+      <div class="pc-heading">
+        <h1><%= @title %></h1>
+        <%= render Ui::StatusComponent.new('Datos de ejemplo', tone: :brand) %>
+      </div>
       <%= content %>
     </main>
   </div>

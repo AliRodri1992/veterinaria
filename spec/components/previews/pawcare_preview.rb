@@ -12,6 +12,11 @@ class PawcarePreview < ViewComponent::Preview
     render_with_template
   end
 
+  # @label Actividad semanal
+  def activity
+    render Ui::ActivityComponent.new('Citas por día', values: [8, 12, 9, 14, 11, 6, 5])
+  end
+
   # @label Navegación y tarjetas
   def layouts
     render_with_template

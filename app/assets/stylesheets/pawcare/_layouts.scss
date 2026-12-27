@@ -78,7 +78,7 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
 }
 
 .pc-access {
-  max-width: 460px;
+  max-width: 960px;
 }
 
 .pc-panel {
@@ -97,7 +97,9 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
 .pc-hero {
   padding: clamp(1.5rem, 5vw, 5rem);
   border-radius: var(--vet-radius-xl);
-  background: linear-gradient(120deg, var(--vet-navy-950), var(--vet-navy-700));
+  background:
+    radial-gradient(circle at 85% 60%, var(--vet-navy-700), transparent 48%),
+    linear-gradient(120deg, var(--vet-navy-950), var(--vet-navy-700));
   color: var(--vet-sidebar-text);
 
   .lead {
@@ -209,4 +211,48 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
 
 .pc-workspace main [id]:target .pc-panel {
   border-color: var(--vet-focus);
+}
+
+.pc-pair img + img {
+  margin-left: -14px;
+  transform: translateY(10px);
+}
+
+.pc-agenda {
+  position: relative;
+}
+
+.pc-agenda::before {
+  content: "";
+  position: absolute;
+  inset: -12px 12px auto;
+  height: 12px;
+  background: var(--vet-sidebar-selected);
+  border-radius: 12px 12px 0 0;
+}
+
+.pc-bar nav a:not(.btn, .pc-brand) {
+  color: var(--vet-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--vet-link-hover);
+    text-decoration: underline;
+  }
+}
+
+@media (width < 768px) {
+  .pc-access aside {
+    display: none;
+  }
+
+  .pc-bar nav {
+    font-size: 0.8rem;
+    justify-content: center;
+  }
+
+  .pc-bar nav a.ms-auto {
+    margin-inline-start: 0 !important;
+  }
 }

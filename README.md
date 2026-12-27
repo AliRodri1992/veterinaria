@@ -289,13 +289,13 @@ Los layouts usan una plantilla HTML común y el selector de tema de Stimulus. La
 | --- | --- |
 | marketing | `/` y `/pricing` |
 | authentication | `/login` y `/register` son pantallas informativas, sin captura de credenciales |
-| app | `/app/dashboard` para personal veterinario |
+| app | `/app/dashboard` para personal veterinario, con búsqueda, agenda filtrable y detalle de pacientes |
 | portal | `/portal/dashboard` para tutores, con filtro por mascota |
-| admin | `/admin/dashboard` para administración de la plataforma |
+| admin | `/admin/dashboard` para administración de la plataforma, con planes, sesiones y casos de soporte |
 
 Las tres rutas de paneles solo se registran en desarrollo y pruebas. En desarrollo, abre `/login` para recorrerlas con datos ficticios. Antes de habilitarlas en producción se necesitan autenticación, autorización por perfil y consultas acotadas a la empresa, sucursal o tutor. El directorio público y las urgencias quedan fuera de estas rutas.
 
-En [Lookbook](http://localhost:3000/lookbook) abre **PawCare Vet** para probar los botones, iconos, etiquetas y navegación. Actualiza las propiedades CSS en `app/assets/stylesheets/pawcare/_tokens.scss` con el servicio `css` activo. El modo oscuro hereda las propiedades comunes. Las fuentes locales son subconjuntos latinos de Inter y Manrope con sus licencias en `app/assets/fonts`.
+En [Lookbook](http://localhost:3000/lookbook) abre **PawCare Vet** para probar los botones, iconos, etiquetas, gráfica semanal y navegación. Actualiza las propiedades CSS en `app/assets/stylesheets/pawcare/_tokens.scss` con el servicio `css` activo. El modo oscuro hereda las propiedades comunes. Las fuentes locales son subconjuntos latinos de Inter y Manrope con sus licencias en `app/assets/fonts`.
 
 ```erb
 <%= ui_button('Guardar', type: :submit, icon: :check) %>

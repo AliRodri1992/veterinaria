@@ -1,25 +1,48 @@
 <section class="pc-hero row g-0 align-items-center">
-  <div class="col-lg-7">
+  <div class="col-lg-7 pe-lg-4">
     <p class="pc-eyebrow">PawCare Vet · Gestión veterinaria</p>
     <h1 class="display-4 mb-3">Tu veterinaria, mejor organizada.</h1>
-    <p class="lead mb-4">Coordina citas, expedientes y sucursales. Comparte con cada tutor el seguimiento de sus mascotas.</p>
-    <%= ui_action_link 'Conocer los planes', pricing_path, size: :lg %>
-    <%= ui_action_link 'Acceder', login_path, family: :tertiary, size: :lg %>
+    <p class="lead mb-4">Coordina las citas de cada sucursal y comparte con los tutores el seguimiento de sus mascotas.</p>
+    <% if Rails.env.local? %>
+      <%= ui_action_link 'Explorar la clínica', app_dashboard_path, size: :lg %>
+    <% else %>
+      <%= ui_action_link 'Iniciar sesión', login_path, size: :lg %>
+    <% end %>
+    <%= ui_action_link 'Ver planes', pricing_path, family: :tertiary, size: :lg %>
   </div>
-  <div class="col-lg-5 mt-4 mt-lg-0">
+  <div class="col-lg-5 mt-5 mt-lg-0">
     <div class="pc-panel pc-agenda">
-      <h2 class="h5"><%= ui_icon(:calendar) %> Agenda · Ejemplo</h2>
-      <% [['09:00', 'Luna', 'Vacunación'], ['10:30', 'Toby', 'Revisión'], ['12:00', 'Milo', 'Consulta']].each do |time, pet, service| %>
-        <div class="d-flex gap-3 align-items-center py-3 border-top">
-          <time><%= time %></time><strong><%= pet %></strong>
-          <span class="ms-auto"><%= render Ui::StatusComponent.new(service, tone: :brand) %></span>
+      <div class="d-flex align-items-center justify-content-between mb-3 gap-2 flex-wrap">
+        <h2 class="h5 m-0"><%= ui_icon(:calendar) %> Agenda de hoy</h2>
+        <%= render Ui::StatusComponent.new('Ejemplo', tone: :brand) %>
+      </div>
+      <% DashboardsHelper::CLINIC[:rows].first(3).each do |time, pet, service, state, tone, _, avatar| %>
+        <div class="d-flex gap-2 gap-xl-3 align-items-center py-3 border-top flex-wrap">
+          <time><%= time %></time>
+          <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 40, height: 40 %>
+          <div><strong><%= pet %></strong><small class="d-block text-body-secondary"><%= service %></small></div>
+          <span class="ms-auto"><%= render Ui::StatusComponent.new(state, tone: tone) %></span>
         </div>
       <% end %>
     </div>
   </div>
 </section>
-<section id="funciones" class="row g-3 mt-4" aria-label="Funcionalidades">
-  <% [[:paw, 'Pacientes', 'Consulta el historial de cada mascota.'], [:calendar, 'Agenda', 'Organiza las citas de tu equipo.'], [:grid, 'Sucursales', 'Separa la actividad de cada sede.']].each do |icon, title, description| %>
-    <div class="col-md-4"><%= render Ui::CardComponent.new(title, icon: icon) do %><%= description %><% end %></div>
-  <% end %>
+<section id="funciones" class="mt-5">
+  <h2 class="h3 mb-4">Del primer contacto al seguimiento</h2>
+  <div class="row g-3">
+    <% [[:calendar, 'Agenda por sucursal', 'Identifica las citas pendientes y consulta el motivo de cada visita.'], [:paw, 'Pacientes', 'Encuentra a cada mascota por nombre y consulta los datos de su tutor.'], [:file, 'Portal de tutores', 'Comparte recetas, cartillas y próximas citas con cada familia.']].each do |icon, title, description| %>
+      <div class="col-md-4"><%= render Ui::CardComponent.new(title, icon: icon) do %><%= description %><% end %></div>
+    <% end %>
+  </div>
+</section>
+<section class="pc-panel mt-4">
+  <h2 class="h4">Preguntas frecuentes</h2>
+  <details class="pc-item">
+    <summary>¿Cómo puedo probar el sistema?</summary>
+    <p class="mt-3">En desarrollo puedes elegir un perfil desde <%= link_to 'la pantalla de acceso', login_path %> y explorar datos de ejemplo. El registro de cuentas aún está cerrado.</p>
+  </details>
+  <details class="pc-item">
+    <summary>¿Qué puede consultar un tutor?</summary>
+    <p class="mt-3">En su portal puede elegir una mascota para ver sus citas y los documentos que la clínica comparte con él.</p>
+  </details>
 </section>

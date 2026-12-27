@@ -1,0 +1,16 @@
+<section class="pc-panel">
+  <h2><%= @title %></h2>
+  <small>Última semana</small>
+  <div class="pc-bars">
+    <% @values.each_with_index do |value, index| %>
+      <div>
+        <strong><%= value %></strong>
+        <svg viewBox="0 0 20 100" width="20" height="100" aria-hidden="true">
+          <% height = (100.0 * value / @peak).round %>
+          <rect y="<%= 100 - height %>" width="20" height="<%= height %>" rx="5" />
+        </svg>
+        <%= DAYS[index] %>
+      </div>
+    <% end %>
+  </div>
+</section>

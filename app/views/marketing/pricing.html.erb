@@ -1,8 +1,17 @@
-<h1>Planes para tu veterinaria</h1>
-<p>Propuesta de planes · Precios y contratación pendientes de publicación.</p>
+<header class="text-center mb-5">
+  <h1>Planes para tu veterinaria</h1>
+  <p>Propuesta de planes · Precios y contratación pendientes de publicación.</p>
+</header>
 <div class="row g-3">
-  <% ['Básico', 'Profesional', 'Empresarial'].zip(['Consultorios independientes', 'Clínicas con varios equipos', 'Redes de sucursales']).each do |name, audience| %>
-    <div class="col-md-4"><%= render Ui::CardComponent.new(name, icon: :check) do %><%= audience %><% end %></div>
+  <% [['Básico', 'Consultorios independientes', 'Agenda de consultas', 'Ficha de pacientes'], ['Profesional', 'Clínicas con varios equipos', 'Todo lo del plan Básico', 'Coordinación de equipos'], ['Empresarial', 'Redes de sucursales', 'Todo lo del plan Profesional', 'Actividad por sucursal']].each do |name, audience, *features| %>
+    <div class="col-md-4">
+      <%= render Ui::CardComponent.new(name, icon: :paw) do %>
+        <p class="text-body-secondary"><%= audience %></p>
+        <% features.each do |feature| %>
+          <p class="pc-item"><%= ui_icon(:check) %> <%= feature %></p>
+        <% end %>
+      <% end %>
+    </div>
   <% end %>
 </div>
 <%= link_to 'Volver al inicio', root_path, class: 'mt-4 d-inline-block' %>

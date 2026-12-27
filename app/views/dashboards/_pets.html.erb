@@ -1,0 +1,36 @@
+<section id="pets" data-search="Mis mascotas">
+  <h2>Mis mascotas</h2>
+  <div class="pc-pets mb-4">
+    <% pets.each do |name, (avatar, description, time, service, _document)| %>
+      <article id="pet-<%= name %>" data-search="<%= name %> · <%= description %>">
+        <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 88, height: 88 %>
+        <div>
+          <h3><%= name %></h3>
+          <p><%= description %></p>
+          <%= link_to "#{service} · #{time}", portal_dashboard_path(pet: name, anchor: 'appointments') %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+</section>
+<div class="pc-pets">
+  <section id="appointments" class="pc-panel" data-search="Mis citas">
+    <h2><%= ui_icon(:calendar) %> Mis citas</h2>
+    <% pets.each do |name, (_, _, time, service, _)| %>
+      <div class="pc-item">
+        <strong><%= time %></strong>
+        <span><%= name %> · <%= service %></span>
+        <%= render Ui::StatusComponent.new('Confirmada', tone: :success) %>
+      </div>
+    <% end %>
+  </section>
+  <section id="records" class="pc-panel" data-search="Documentos compartidos">
+    <h2><%= ui_icon(:file) %> Documentos compartidos</h2>
+    <% pets.each do |name, (_, _, _, _, document)| %>
+      <details class="pc-item">
+        <summary><%= name %> · <%= document %></summary>
+        <p class="mt-2 mb-0">Clínica Centro · Documento de ejemplo para <%= name %></p>
+      </details>
+    <% end %>
+  </section>
+</div>

@@ -1,41 +1,58 @@
-# Keep local demonstration content separate from the presentation components.
+# Local-only data for the three workspace previews.
 module DashboardsHelper
   PETS = {
-    'Luna' => { pet: 'Canina · 4 años', visit: 'Vacunación · 09:00', document: 'Cartilla de vacunación' },
-    'Milo' => { pet: 'Felino · 2 años', visit: 'Consulta · 12:00', document: 'Receta médica' }
+    'Luna' => ['dog', 'Canina · 4 años', '09:00', 'Vacunación', 'Cartilla de vacunación'],
+    'Milo' => ['cat', 'Felino · 2 años', '12:00', 'Consulta', 'Receta médica']
   }.freeze
-
   PET_NAMES = PETS.keys.freeze
   SECTIONS = {
-    'portal' => {
-      pets: [:paw, 'Mis mascotas', :pet],
-      appointments: [:calendar, 'Mis citas', :visit],
-      records: [:file, 'Documentos compartidos', :document]
-    },
-    'app' => {
-      patients: [:paw, 'Pacientes', ['Luna · Canina', 'Toby · Canino', 'Milo · Felino']],
-      agenda: [:calendar, 'Agenda', ['09:00 · Vacunación', '10:30 · Revisión', '12:00 · Consulta']],
-      branches: [:grid, 'Sucursales', ['Centro · 3 citas', 'Norte · Sin citas']]
-    },
-    'admin' => {
-      clinics: [:grid, 'Veterinarias', ['Huellas · 2 sucursales', 'Patitas · 1 sucursal']],
-      subscriptions: [:file, 'Suscripciones', ['Huellas · Profesional', 'Patitas · Básico']],
-      support: [:chat, 'Soporte', ['1 solicitud abierta', '2 solicitudes resueltas']]
-    }
+    'portal' => { pets: [:paw, 'Mis mascotas'], appointments: [:calendar, 'Mis citas'],
+                  records: [:file, 'Documentos compartidos'] },
+    'app' => { agenda: [:calendar, 'Agenda'], patients: [:paw, 'Pacientes'], branches: [:grid, 'Sucursales'] },
+    'admin' => { clinics: [:grid, 'Veterinarias'], subscriptions: [:file, 'Suscripciones'],
+                 support: [:chat, 'Soporte'] }
+  }.freeze
+  CLINIC = {
+    metrics: [[:calendar, 'Citas de hoy', 5], [:paw, 'Pacientes activos', 248],
+              [:check, 'Confirmadas', 3], [:alert, 'Por confirmar', 2]],
+    columns: %w[Hora Paciente Servicio Estado],
+    rows: [
+      ['09:00', 'Luna', 'Vacunación', 'Confirmada', :success, 'Ana López · Canina · 4 años', 'dog'],
+      ['10:30', 'Toby', 'Revisión', 'Pendiente', :warning, 'Carlos Ruiz · Canino · 6 años', 'dog'],
+      ['12:00', 'Milo', 'Consulta', 'Confirmada', :success, 'Ana López · Felino · 2 años', 'cat'],
+      ['13:15', 'Nala', 'Control dental', 'Confirmada', :success, 'Lucía Díaz · Felina · 5 años', 'cat'],
+      ['16:00', 'Bruno', 'Desparasitación', 'Pendiente', :warning, 'Marcos Pérez · Canino · 1 año', 'dog']
+    ],
+    chart: 'Citas por día', bars: [8, 12, 9, 14, 11, 6, 5],
+    summary: ['Centro · 5 citas hoy', 'Norte · Sin citas hoy']
+  }.freeze
+  PLATFORM = {
+    metrics: [[:grid, 'Veterinarias', 4], [:check, 'Planes activos', 3],
+              [:calendar, 'En prueba', 1], [:chat, 'Casos abiertos', 2]],
+    columns: %w[Sedes Veterinaria Plan Estado],
+    rows: [
+      ['2', 'Huellas', 'Profesional', 'Activa', :success, 'Centro y Norte · Facturación mensual'],
+      ['1', 'Patitas', 'Básico', 'En prueba', :info, 'Centro · Prueba de 14 días'],
+      ['4', 'Vet Sur', 'Empresarial', 'Activa', :success, 'Cuatro sucursales · Facturación anual'],
+      ['1', 'Arca', 'Básico', 'Activa', :success, 'Sur · Facturación mensual']
+    ],
+    chart: 'Sesiones por día', bars: [52, 84, 61, 79, 96, 54, 38],
+    summary: ['Huellas · Alta de sucursal', 'Patitas · Configuración inicial']
   }.freeze
 
   def selected_pet
     PET_NAMES.find { |name| name == params[:pet] }
   end
 
-  def dashboard_rows(source)
-    return source if source.is_a?(Array)
+  def visible_pets
+    selected_pet ? PETS.slice(selected_pet) : PETS
+  end
 
-    names = selected_pet ? [selected_pet] : PET_NAMES
-    names.map { |name| "#{name} · #{PETS.fetch(name).fetch(source)}" }
+  def dashboard_area
+    request.path_parameters.fetch(:area)
   end
 
   def dashboard_sections
-    SECTIONS.fetch(request.path_parameters.fetch(:area))
+    SECTIONS.fetch(dashboard_area)
   end
 end
