@@ -47,6 +47,8 @@ RSpec.describe 'Workspace interactions', :js, type: :system do
     click_button 'English'
     page.refresh
     expect(page).to have_css('[aria-label="Idioma"]', text: 'EN')
+    find('button[aria-label="Idioma"]').click
+    expect(page).to have_css('button[aria-pressed="true"]', text: 'English', count: 1)
   end
 
   it 'shows pending appointments in the demo assistant' do

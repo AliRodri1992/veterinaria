@@ -17,6 +17,7 @@ export default class extends Controller {
     for (const option of this.optionTargets) {
       const active = option.dataset.code === code
       option.classList.toggle("active", active)
+      option.setAttribute("aria-pressed", String(active))
       if (active) this.languageTarget.textContent = code
     }
   }

@@ -1,11 +1,11 @@
 <div class="pc-tools" data-controller="clinic-tools">
   <% if @clinic %>
     <div class="dropdown">
-      <button class="pc-tool dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma" data-clinic-tools-target="language">ES</button>
-      <div class="dropdown-menu dropdown-menu-end">
+      <button class="pc-tool dropdown-toggle" data-bs-toggle="dropdown" data-bs-offset="0,10" aria-expanded="false" aria-label="Idioma" data-clinic-tools-target="language">ES</button>
+      <div class="dropdown-menu dropdown-menu-end pc-menu">
         <span class="dropdown-header">Preferencia de idioma</span>
         <% LANGUAGES.each do |code, label| %>
-          <button class="dropdown-item" data-action="clinic-tools#choose" data-code="<%= code %>" data-clinic-tools-target="option"><%= label %></button>
+          <button class="dropdown-item" data-action="clinic-tools#choose" data-code="<%= code %>" data-clinic-tools-target="option"><%= label %> <%= helpers.ui_icon(:check) %></button>
         <% end %>
       </div>
     </div>

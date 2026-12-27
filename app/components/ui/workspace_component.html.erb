@@ -42,13 +42,20 @@
       </div>
       <%= render Ui::WorkspaceToolsComponent.new(clinic: @clinic) %>
       <div class="dropdown">
-        <button class="pc-user" aria-label="Mi perfil" data-bs-toggle="dropdown" aria-expanded="false">
+        <button class="pc-user" aria-label="Mi perfil" data-bs-toggle="dropdown" data-bs-offset="0,10" aria-expanded="false">
           <%= avatar %>
         </button>
-        <div class="dropdown-menu dropdown-menu-end">
-          <span class="dropdown-header"><%= profile %></span>
-          <%= helpers.link_to 'Cambiar perfil', helpers.login_path, class: 'dropdown-item' %>
-          <%= helpers.link_to 'Ir al inicio', helpers.root_path, class: 'dropdown-item' %>
+        <div class="dropdown-menu dropdown-menu-end pc-menu">
+          <div class="dropdown-header">
+            <%= profile %>
+            <% if @clinic %><small><%= @clinic.fetch(:role) %></small><% end %>
+          </div>
+          <%= helpers.link_to helpers.login_path, class: 'dropdown-item' do %>
+            <%= helpers.ui_icon(:settings) %> Cambiar perfil
+          <% end %>
+          <%= helpers.link_to helpers.root_path, class: 'dropdown-item' do %>
+            <%= helpers.ui_icon(:grid) %> Ir al inicio
+          <% end %>
         </div>
       </div>
     </header>
