@@ -1,0 +1,55 @@
+<div class="pc-tools" data-controller="clinic-tools">
+  <% if @clinic %>
+    <div class="dropdown">
+      <button class="pc-tool dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma" data-clinic-tools-target="language">ES</button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <span class="dropdown-header">Preferencia de idioma</span>
+        <% LANGUAGES.each do |code, label| %>
+          <button class="dropdown-item" data-action="clinic-tools#choose" data-code="<%= code %>" data-clinic-tools-target="option"><%= label %></button>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <%= helpers.theme_switch %>
+  <% if @clinic %>
+    <% PANELS.each do |icon, label| %>
+      <button type="button" class="pc-tool" aria-label="<%= label %>" aria-haspopup="dialog" aria-controls="tool-<%= icon %>" data-action="clinic-tools#open">
+        <%= helpers.ui_icon(icon) %>
+        <% if icon == :bell %><span class="pc-count" data-clinic-tools-target="count" aria-live="polite"></span><% end %>
+      </button>
+      <dialog id="tool-<%= icon %>" class="pc-sheet" aria-labelledby="title-<%= icon %>">
+        <div class="pc-heading">
+          <h2 id="title-<%= icon %>"><%= label %></h2>
+          <form method="dialog"><button class="btn-close" aria-label="Cerrar"></button></form>
+        </div>
+        <% if icon == :bell %>
+          <% @clinic.fetch(:rows).first(3).each do |time, name, service, status| %>
+            <button class="pc-notice" data-clinic-tools-target="notice" data-action="clinic-tools#read">
+              <strong><%= name %> · <%= time %></strong>
+              <span><%= service %> · <%= status %></span>
+              <small>Marcar como leída</small>
+            </button>
+          <% end %>
+          <p data-clinic-tools-target="empty" hidden>No tienes avisos pendientes.</p>
+        <% else %>
+          <p class="text-body-secondary">Demostración local. Los mensajes no se envían ni se guardan.</p>
+          <div role="log" aria-label="Conversación">
+            <p><%= icon == :chat ? 'Recepción · La agenda de hoy está lista.' : 'Puedo mostrarte las citas pendientes o la próxima cita de ejemplo.' %></p>
+          </div>
+          <form class="d-flex gap-2" data-action="submit->clinic-tools#send">
+            <input class="form-control" aria-label="Mensaje" maxlength="500" required autocomplete="off">
+            <%= helpers.ui_button('Enviar', type: :submit) %>
+          </form>
+        <% end %>
+      </dialog>
+    <% end %>
+  <% else %>
+    <div class="dropdown">
+      <button class="pc-tool" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificaciones"><%= helpers.ui_icon(:bell) %></button>
+      <div class="dropdown-menu dropdown-menu-end p-3">
+        <strong>Notificaciones</strong>
+        <p class="mb-0 mt-2 text-body-secondary">No tienes avisos pendientes.</p>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -9,7 +9,16 @@ export default class extends Controller {
     })
   }
 
+  preview({ currentTarget }) {
+    const row = this.rowTargets[Number(currentTarget.dataset.index)]
+    this.show(row.querySelector("button[data-description]"))
+  }
+
   open({ currentTarget }) {
+    this.show(currentTarget)
+  }
+
+  show(currentTarget) {
     this.titleTarget.textContent = currentTarget.dataset.title
     this.descriptionTarget.textContent = currentTarget.dataset.description
     this.dialogTarget.showModal()

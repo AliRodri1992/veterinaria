@@ -1,0 +1,26 @@
+<section class="pc-panel pc-welcome mb-4">
+  <%= helpers.image_tag 'pawcare/logo.svg', alt: '', width: 130 %>
+  <h2>Tu jornada de hoy</h2>
+  <p>Hay <%= @rows.size %> citas en agenda. Ya se confirmaron <%= @confirmed %> y faltan <%= @rows.size - @confirmed %> por confirmar. Consulta los horarios y los datos de cada paciente.</p>
+  <div class="d-flex flex-wrap gap-2" data-turbo="false">
+    <%= helpers.ui_action_link 'Ver agenda →', '#agenda' %>
+    <%= helpers.ui_action_link 'Ver pacientes', '#patients', variant: :soft %>
+  </div>
+</section>
+<%= render Ui::MetricsComponent.new(@metrics) %>
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <%= render Ui::ActivityComponent.new('Consultas de la semana', values: @bars) %>
+  </div>
+  <div class="col-lg-5">
+    <%= render Ui::CardComponent.new('Próximas citas') do %>
+      <% @rows.first(3).each_with_index do |(time, name, service), index| %>
+        <button type="button" class="pc-visit" data-action="ledger#preview" data-index="<%= index %>">
+          <span class="pc-tile"><%= helpers.ui_icon(:paw) %></span>
+          <span class="flex-grow-1"><strong><%= name %></strong><small class="d-block"><%= service %></small></span>
+          <strong><%= time %></strong>
+        </button>
+      <% end %>
+    <% end %>
+  </div>
+</div>

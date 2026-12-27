@@ -1,5 +1,5 @@
 <% content_for :shell do %>
-  <%= render Ui::WorkspaceComponent.new(title: 'Panel veterinario', group: 'Clínica Centro', sections: dashboard_sections) do %>
+  <%= render Ui::WorkspaceComponent.new(title: 'Panel veterinario', group: 'Clínica Centro', sections: dashboard_sections, clinic: DashboardsHelper::CLINIC) do %>
     <%= yield %>
   <% end %>
 <% end %>

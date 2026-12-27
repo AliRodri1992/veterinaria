@@ -13,8 +13,8 @@ module DashboardsHelper
                  support: [:chat, 'Soporte'] }
   }.freeze
   CLINIC = {
-    metrics: [[:calendar, 'Citas de hoy', 5], [:paw, 'Pacientes activos', 248],
-              [:check, 'Confirmadas', 3], [:alert, 'Por confirmar', 2]],
+    profile: 'Dra. Mariana García', avatar: 'MG', role: 'Administradora',
+    active: 248, inpatients: 8, discharges: 3,
     columns: %w[Hora Paciente Servicio Estado],
     rows: [
       ['09:00', 'Luna', 'Vacunación', 'Confirmada', :success, 'Ana López · Canina · 4 años', 'dog'],
@@ -23,7 +23,7 @@ module DashboardsHelper
       ['13:15', 'Nala', 'Control dental', 'Confirmada', :success, 'Lucía Díaz · Felina · 5 años', 'cat'],
       ['16:00', 'Bruno', 'Desparasitación', 'Pendiente', :warning, 'Marcos Pérez · Canino · 1 año', 'dog']
     ],
-    chart: 'Citas por día', bars: [8, 12, 9, 14, 11, 6, 5],
+    bars: [8, 12, 9, 14, 11, 6, 5],
     summary: ['Centro · 5 citas hoy', 'Norte · Sin citas hoy']
   }.freeze
   PLATFORM = {

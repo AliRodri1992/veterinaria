@@ -1,17 +1,21 @@
-<div class="pc-workspace" data-controller="workspace" data-action="keydown.esc@window->workspace#close click@window->workspace#dismiss hashchange@window->workspace#reveal">
+<div class="<%= class_names('pc-workspace', 'pc-clinic' => @clinic) %>" data-controller="workspace" data-action="keydown.esc@window->workspace#close click@window->workspace#dismiss hashchange@window->workspace#reveal">
   <div class="pc-scrim" aria-hidden="true" data-action="click->workspace#close"></div>
   <aside class="pc-sidebar" id="workspace-menu">
     <button type="button" class="pc-dismiss d-md-none" aria-label="Cerrar menú" data-action="workspace#close" data-workspace-target="dismiss"><%= helpers.ui_icon(:chevron) %></button>
-    <%= helpers.brand_link %>
+    <%= helpers.brand_link(subtitle: @clinic ? 'Panel veterinario' : nil) %>
     <div class="pc-account">
-      <%= helpers.ui_icon(:paw) %>
+      <% if @clinic %>
+        <span class="pc-user"><%= initials %></span>
+      <% else %>
+        <%= helpers.ui_icon(:paw) %>
+      <% end %>
       <div><strong><%= @group %></strong><small>Demostración</small></div>
     </div>
     <nav data-turbo="false" data-controller="section" data-action="hashchange@window->section#sync click->workspace#navigate" aria-label="<%= @title %>">
-      <small class="pc-caption">Principal</small>
+      <% unless @clinic %><small class="pc-caption">Principal</small><% end %>
       <a href="#overview" title="Resumen"><%= helpers.ui_icon(:grid) %> <span>Resumen</span></a>
       <details open data-workspace-target="sections">
-        <summary>Secciones</summary>
+        <summary><%= @clinic ? 'Operación' : 'Secciones' %></summary>
         <% @sections.each do |id, (icon, label)| %>
           <a href="#<%= id %>" title="<%= label %>"><%= helpers.ui_icon(icon) %> <span><%= label %></span></a>
         <% end %>
@@ -19,7 +23,12 @@
     </nav>
     <div class="pc-bottom">
       <%= helpers.link_to helpers.login_path, title: 'Cambiar perfil' do %>
-        <%= helpers.ui_icon(:settings) %> <span>Cambiar perfil</span>
+        <% if @clinic %>
+          <b class="pc-user"><%= avatar %></b>
+          <span><strong><%= profile %></strong><small class="d-block"><%= @clinic.fetch(:role) %></small></span>
+        <% else %>
+          <%= helpers.ui_icon(:settings) %> <span>Cambiar perfil</span>
+        <% end %>
       <% end %>
     </div>
   </aside>
@@ -31,31 +40,35 @@
         <input type="search" placeholder="Buscar" aria-label="Buscar en el panel" data-action="focus->workspace#search input->workspace#search" data-workspace-target="query" autocomplete="off">
         <div data-turbo="false" class="pc-results" data-workspace-target="results" hidden></div>
       </div>
-      <%= helpers.theme_switch %>
-      <div class="dropdown">
-        <button class="pc-tool" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificaciones"><%= helpers.ui_icon(:bell) %></button>
-        <div class="dropdown-menu dropdown-menu-end p-3">
-          <strong>Notificaciones</strong>
-          <p class="mb-0 mt-2 text-body-secondary">No tienes avisos pendientes.</p>
-        </div>
-      </div>
+      <%= render Ui::WorkspaceToolsComponent.new(clinic: @clinic) %>
       <div class="dropdown">
         <button class="pc-user" aria-label="Mi perfil" data-bs-toggle="dropdown" aria-expanded="false">
-          <%= @group.split.first(2).map(&:first).join.upcase %>
+          <%= avatar %>
         </button>
         <div class="dropdown-menu dropdown-menu-end">
-          <span class="dropdown-header"><%= @group %></span>
+          <span class="dropdown-header"><%= profile %></span>
           <%= helpers.link_to 'Cambiar perfil', helpers.login_path, class: 'dropdown-item' %>
           <%= helpers.link_to 'Ir al inicio', helpers.root_path, class: 'dropdown-item' %>
         </div>
       </div>
     </header>
     <main id="overview" class="pc-main">
-      <div class="pc-crumb">PawCare Vet <%= helpers.ui_icon(:chevron) %> <%= @group %></div>
-      <div class="pc-heading">
-        <h1><%= @title %></h1>
-        <%= render Ui::StatusComponent.new('Datos de ejemplo', tone: :brand) %>
-      </div>
+      <% if @clinic %>
+        <div class="pc-heading pc-intro">
+          <div>
+            <div class="pc-crumb"><%= @group %> / Resumen</div>
+            <h1><%= @title %></h1>
+            <p class="mb-0 mt-2 text-body-secondary">Actividad de la clínica · Datos de ejemplo</p>
+          </div>
+          <%= helpers.ui_button('Imprimir agenda', icon: :file, family: :secondary, variant: :outline, data: { action: 'workspace#print' }) %>
+        </div>
+      <% else %>
+        <div class="pc-crumb">PawCare Vet <%= helpers.ui_icon(:chevron) %> <%= @group %></div>
+        <div class="pc-heading">
+          <h1><%= @title %></h1>
+          <%= render Ui::StatusComponent.new('Datos de ejemplo', tone: :brand) %>
+        </div>
+      <% end %>
       <%= content %>
     </main>
   </div>

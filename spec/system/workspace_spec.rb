@@ -24,8 +24,38 @@ RSpec.describe 'Workspace interactions', :js, type: :system do
 
   it 'shows notifications and the profile menu' do
     find('button[aria-label="Notificaciones"]').click
-    expect(page).to have_text('No tienes avisos pendientes.')
+    expect(page).to have_css('dialog[open] .pc-notice', count: 3)
+    find('dialog[open] button[aria-label="Cerrar"]').click
     find('button[aria-label="Mi perfil"]').click
     expect(page).to have_link('Ir al inicio')
+  end
+
+  it 'opens the same detail from the upcoming appointment card' do
+    find('.pc-visit', text: 'Luna').click
+    expect(page).to have_css('dialog[open]', text: 'Ana López')
+  end
+
+  it 'clears the badge after reading all notifications' do
+    find('button[aria-label="Notificaciones"]').click
+    3.times { first('.pc-notice').click }
+    expect(page).to have_text('No tienes avisos pendientes.')
+    expect(page).to have_no_css('.pc-count')
+  end
+
+  it 'remembers the preferred language' do
+    find('button[aria-label="Idioma"]').click
+    click_button 'English'
+    page.refresh
+    expect(page).to have_css('[aria-label="Idioma"]', text: 'EN')
+  end
+
+  it 'shows pending appointments in the demo assistant' do
+    find('button[aria-label="Asistente IA"]').click
+    within('dialog[open]') do
+      find('input[aria-label="Mensaje"]').set('Pendientes')
+      click_button 'Enviar'
+      expect(page).to have_text('Toby · Revisión')
+      expect(page).to have_text('Bruno · Desparasitación')
+    end
   end
 end

@@ -19,9 +19,11 @@ module UiHelper
     end
   end
 
-  def brand_link
+  def brand_link(subtitle: nil)
     link_to root_path, class: 'pc-brand' do
-      safe_join([image_tag('pawcare/logo.svg', alt: '', width: 42, height: 38), tag.span(t('application.name'))])
+      name = t('application.name')
+      label = subtitle ? safe_join(['PawCare', tag.b('Vet'), tag.small(subtitle)]) : name
+      safe_join([image_tag('pawcare/logo.svg', alt: '', width: 42, height: 38), tag.span(label)])
     end
   end
 end

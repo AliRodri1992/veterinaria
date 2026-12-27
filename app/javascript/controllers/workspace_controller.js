@@ -37,6 +37,10 @@ export default class extends Controller {
     if (drawer) this.dismissTarget.focus()
   }
 
+  print() {
+    window.print()
+  }
+
   toggle() {
     this.expand(this.menuTarget.getAttribute("aria-expanded") !== "true")
   }
@@ -44,6 +48,7 @@ export default class extends Controller {
   close() {
     this.resultsTarget.hidden = true
     this.queryTarget.value = ""
+    this.queryTarget.blur()
     if (this.element.classList.contains("pc-drawer")) {
       this.expand(false)
       this.menuTarget.focus({ preventScroll: true })

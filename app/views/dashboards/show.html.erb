@@ -1,5 +1,7 @@
 <% if dashboard_area == 'portal' %>
   <%= render 'pets', pets: visible_pets %>
 <% else %>
-  <%= render 'operations', data: dashboard_area == 'app' ? DashboardsHelper::CLINIC : DashboardsHelper::PLATFORM %>
+  <div data-controller="ledger">
+    <%= render 'operations', data: dashboard_area == 'app' ? DashboardsHelper::CLINIC : DashboardsHelper::PLATFORM %>
+  </div>
 <% end %>

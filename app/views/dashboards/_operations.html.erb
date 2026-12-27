@@ -1,14 +1,11 @@
 <% table, directory, extra = dashboard_area == 'app' ? %i[agenda patients branches] : %i[clinics subscriptions support] %>
-<div class="pc-metrics">
-  <% data[:metrics].each do |icon, label, count| %>
-    <article>
-      <span class="pc-tile"><%= ui_icon(icon) %></span>
-      <div><small><%= label %></small><strong><%= count %></strong></div>
-    </article>
-  <% end %>
-</div>
+<% if table == :agenda %>
+  <%= render Ui::ClinicOverviewComponent.new(data) %>
+<% else %>
+  <%= render Ui::MetricsComponent.new(data[:metrics]) %>
+<% end %>
 <div class="pc-grid">
-  <section class="pc-panel pc-ledger" id="<%= table %>" data-controller="ledger" data-search="<%= dashboard_sections[table].last %>">
+  <section class="pc-panel pc-ledger" id="<%= table %>" data-search="<%= dashboard_sections[table].last %>">
     <div class="pc-heading">
       <h2><%= dashboard_area == 'app' ? 'Agenda de hoy' : 'Veterinarias' %></h2>
       <select class="form-select" aria-label="Filtrar por estado" data-action="ledger#filter">
@@ -63,7 +60,7 @@
     </details>
   </section>
   <div class="d-grid gap-3 align-content-start">
-    <%= render Ui::ActivityComponent.new(data[:chart], values: data[:bars]) %>
+    <%= render Ui::ActivityComponent.new(data[:chart], values: data[:bars]) if data[:chart] %>
     <section class="pc-panel" id="<%= extra %>" data-search="<%= dashboard_sections[extra].last %>">
       <h2><%= ui_icon(dashboard_sections[extra].first) %> <%= dashboard_sections[extra].last %></h2>
       <% data[:summary].each do |line| %><p class="pc-item"><%= line %></p><% end %>

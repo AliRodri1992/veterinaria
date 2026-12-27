@@ -1,0 +1,12 @@
+<div class="pc-metrics">
+  <% @items.each do |icon, label, count, caption| %>
+    <article>
+      <span class="pc-tile"><%= helpers.ui_icon(icon) %></span>
+      <div>
+        <small><%= label %></small>
+        <strong><%= count %></strong>
+        <% if caption %><small><%= caption %></small><% end %>
+      </div>
+    </article>
+  <% end %>
+</div>
