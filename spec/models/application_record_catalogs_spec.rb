@@ -1,4 +1,5 @@
 require 'rails_helper'
+require_relative '../../db/seed_progress'
 
 RSpec.describe ApplicationRecord do
   let(:models) do
@@ -8,7 +9,10 @@ RSpec.describe ApplicationRecord do
   let(:spain) { Country.find_by!(code: 'ES') }
   let(:province) { spain.administrative_divisions.find_by!(code: 'BU') }
 
-  before { load Rails.root.join('db/seeds.rb') }
+  before do
+    allow(SeedProgress).to receive(:log)
+    load Rails.root.join('db/seeds.rb')
+  end
 
   it 'seeds all thirteen catalogs repeatedly without changing row identities' do
     ids = models.map { |model| model.order(:id).ids }

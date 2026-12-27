@@ -1,3 +1,4 @@
+SeedProgress.log('Cargando categorías y unidades de medida')
 [
   ['mass', 'Masa',
    [['kg', 'Kilogramo', 'kg', 1], ['g', 'Gramo', 'g', '0.001'], ['mg', 'Miligramo', 'mg', '0.000001']]],
@@ -5,6 +6,7 @@
   ['length', 'Longitud', [['m', 'Metro', 'm', 1], ['cm', 'Centímetro', 'cm', '0.01']]],
   ['temperature', 'Temperatura', [['c', 'Celsius', '°C', 1], ['k', 'Kelvin', 'K', 1, '-273.15']]]
 ].each do |code, name, units|
+  SeedProgress.log("Cargando unidades de #{name.downcase}")
   category = MeasurementCategory.create_with(name:).find_or_create_by!(code:)
   units.each do |row|
     unit_code, unit_name, symbol, factor, offset = row
