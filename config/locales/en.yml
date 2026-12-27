@@ -1,4 +1,5 @@
 ---
 en:
   application:
-    name: Veterinaria
+    name: PawCare Vet
+    theme: Toggle dark mode

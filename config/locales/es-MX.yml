@@ -1,4 +1,5 @@
 ---
 es-MX:
   application:
-    name: Veterinaria
+    name: PawCare Vet
+    theme: Cambiar tema oscuro

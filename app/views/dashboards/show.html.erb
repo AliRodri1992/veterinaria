@@ -1,0 +1,13 @@
+<div class="row g-3">
+  <% dashboard_sections.each do |id, (icon, title, rows)| %>
+    <div class="col-xl-4" id="<%= id %>">
+      <%= render Ui::CardComponent.new(title, icon: icon) do %>
+        <ul class="list-unstyled mb-0">
+          <% dashboard_rows(rows).each do |row| %>
+            <li class="border-top py-3"><%= row %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+</div>

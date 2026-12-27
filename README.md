@@ -97,7 +97,7 @@ docker compose up --build --wait web
 curl -fsS http://localhost:3000/up
 ```
 
-Abre [la página de salud](http://localhost:3000/up). La aplicación todavía no define una ruta raíz. Si el puerto está ocupado, cambia WEB_PORT en .env y ajusta la URL. PostgreSQL solo se expone en la red interna. El usuario y la contraseña de la plantilla son exclusivos para desarrollo y se aplican al inicializar el volumen por primera vez.
+Abre [la página de salud](http://localhost:3000/up). La [página de inicio](http://localhost:3000/) presenta PawCare Vet a las clínicas. Si el puerto está ocupado, cambia WEB_PORT en .env y ajusta la URL. PostgreSQL solo se expone en la red interna. El usuario y la contraseña de la plantilla son exclusivos para desarrollo y se aplican al inicializar el volumen por primera vez.
 
 Compose carga `.env.development` en `web` y `db`, y `.env.test` en `test`. Si faltan los archivos locales, usa las plantillas versionadas. Ambos entornos comparten servidor, usuario y contraseña. Define `POSTGRES_DB=veterinaria_development` en desarrollo y `POSTGRES_DB=veterinaria_test` en pruebas. Reserva el sufijo `_test` para pruebas. Deja solo los ajustes comunes como `WEB_PORT` en `.env`.
 
@@ -269,3 +269,27 @@ El último comando aplica las correcciones que RuboCop clasifica como seguras. R
 - Mantén las líneas en 120 caracteres y los métodos en 15 líneas como máximo. El límite de complejidad ciclomática es 7 y se permiten hasta 4 parámetros posicionales.
 - En RSpec, limita cada ejemplo a 10 líneas y 2 expectativas. Evita ejemplos enfocados, pendientes o sin expectativas, y usa dobles verificados.
 - Si una regla requiere una excepción, limita la directiva a la sección afectada y documenta el motivo. No se excluyen directorios completos de pruebas del análisis.
+
+## PawCare Vet · Cobalto y marino
+
+Los layouts usan una plantilla HTML común y el selector de tema de Stimulus. La primera visita respeta la preferencia del sistema. El navegador guarda la elección manual en `pawcare.theme`.
+
+| Layout | Acceso |
+| --- | --- |
+| marketing | `/` y `/pricing` |
+| authentication | `/login` y `/register` son pantallas informativas, sin captura de credenciales |
+| app | `/app/dashboard` para personal veterinario |
+| portal | `/portal/dashboard` para tutores, con filtro por mascota |
+| admin | `/admin/dashboard` para administración de la plataforma |
+
+Las tres rutas de paneles solo se registran en desarrollo y pruebas. En desarrollo, abre `/login` para recorrerlas con datos ficticios. Antes de habilitarlas en producción se necesitan autenticación, autorización por perfil y consultas acotadas a la empresa, sucursal o tutor. El directorio público y las urgencias quedan fuera de estas rutas.
+
+En [Lookbook](http://localhost:3000/lookbook) abre **PawCare Vet** para probar los botones, iconos, etiquetas y navegación. Actualiza las propiedades CSS en `app/assets/stylesheets/pawcare/_tokens.scss` y ejecuta `docker compose exec web yarn build:css`. El modo oscuro hereda las propiedades comunes. Las fuentes locales son subconjuntos latinos de Inter y Manrope con sus licencias en `app/assets/fonts`.
+
+```erb
+<%= ui_button('Guardar', type: :submit, icon: :check) %>
+<%= ui_button('Eliminar', family: :danger, variant: :outline, icon: :trash) %>
+<%= render Ui::StatusComponent.new('Confirmada', tone: :success) %>
+```
+
+Usa etiquetas de texto en los controles. Los símbolos SVG de `app/assets/images/pawcare/icons.svg` son decorativos y heredan el color del texto. Para sumar un icono, añade su símbolo y registra el nombre en `Ui::IconComponent::NAMES`.

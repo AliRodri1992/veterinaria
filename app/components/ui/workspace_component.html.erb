@@ -1,0 +1,25 @@
+<div class="pc-workspace">
+  <aside class="pc-sidebar">
+    <%= helpers.brand_link %>
+    <nav data-controller="section" data-action="hashchange@window->section#sync" aria-label="<%= @title %>">
+      <a href="#overview"><%= helpers.ui_icon(:grid) %> Resumen</a>
+      <details open>
+        <summary><%= @group %></summary>
+        <% @sections.each do |id, (icon, label)| %>
+          <a href="#<%= id %>"><%= helpers.ui_icon(icon) %> <%= label %></a>
+        <% end %>
+      </details>
+    </nav>
+  </aside>
+  <div class="pc-content">
+    <header class="pc-bar d-flex gap-3 align-items-center px-3 py-2 flex-wrap">
+      <span class="me-auto">Demostración · Datos ficticios</span>
+      <%= helpers.link_to 'Cambiar perfil', helpers.login_path %>
+      <%= helpers.theme_switch %>
+    </header>
+    <main id="overview" class="p-3 p-lg-5">
+      <h1 class="mb-4"><%= @title %></h1>
+      <%= content %>
+    </main>
+  </div>
+</div>

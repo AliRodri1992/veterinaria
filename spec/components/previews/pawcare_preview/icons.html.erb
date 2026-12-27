@@ -1,0 +1,13 @@
+<main class="container py-4">
+  <%= theme_switch %>
+  <h1 class="my-3">Iconografía SVG</h1>
+  <div class="row g-3">
+    <% Ui::IconComponent::NAMES.each do |name| %>
+      <div class="col-6 col-md-3"><%= ui_icon(name) %> <%= name %></div>
+    <% end %>
+  </div>
+  <h2 class="mt-5">Etiquetas</h2>
+  <% Ui::StatusComponent::TONES.each do |tone| %>
+    <%= render Ui::StatusComponent.new(tone.to_s, tone: tone) %>
+  <% end %>
+</main>

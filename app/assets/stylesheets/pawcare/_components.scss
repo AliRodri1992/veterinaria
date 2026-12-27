@@ -1,0 +1,122 @@
+@each $family in primary, secondary, tertiary, success, warning, danger, info, ai, neutral {
+  .pc-#{$family} {
+    @each $state in bg, hover, active, text, soft, soft-hover, soft-active, soft-text, outline-bg,
+      outline-hover, outline-active, outline-text
+    {
+      --pc-#{$state}: var(--vet-button-#{$family}-#{$state});
+    }
+  }
+}
+
+@each $tone in success, warning, danger, info, ai, neutral, error, pending, brand {
+  .pc-status-#{$tone} {
+    color: var(--vet-status-#{$tone}-foreground);
+    background: var(--vet-status-#{$tone}-background);
+  }
+}
+
+.pc-status {
+  padding: 0.3rem 0.65rem;
+  border-radius: 2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pc-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  vertical-align: -0.25em;
+}
+
+.pc-button {
+  --bs-btn-color: var(--pc-text);
+  --bs-btn-bg: var(--pc-bg);
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-active-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--pc-hover);
+  --bs-btn-active-bg: var(--pc-active);
+  --bs-btn-disabled-bg: var(--vet-disabled-bg);
+  --bs-btn-disabled-color: var(--vet-disabled-text);
+  --bs-btn-disabled-opacity: 1;
+  --bs-btn-font-weight: 600;
+  --bs-btn-font-size: var(--vet-font-size);
+  --bs-btn-border-radius: var(--vet-radius-md);
+  --bs-btn-padding-x: 1rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+
+  &.pc-soft {
+    --bs-btn-color: var(--pc-soft-text);
+    --bs-btn-bg: var(--pc-soft);
+    --bs-btn-hover-bg: var(--pc-soft-hover);
+    --bs-btn-active-bg: var(--pc-soft-active);
+  }
+
+  &.pc-outline,
+  &.pc-ghost {
+    --bs-btn-color: var(--pc-outline-text);
+    --bs-btn-bg: var(--pc-outline-bg);
+    --bs-btn-hover-bg: var(--pc-outline-hover);
+    --bs-btn-active-bg: var(--pc-outline-active);
+  }
+
+  &.pc-outline {
+    --bs-btn-border-color: currentcolor;
+    --bs-btn-hover-border-color: currentcolor;
+    --bs-btn-active-border-color: currentcolor;
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--vet-selected-text);
+    background: var(--vet-selected-bg);
+    border-color: var(--vet-focus);
+  }
+
+  &[aria-pressed="false"]:not(:hover, :active, :disabled) {
+    color: var(--vet-inactive-text);
+    background: var(--vet-inactive-bg);
+    border-color: var(--vet-control-border);
+  }
+
+  &[aria-busy="true"] {
+    --bs-btn-disabled-bg: var(--bs-btn-bg);
+    --bs-btn-disabled-color: var(--bs-btn-color);
+  }
+
+  @each $size, $height in (xs: 28px, sm: 34px, lg: 48px, xl: 56px) {
+    &.pc-#{$size} {
+      min-height: $height;
+
+      --bs-btn-padding-y: 0;
+      --bs-btn-padding-x: #{calc($height / 3)};
+    }
+  }
+}
+
+.pc-switch {
+  border: 1px solid var(--vet-border);
+  background: var(--vet-surface);
+  color: var(--vet-link);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+
+  &:hover {
+    background: var(--vet-hover);
+  }
+}
+
+[data-bs-theme="light"] .pc-switch svg:last-child,
+[data-bs-theme="dark"] .pc-switch svg:first-child {
+  display: none;
+}

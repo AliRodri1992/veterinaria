@@ -1,0 +1,6 @@
+<% content_for :shell do %>
+  <%= render Ui::WorkspaceComponent.new(title: 'Panel veterinario', group: 'Operación', sections: dashboard_sections) do %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: 'layouts/application' %>

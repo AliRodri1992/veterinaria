@@ -1,0 +1,8 @@
+<%= button_tag(**attributes) do %>
+  <% if @loading %>
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+  <% elsif @icon %>
+    <%= helpers.ui_icon(@icon) %>
+  <% end %>
+  <%= @label %>
+<% end %>

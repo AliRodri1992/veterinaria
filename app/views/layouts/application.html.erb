@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>">
+<html data-controller="theme" lang="<%= I18n.locale %>">
   <head>
     <title><%= content_for(:title) || t('application.name') %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,14 +9,13 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%= javascript_include_tag 'theme_boot', 'data-turbo-track': 'reload' %>
     <%= yield :head %>
 
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= favicon_link_tag 'pawcare/logo.svg', type: 'image/svg+xml' %>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -25,6 +24,6 @@
   </head>
 
   <body>
-    <%= yield %>
+    <%= content_for?(:shell) ? yield(:shell) : yield %>
   </body>
 </html>

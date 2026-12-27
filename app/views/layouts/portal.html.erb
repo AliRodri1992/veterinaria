@@ -1,0 +1,13 @@
+<% content_for :shell do %>
+  <%= render Ui::WorkspaceComponent.new(title: 'Portal de tutores', group: 'Mis cuidados', sections: dashboard_sections) do %>
+    <%= form_with url: portal_dashboard_path, method: :get, class: 'd-flex gap-2 align-items-end flex-wrap mb-4' do |form| %>
+      <div>
+        <%= form.label :pet, 'Filtrar por mascota', class: 'form-label' %>
+        <%= form.select :pet, DashboardsHelper::PET_NAMES, { include_blank: 'Todas las mascotas', selected: selected_pet }, class: 'form-select' %>
+      </div>
+      <%= ui_button('Filtrar', type: :submit, icon: :search) %>
+    <% end %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: 'layouts/application' %>

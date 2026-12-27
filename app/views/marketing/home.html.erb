@@ -1,0 +1,25 @@
+<section class="pc-hero row g-0 align-items-center">
+  <div class="col-lg-7">
+    <p class="pc-eyebrow">PawCare Vet · Gestión veterinaria</p>
+    <h1 class="display-4 mb-3">Tu veterinaria, mejor organizada.</h1>
+    <p class="lead mb-4">Coordina citas, expedientes y sucursales. Comparte con cada tutor el seguimiento de sus mascotas.</p>
+    <%= ui_action_link 'Conocer los planes', pricing_path, size: :lg %>
+    <%= ui_action_link 'Acceder', login_path, family: :tertiary, size: :lg %>
+  </div>
+  <div class="col-lg-5 mt-4 mt-lg-0">
+    <div class="pc-panel pc-agenda">
+      <h2 class="h5"><%= ui_icon(:calendar) %> Agenda · Ejemplo</h2>
+      <% [['09:00', 'Luna', 'Vacunación'], ['10:30', 'Toby', 'Revisión'], ['12:00', 'Milo', 'Consulta']].each do |time, pet, service| %>
+        <div class="d-flex gap-3 align-items-center py-3 border-top">
+          <time><%= time %></time><strong><%= pet %></strong>
+          <span class="ms-auto"><%= render Ui::StatusComponent.new(service, tone: :brand) %></span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+<section id="funciones" class="row g-3 mt-4" aria-label="Funcionalidades">
+  <% [[:paw, 'Pacientes', 'Consulta el historial de cada mascota.'], [:calendar, 'Agenda', 'Organiza las citas de tu equipo.'], [:grid, 'Sucursales', 'Separa la actividad de cada sede.']].each do |icon, title, description| %>
+    <div class="col-md-4"><%= render Ui::CardComponent.new(title, icon: icon) do %><%= description %><% end %></div>
+  <% end %>
+</section>

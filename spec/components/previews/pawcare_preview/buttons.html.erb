@@ -1,0 +1,32 @@
+<main class="container py-4">
+  <%= theme_switch %>
+  <h1 class="my-3">Botones y estados</h1>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Familia</th>
+        <% Ui::ButtonComponent::VARIANTS.each do |variant| %>
+          <th><%= variant %></th>
+        <% end %>
+        <th>Deshabilitado</th>
+      </tr></thead>
+      <tbody>
+        <% Ui::ButtonComponent::FAMILIES.each do |family| %>
+          <tr><th><%= family %></th>
+            <% Ui::ButtonComponent::VARIANTS.each do |variant| %>
+              <td><%= ui_button('Acción', family: family, variant: variant) %></td>
+            <% end %>
+            <td><%= ui_button('Acción', family: family, disabled: true) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <div class="d-flex gap-2 flex-wrap my-3">
+    <%= ui_button('Guardando', loading: true) %>
+    <%= ui_button('Seleccionado', aria: { pressed: true }) %>
+    <%= ui_button('Inactivo', aria: { pressed: false }) %>
+  </div>
+  <% Ui::ButtonComponent::SIZES.each do |size| %>
+    <%= ui_button(size.upcase, size: size, icon: :plus) %>
+  <% end %>
+</main>

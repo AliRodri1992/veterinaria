@@ -1,0 +1,9 @@
+<% content_for :shell do %>
+  <main class="container py-5">
+    <div class="pc-access mx-auto">
+      <header class="d-flex justify-content-between mb-4"><%= brand_link %><%= theme_switch %></header>
+      <section class="pc-panel"><%= yield %></section>
+    </div>
+  </main>
+<% end %>
+<%= render template: 'layouts/application' %>
