@@ -163,6 +163,39 @@ En staging y producción configura ambos secretos en el entorno del servicio o u
 
 En cada despliegue prepara las bases con `bin/rails db:prepare` en el entorno correspondiente. Ejecuta `bin/jobs` como proceso separado o activa `SOLID_QUEUE_IN_PUMA=true` en el servidor web. Evita enviar secretos como argumentos de los trabajos. El filtro del panel solo cubre las claves configuradas.
 
+## Servicios y bibliotecas
+
+### Redis y trabajos en segundo plano
+
+El servicio web de desarrollo arranca Redis dentro de la red de Compose. Redis usa un volumen persistente y no publica puertos en el equipo. Después de actualizar las dependencias ejecuta `docker compose up --build --wait web`.
+
+- Active Job sigue usando Solid Queue. El panel `/jobs` muestra esos trabajos.
+- Sidekiq procesa trabajos que incluyen `Sidekiq::Job` en la cola `default`. Inicia el proceso opcional con `docker compose --profile sidekiq up -d sidekiq` y consulta su salida con `docker compose logs -f sidekiq`. La concurrencia predeterminada es 5 y se ajusta mediante `SIDEKIQ_CONCURRENCY`. Dimensiona también el pool de PostgreSQL.
+- Fuera de Compose ejecuta `bundle exec sidekiq -C config/sidekiq.yml` con el mismo `REDIS_URL` que el servidor web. Asigna instancias o bases independientes a cada ambiente. Usa una política de memoria `noeviction` para las colas.
+- Kredis usa `KREDIS_URL` y el prefijo `veterinaria:<entorno>`. En desarrollo Compose asigna la base 0 a Sidekiq y la 1 a Kredis. Para pruebas con Redis reserva una base exclusiva mediante `KREDIS_TEST_URL`.
+
+### HTTP y archivos
+
+Rack::Attack limita a 300 solicitudes por minuto e IP, con excepción de `/up` y `/assets/`. Devuelve HTTP 429 y `Retry-After`. Usa el cliente identificado por Rails, así que verifica los proxies de confianza en el despliegue. Los contadores usan Redis cuando se define `REDIS_URL`, la caché Rails en su ausencia y memoria en pruebas. Secure Headers configura las cabeceras de protección. Rails controla las directivas CSP para objetos, origen base y marcos.
+
+- Wicked PDF usa wkhtmltopdf con UTF-8, JavaScript y lectura de archivos locales desactivados. Usa únicamente plantillas propias y escapa los datos dinámicos. No le entregues HTML ni direcciones remotas de terceros. Fuera de Docker instala wkhtmltopdf y, si hace falta, indica el ejecutable con `WKHTMLTOPDF_PATH`.
+- MiniMagick usa ImageMagick con un límite de 15 segundos. Las variantes de Active Storage conservan su procesador habitual.
+- Para importar XLSX o XLS carga `require 'roo-xls'`, que registra también Roo. Para exportar XLSX carga `require 'caxlsx'` y usa `Axlsx::Package`. Valida tamaño, formato y origen de los archivos antes de procesarlos.
+- Active Storage continúa en disco local hasta definir `AWS_BUCKET` en staging o producción. Configura también `AWS_REGION` y una identidad de AWS con acceso al bucket privado. El SDK resuelve las credenciales. Cambiar el servicio no migra archivos anteriores.
+- Faraday usa 3 segundos para abrir conexiones y 10 segundos de espera. Para usar SSH carga `require 'net/ssh'`, configura claves fuera del repositorio y conserva la verificación de la clave del servidor.
+
+### Formularios, datos y gráficas
+
+| Función | Uso |
+| --- | --- |
+| Pasos y campos anidados | Incluye `Wicked::Wizard` en el controlador correspondiente. Cocoon usa `link_to_add_association` y `link_to_remove_association` con jQuery local. |
+| Correo y teléfono | Usa `validates :email, 'valid_email_2/email': true` y `Phonelib.parse`. El país predeterminado es México. |
+| Personas y enumeraciones | Usa `has_person_name` con `first_name` y `last_name`. EnumHelp busca traducciones bajo `enums.<modelo>.<atributo>.<valor>`. |
+| Direcciones legibles | Agrega FriendlyId al modelo que tenga una columna slug e índice único. Se reservan las rutas de administración y servicios. |
+| Importes y zonas | Money usa MXN e I18n. Groupdate inicia la semana el lunes. Geocoder usa kilómetros y HTTPS con un límite de cuatro segundos. Revisa el proveedor antes de enviar domicilios privados. |
+| Gráficas | Usa `line_chart` con Chartkick y Chart.js, o `apex_line_chart` con ApexCharts. El prefijo `apex_` evita conflictos entre los helpers. |
+| Dependencias directas | Rack, JSON y ERB quedan declarados explícitamente. Conservan las versiones ya resueltas por Bundler. |
+
 ## Registros HTTP en producción
 
 Lograge escribe en la salida estándar una línea JSON por acción de controlador a nivel `info`. El nivel se controla con `RAILS_LOG_LEVEL`. Si se configura en `warn` o superior se omiten estos resúmenes. La comprobación de salud `/up` queda excluida. Desarrollo y pruebas conservan los registros habituales de Rails.

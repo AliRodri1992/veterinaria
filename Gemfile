@@ -1,19 +1,44 @@
 source 'https://rubygems.org'
 
+gem 'apexcharts', require: 'apex_charts/prefix_with_apex'
+gem 'aws-sdk-s3', require: false
 gem 'bootsnap', '>= 1.27.1', require: false
+gem 'caxlsx', require: false
+gem 'chartkick'
+gem 'cocoon'
 gem 'cssbundling-rails'
+gem 'enum_help'
+gem 'erb'
+gem 'faraday'
+gem 'friendly_id'
+gem 'geocoder'
+gem 'groupdate'
 gem 'image_processing', '~> 2.0', '>= 2.0.3'
 gem 'importmap-rails'
 gem 'jbuilder'
+gem 'json'
 gem 'kamal', require: false
+gem 'kredis'
 gem 'lograge'
+gem 'mini_magick'
+gem 'money'
+gem 'name_of_person'
+gem 'net-ssh', require: false
 gem 'pg', '~> 1.1'
+gem 'phonelib'
 gem 'propshaft'
 gem 'puma', '>= 5.0'
 gem 'pundit', '2.5.2'
+gem 'rack'
+gem 'rack-attack'
 gem 'rails', '~> 8.1.4', '>= 8.1.4.1'
 gem 'rails-i18n', '8.1.2'
+gem 'redis'
+gem 'roo', require: false
+gem 'roo-xls', require: false
 gem 'ruby-vips', '~> 2.0', require: false
+gem 'secure_headers'
+gem 'sidekiq'
 gem 'solid_cable'
 gem 'solid_cache'
 gem 'solid_queue'
@@ -22,7 +47,10 @@ gem 'strong_migrations', '3.0.0'
 gem 'thruster', require: false
 gem 'turbo-rails'
 gem 'tzinfo-data', platforms: %i[windows jruby]
+gem 'valid_email2'
 gem 'view_component', '4.25.0'
+gem 'wicked'
+gem 'wicked_pdf'
 
 group :development, :production, :staging do
   gem 'mission_control-jobs'

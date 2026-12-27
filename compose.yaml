@@ -10,6 +10,17 @@ x-rails: &rails
   shm_size: 1gb
 
 services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   db:
     image: postgres:16-bookworm
     env_file: &development_env
@@ -27,7 +38,14 @@ services:
   web:
     <<: *rails
     env_file: *development_env
-    environment:
+    depends_on: &web_dependencies
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: &web_environment
+      REDIS_URL: redis://redis:6379/0
+      KREDIS_URL: redis://redis:6379/1
       RAILS_ENV: development
       SOLID_QUEUE_IN_PUMA: "true"
     volumes:
@@ -43,6 +61,20 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
+
+  sidekiq:
+    <<: *rails
+    profiles: [sidekiq]
+    env_file: *development_env
+    depends_on: *web_dependencies
+    environment:
+      <<: *web_environment
+      SOLID_QUEUE_IN_PUMA: ""
+    volumes:
+      - .:/rails
+      - /rails/node_modules
+      - /rails/tmp
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
 
   test:
     <<: *rails
@@ -62,3 +94,4 @@ services:
 
 volumes:
   postgres_data:
+  redis_data:

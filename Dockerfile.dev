@@ -4,7 +4,7 @@ FROM ruby:3.3.14-slim-bookworm
 
 WORKDIR /rails
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential ca-certificates chromium chromium-driver curl git libpq-dev \
+    build-essential ca-certificates chromium chromium-driver curl fonts-dejavu-core git imagemagick libpq-dev wkhtmltopdf \
     libvips libyaml-dev pkg-config postgresql-client python3 \
     && rm -rf /var/lib/apt/lists/*
 
