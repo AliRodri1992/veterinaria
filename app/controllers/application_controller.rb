@@ -1,3 +1,4 @@
+# Provides Pundit authorization helpers and browser compatibility checks for web requests.
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
 
