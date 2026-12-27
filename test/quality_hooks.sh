@@ -10,6 +10,7 @@ cat > "$temp/docker" <<'SCRIPT'
 set -eu
 echo "$*" >> "$TRACE"
 case " $* " in
+  *"gitleaks"*) test "${LEAK:-}" != yes ;;
   *" run "*)
     cat sample >> "$TRACE"
     cat > "$TRACE.commands"
@@ -47,7 +48,7 @@ checks="$PWD/bin/quality-checks"
   grep -q 'bin/docker-test' "$TRACE"
 )
 mkdir -p "$temp/repo/bin"
-cp bin/quality-hooks bin/quality-checks "$temp/repo/bin/"
+cp bin/quality-hooks bin/quality-checks bin/scan-secrets "$temp/repo/bin/"
 cp .overcommit.yml compose.yaml "$temp/repo/"
 cd "$temp/repo"
 git init -q
@@ -81,6 +82,7 @@ push_refs
 test "$(grep -c 'run --rm -T test sh -es -- pre-push' "$TRACE")" -eq 1
 grep -qx 'staged' "$TRACE"
 grep -q 'down --volumes' "$TRACE"
+if LEAK=yes .git/hooks/pre-commit; then echo 'Secret check failed open' >&2; exit 1; fi
 export REJECT=yes
 if push_refs; then echo 'Failed checks allowed a push' >&2; exit 1; fi
 if .git/hooks/pre-commit; then echo 'Failed checks allowed a commit' >&2; exit 1; fi

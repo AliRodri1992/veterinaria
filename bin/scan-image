@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Pass the exported image instead of granting the scanner access to the Docker daemon.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+docker image save -o "$work/image.tar" "${1:?Expected a Docker image}"
+docker run --rm -v "$work:/scan:ro" ghcr.io/aquasecurity/trivy:0.70.0 image \
+  --input /scan/image.tar --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1

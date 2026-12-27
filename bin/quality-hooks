@@ -18,6 +18,7 @@ validate() (
   mkdir "$work/$1"
   cd "$work/$1"
   tar -xf "$work/source.tar"
+  "$root/bin/scan-secrets" tree
 
   # Keep the test database, volumes and build tag separate from the developer's stack.
   project=$(basename "$work" | tr '[:upper:].' '[:lower:]-')
