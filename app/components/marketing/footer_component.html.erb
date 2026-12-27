@@ -1,0 +1,26 @@
+<footer class="pc-market-footer">
+  <div class="pc-container">
+    <div class="pc-footer-grid">
+      <div>
+        <%= helpers.brand_link %>
+        <p>Agenda, pacientes y seguimiento en un solo lugar para tu equipo veterinario.</p>
+      </div>
+      <nav aria-label="Producto">
+        <h2>Producto</h2>
+        <%= render 'marketing/links' %>
+      </nav>
+      <nav aria-label="Cuenta">
+        <h2>Cuenta</h2>
+        <%= link_to 'Acceder a mi cuenta', helpers.login_path %>
+        <%= link_to 'Registrar veterinaria', helpers.register_path %>
+        <%= link_to 'Recuperar contraseña', helpers.forgot_password_path %>
+      </nav>
+    </div>
+    <div class="pc-footer-base">
+      <small>© <%= Date.current.year %> <%= t('application.name') %></small>
+      <%= link_to '#inicio' do %>
+        Volver arriba <%= helpers.ui_icon(:chevron) %>
+      <% end %>
+    </div>
+  </div>
+</footer>

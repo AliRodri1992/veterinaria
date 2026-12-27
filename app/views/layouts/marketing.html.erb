@@ -4,9 +4,7 @@
       <nav class="pc-container pc-market-nav" aria-label="Principal">
         <%= brand_link %>
         <div class="pc-nav-links">
-          <%= link_to 'Funcionalidades', root_path(anchor: 'funciones') %>
-          <%= link_to 'Planes', pricing_path, aria: { current: current_page?(pricing_path) ? 'page' : nil } %>
-          <%= link_to 'Preguntas frecuentes', '#preguntas' %>
+          <%= render 'marketing/links' %>
         </div>
         <%= theme_switch %>
         <%= ui_action_link 'Iniciar sesión', login_path %>
@@ -16,11 +14,7 @@
       <%= yield %>
       <%= render Marketing::QuestionsComponent.new %>
     </main>
-    <footer class="pc-container pc-market-footer">
-      <%= brand_link %>
-      <span>Software para clínicas veterinarias</span>
-      <%= link_to 'Volver arriba', '#inicio' %>
-    </footer>
+    <%= render Marketing::FooterComponent.new %>
   </div>
 <% end %>
 <%= render template: 'layouts/application' %>

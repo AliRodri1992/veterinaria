@@ -25,4 +25,17 @@ RSpec.describe 'PawCare marketing', :js, type: :system do
     click_link 'Registrar mi veterinaria'
     expect(page).to have_current_path(register_path)
   end
+
+  it 'opens one answer at a time from the keyboard' do
+    visit root_path
+    find('#preguntas summary', text: 'varias sucursales').send_keys(:enter)
+    expect(page).to have_css('#preguntas details[open]', count: 1)
+    expect(page).to have_css('#preguntas p', text: 'Empresarial')
+  end
+
+  it 'links to account recovery from the plans footer' do
+    visit pricing_path
+    within('footer') { click_link 'Recuperar contraseña' }
+    expect(page).to have_current_path(forgot_password_path)
+  end
 end

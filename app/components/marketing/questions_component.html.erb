@@ -1,9 +1,14 @@
 <section id="preguntas" class="pc-questions" aria-labelledby="questions-title">
-  <h2 id="questions-title">Preguntas frecuentes</h2>
-  <div>
-    <% self.class::ANSWERS.each do |question, answer| %>
-      <details name="pawcare-questions">
-        <summary><%= question %> <%= helpers.ui_icon(:chevron) %></summary>
+  <div class="pc-questions-intro">
+    <p class="pc-kicker">Antes de empezar</p>
+    <h2 id="questions-title">Preguntas frecuentes</h2>
+    <p>Conoce cómo acceder a PawCare Vet, qué pueden consultar los tutores y cómo elegir un plan.</p>
+    <%= image_tag 'pawcare/questions.svg', alt: '', width: 172, height: 112 %>
+  </div>
+  <div class="pc-answers">
+    <% self.class::ANSWERS.each_with_index do |(question, answer), index| %>
+      <details name="pawcare-questions" <%= 'open' if index.zero? %>>
+        <summary><%= question %> <span aria-hidden="true"></span></summary>
         <p><%= answer %></p>
       </details>
     <% end %>

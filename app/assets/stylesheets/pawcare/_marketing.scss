@@ -20,7 +20,6 @@
 
 .pc-market-nav,
 .pc-nav-links,
-.pc-market-footer,
 .pc-market-actions,
 .pc-kicker,
 .pc-demo-head,
@@ -31,8 +30,7 @@
   gap: 14px;
 }
 
-.pc-market-nav,
-.pc-market-footer {
+.pc-market-nav {
   padding-block: 20px;
 
   .pc-switch,
@@ -57,21 +55,6 @@
       text-decoration: underline;
       text-underline-offset: 7px;
     }
-  }
-}
-
-.pc-market-footer {
-  border-top: 1px solid var(--vet-border);
-  padding-block: 32px;
-  flex-wrap: wrap;
-  color: var(--vet-muted);
-
-  .pc-brand {
-    color: var(--vet-text);
-  }
-
-  a:last-child {
-    margin-left: auto;
   }
 }
 
@@ -317,7 +300,6 @@
   }
 }
 
-.pc-questions,
 .pc-offers {
   details {
     border-top: 1px solid var(--vet-border);
@@ -550,7 +532,6 @@
 
   .pc-market-hero,
   .pc-tour,
-  .pc-questions,
   .pc-offers {
     grid-template-columns: 1fr;
   }
@@ -606,11 +587,6 @@
 
   .pc-demo {
     min-width: 0;
-  }
-
-  .pc-market-footer span {
-    order: 3;
-    width: 100%;
   }
 
   .pc-pricing-head {
@@ -688,5 +664,214 @@
   .pc-nav-links {
     font-size: 0.75rem;
     gap: 5px;
+  }
+}
+
+.pc-questions {
+  align-items: center;
+  grid-template-columns: 2fr 3fr;
+  gap: clamp(20px, 4vw, 60px);
+}
+
+.pc-questions-intro {
+  p:not(.pc-kicker) {
+    max-width: 38ch;
+    margin: 14px 0 0;
+    line-height: 1.65;
+    color: var(--vet-muted);
+  }
+
+  img {
+    margin-top: 24px;
+  }
+}
+
+.pc-answers {
+  --gutter: clamp(14px, 2vw, 26px);
+
+  border-radius: var(--vet-radius-xl);
+  background: var(--vet-surface);
+  border: 1px solid var(--vet-border);
+  overflow: hidden;
+
+  details + details {
+    border-top: 1px solid var(--vet-border);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    gap: 12px;
+    padding: 18px var(--gutter);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+      border-radius: 10px;
+    }
+  }
+
+  summary span {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    background: var(--vet-selected-bg);
+    color: var(--vet-link);
+    border-radius: 50%;
+    flex: none;
+
+    &::before,
+    &::after {
+      content: "";
+      grid-area: 1 / 1;
+      background: currentcolor;
+      width: 12px;
+      height: 2px;
+      border-radius: 2px;
+    }
+
+    &::after {
+      transform: rotate(90deg);
+    }
+  }
+
+  details[open] {
+    background: color-mix(in srgb, var(--vet-selected-bg) 55%, var(--vet-surface));
+
+    span::after {
+      display: none;
+    }
+  }
+
+  summary:hover,
+  [open] summary {
+    color: var(--vet-link);
+
+    span {
+      background: var(--vet-link);
+      color: var(--vet-surface);
+    }
+  }
+
+  p {
+    color: var(--vet-muted);
+    line-height: 1.65;
+    margin: 0;
+    padding: 0 var(--gutter) 20px;
+    max-width: 55ch;
+  }
+}
+
+.pc-market-footer {
+  --vet-focus: var(--vet-sidebar-focus);
+  --vet-link: var(--vet-navy-200);
+  --vet-link-visited: var(--vet-navy-200);
+  --vet-link-hover: var(--vet-cobalt-50);
+  --vet-link-active: var(--vet-cobalt-300);
+
+  background: linear-gradient(115deg, var(--vet-navy-900), var(--vet-navy-950) 65%);
+  color: var(--vet-navy-200);
+  font-size: 0.9375rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .pc-brand,
+  h2 {
+    color: var(--vet-cobalt-50);
+  }
+
+  .pc-brand img {
+    background: var(--vet-navy-800);
+  }
+}
+
+.pc-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 24px;
+  padding-block: clamp(32px, 4vw, 56px);
+
+  p {
+    max-width: 33ch;
+    margin: 14px 0 0;
+    line-height: 1.7;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  h2 {
+    font-size: 1rem;
+    margin: 9px 0 12px;
+    letter-spacing: normal;
+  }
+}
+
+.pc-footer-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--vet-navy-700);
+  padding-block: 18px;
+
+  a {
+    font-size: 0.875rem;
+    gap: 8px;
+  }
+
+  svg {
+    transform: rotate(-90deg);
+  }
+}
+
+@media (width < 800px) {
+  .pc-questions {
+    grid-template-columns: 1fr;
+  }
+
+  .pc-questions-intro img {
+    display: none;
+  }
+
+  .pc-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 12px;
+    font-size: 0.875rem;
+
+    > div {
+      grid-column: 1 / -1;
+    }
+
+    a {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (width < 370px) {
+  .pc-footer-grid {
+    grid-template-columns: 1fr;
   }
 }

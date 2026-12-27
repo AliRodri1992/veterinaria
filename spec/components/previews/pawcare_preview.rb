@@ -22,6 +22,11 @@ class PawcarePreview < ViewComponent::Preview
     render Marketing::PlansComponent.new
   end
 
+  # @label Pie de página
+  def footer
+    render Marketing::FooterComponent.new
+  end
+
   # @label Preguntas frecuentes
   def questions
     render Marketing::QuestionsComponent.new
