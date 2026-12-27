@@ -153,23 +153,26 @@ El comando `yarn lint` ejecuta ESLint, Stylelint y Prettier sin modificar archiv
 
 En desarrollo abre [Lookbook](http://localhost:3000/lookbook) para consultar las vistas previas de ViewComponent en `spec/components/previews`. Ajusta el puerto según WEB_PORT. Para RSpec usa `type: :component` con `render_inline` o `type: :policy` con los matchers de Pundit. En pruebas de sistema con `js: true`, visita una página HTML y usa `expect(page).to be_axe_clean` para revisar accesibilidad.
 
-## Auditoría de cambios
+## Borrado lógico con Paranoia
 
-Audited guarda el historial en la tabla `audits` de la base principal de PostgreSQL. La columna `audited_changes` usa JSONB. Después de actualizar el Gemfile ejecuta `docker compose up --build --wait web`. El arranque ejecuta `db:prepare` y aplica la migración.
-
-Activa la auditoría en cada modelo de negocio con una lista explícita de atributos. Por ejemplo, cuando exista el modelo de pacientes:
+Después de actualizar las dependencias, reconstruye el servicio con `docker compose up --build --wait web`. El borrado lógico se activa por modelo. Agrega una columna `deleted_at` de tipo `datetime`, que admita nulos, y un índice en la migración del módulo. Incluye el concern solo en modelos que deban admitir restauración.
 
 ```ruby
 class Patient < ApplicationRecord
-  audited only: %i[name species]
+  include SoftDeletable
 end
 ```
 
-Consulta el historial con `patient.audits`. Las actualizaciones guardan los valores anterior y nuevo. Las operaciones que omiten callbacks, como `update_all` y `delete_all`, también omiten la auditoría.
+- `patient.destroy!` marca la fecha de baja y las consultas normales ocultan el registro. `Patient.with_deleted` incluye todas las filas y `Patient.only_deleted` devuelve las dadas de baja.
+- `Patient.restore(id)` recupera el registro original. Autoriza con Pundit tanto la consulta de bajas como la restauración. Revisa las restricciones de unicidad y las asociaciones antes de habilitarlas.
+- `delete_all` sobre una relación del modelo realiza una baja lógica sin callbacks. Usa `destroy!` cuando necesites callbacks. `really_destroy!` elimina físicamente el registro.
+- El concern no se incluye en `ApplicationRecord`. Las tablas de otros modelos conservan su comportamiento habitual.
 
-- Audited consulta `current_user` en el controlador si está disponible. Hasta integrar la autenticación, las solicitudes pueden quedar sin usuario. En procesos en segundo plano usa `Audited::Audit.as_user(actor) { ... }` con un responsable conocido.
-- El inicializador excluye por nombre las credenciales habituales. Una lista `only:` explícita tiene prioridad. Revisa sus campos y evita incluir secretos en comentarios o datos anidados.
-- Restringe la lectura del historial mediante Pundit antes de exponerlo. Incluye pruebas de creación, modificación, eliminación y exclusión de datos sensibles para cada modelo auditado.
+## Auditoría de cambios
+
+Audited conserva su inicializador y la exclusión de credenciales. El proyecto no crea una tabla permanente de auditoría. Retirar la migración no elimina tablas ni datos de instalaciones que ya la ejecutaron. Las pruebas usan tablas temporales dentro de una transacción.
+
+Antes de activar `audited` en un modelo, provisiona la tabla `audits` en todos los entornos correspondientes. Selecciona explícitamente los atributos que deben registrarse y excluye secretos. Audited consulta `current_user` cuando está disponible. En procesos en segundo plano usa `Audited::Audit.as_user(actor) { ... }` con un responsable conocido.
 
 ## Mission Control Jobs
 

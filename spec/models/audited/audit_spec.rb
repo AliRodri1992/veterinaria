@@ -5,7 +5,14 @@ RSpec.describe Audited::Audit do
   let(:history) { described_class.where(auditable_type: 'AuditSample', auditable_id: record.id).ascending }
 
   before do
-    # DatabaseCleaner rolls back this temporary table with the example.
+    # Both tables are local to this test connection and rolled back after each example.
+    ApplicationRecord.connection.create_table(:audits, temporary: true) do |table|
+      table.references :auditable, :associated, :user, polymorphic: true, index: false
+      table.string :username, :action, :comment, :remote_address, :request_uuid
+      table.jsonb :audited_changes
+      table.integer :version, default: 0
+      table.datetime :created_at
+    end
     ApplicationRecord.connection.create_table(:audit_samples, temporary: true) do |table|
       table.string :name
       table.string :password_digest

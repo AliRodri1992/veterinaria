@@ -25,6 +25,7 @@ gem 'mini_magick'
 gem 'money'
 gem 'name_of_person'
 gem 'net-ssh', require: false
+gem 'paranoia', '~> 3.1.0'
 gem 'pg', '~> 1.1'
 gem 'phonelib'
 gem 'propshaft'
