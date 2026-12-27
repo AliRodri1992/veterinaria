@@ -96,7 +96,7 @@ Los archivos package.yml declaran dependencias de constantes. La aplicación coo
 
 El pre-push y CI ejecutan bin/docker-test, que incluye Zeitwerk, validación y análisis de Packwerk, consistencia de base de datos y RSpec. Reproduce la suite con `docker compose run --build --rm test`. En las pruebas de sistema, comprueba tamaños, visibilidad, colores de superficie y límites del viewport para los menús de PawCare. Mantén ejemplos compartidos para controles que siguen el mismo contrato.
 
-SimpleCov mide líneas y ramas. En CI exige 90 % de líneas, 80 % de ramas, 80 % de líneas por archivo y 100 % de líneas en las políticas, ApplicationController y los controles de permisos de PostgreSQL, despliegue, límites y registros. La tolerancia de caída de líneas es cero respecto a la referencia versionada de spec/coverage_baseline.json. Tras mejorar la cobertura de la suite completa, eleva la referencia en la misma revisión. Las pruebas parciales nunca deben modificar esa referencia. Las pruebas parciales locales no imponen estos mínimos.
+SimpleCov mide líneas y ramas. En CI exige 90 % de líneas, 80 % de ramas, 80 % de líneas por archivo y 100 % de líneas en las políticas, ApplicationController y los controles de permisos de PostgreSQL, despliegue, límites y registros. La tolerancia de caída de líneas es cero respecto a la referencia versionada de spec/coverage_baseline.json. La referencia de líneas es 100 %, por lo que cualquier línea ejecutable sin cobertura falla aunque se superen los mínimos generales. Las pruebas parciales nunca deben modificar esa referencia. Las pruebas parciales locales no imponen estos mínimos.
 
 ## 9. Autorización y aislamiento
 
