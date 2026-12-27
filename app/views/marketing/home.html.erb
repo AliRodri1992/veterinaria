@@ -3,11 +3,7 @@
     <p class="pc-eyebrow">PawCare Vet · Gestión veterinaria</p>
     <h1 class="display-4 mb-3">Tu veterinaria, mejor organizada.</h1>
     <p class="lead mb-4">Coordina las citas de cada sucursal y comparte con los tutores el seguimiento de sus mascotas.</p>
-    <% if Rails.env.local? %>
-      <%= ui_action_link 'Explorar la clínica', app_dashboard_path, size: :lg %>
-    <% else %>
-      <%= ui_action_link 'Iniciar sesión', login_path, size: :lg %>
-    <% end %>
+    <%= ui_action_link 'Acceder a mi cuenta', login_path, size: :lg %>
     <%= ui_action_link 'Ver planes', pricing_path, family: :tertiary, size: :lg %>
   </div>
   <div class="col-lg-5 mt-5 mt-lg-0">
@@ -38,8 +34,8 @@
 <section class="pc-panel mt-4">
   <h2 class="h4">Preguntas frecuentes</h2>
   <details class="pc-item">
-    <summary>¿Cómo puedo probar el sistema?</summary>
-    <p class="mt-3">En desarrollo puedes elegir un perfil desde <%= link_to 'la pantalla de acceso', login_path %> y explorar datos de ejemplo. El registro de cuentas aún está cerrado.</p>
+    <summary>¿Cómo accedo a mi cuenta?</summary>
+    <p class="mt-3">Todas las cuentas usarán <%= link_to 'la pantalla de acceso', login_path %>. El inicio de sesión y el registro aún no están habilitados.</p>
   </details>
   <details class="pc-item">
     <summary>¿Qué puede consultar un tutor?</summary>

@@ -7,10 +7,9 @@ RSpec.describe 'PawCare themes', :js, type: :system do
     mode = find('html')['data-bs-theme'] == 'dark' ? 'light' : 'dark'
     find('.pc-switch').click
     click_link 'Iniciar sesión'
-    click_link 'Portal de tutores'
-    expect(page).to have_current_path(portal_dashboard_path)
+    expect(page).to have_current_path(login_path)
     page.refresh
-    expect(page).to have_css("html[data-bs-theme='#{mode}'] #pets", text: 'Luna')
+    expect(page).to have_css("html[data-bs-theme='#{mode}'] .pc-sign-in", text: 'Iniciar sesión')
   end
 
   it 'filters the entire demo by pet' do

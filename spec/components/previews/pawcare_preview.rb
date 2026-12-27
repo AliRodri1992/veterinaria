@@ -12,6 +12,11 @@ class PawcarePreview < ViewComponent::Preview
     render_with_template
   end
 
+  # @label Inicio de sesión
+  def sign_in
+    render Auth::SignInComponent.new
+  end
+
   # @label Actividad semanal
   def activity
     render Ui::ActivityComponent.new('Citas por día', values: [8, 12, 9, 14, 11, 6, 5])

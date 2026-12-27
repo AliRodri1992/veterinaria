@@ -77,10 +77,6 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
   border-bottom: 1px solid var(--vet-border);
 }
 
-.pc-access {
-  max-width: 960px;
-}
-
 .pc-panel {
   padding: clamp(1rem, 2vw, 2rem);
   border-radius: var(--vet-radius-xl);
@@ -213,11 +209,6 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
   border-color: var(--vet-focus);
 }
 
-.pc-pair img + img {
-  margin-left: -14px;
-  transform: translateY(10px);
-}
-
 .pc-agenda {
   position: relative;
 }
@@ -243,10 +234,6 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
 }
 
 @media (width < 768px) {
-  .pc-access aside {
-    display: none;
-  }
-
   .pc-bar nav {
     font-size: 0.8rem;
     justify-content: center;

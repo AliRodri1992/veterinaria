@@ -22,12 +22,12 @@
       </details>
     </nav>
     <div class="pc-bottom">
-      <%= helpers.link_to helpers.login_path, title: 'Cambiar perfil' do %>
+      <%= helpers.link_to helpers.login_path, title: 'Ir al acceso' do %>
         <% if @clinic %>
           <b class="pc-user"><%= avatar %></b>
           <span><strong><%= profile %></strong><small class="d-block"><%= @clinic.fetch(:role) %></small></span>
         <% else %>
-          <%= helpers.ui_icon(:settings) %> <span>Cambiar perfil</span>
+          <%= helpers.ui_icon(:settings) %> <span>Ir al acceso</span>
         <% end %>
       <% end %>
     </div>
@@ -51,7 +51,7 @@
             <% if @clinic %><small><%= @clinic.fetch(:role) %></small><% end %>
           </div>
           <%= helpers.link_to helpers.login_path, class: 'dropdown-item' do %>
-            <%= helpers.ui_icon(:settings) %> Cambiar perfil
+            <%= helpers.ui_icon(:settings) %> Ir al acceso
           <% end %>
           <%= helpers.link_to helpers.root_path, class: 'dropdown-item' do %>
             <%= helpers.ui_icon(:grid) %> Ir al inicio

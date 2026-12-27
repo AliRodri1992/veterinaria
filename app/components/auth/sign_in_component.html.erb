@@ -1,0 +1,17 @@
+<section class="pc-sign-in" aria-labelledby="login-title">
+  <h1 id="login-title">Iniciar sesión</h1>
+  <p id="login-status" class="text-body-secondary mb-4">El acceso con cuenta estará disponible próximamente.</p>
+  <fieldset aria-describedby="login-status">
+    <legend class="visually-hidden">Datos de acceso</legend>
+    <% self.class::FIELDS.each do |field| %>
+      <% id = "login-#{field[:type]}" %>
+      <%= label_tag id, field[:label], class: 'form-label' %>
+      <div class="pc-credential">
+        <%= helpers.ui_icon(field[:icon]) %>
+        <%= tag.input id: id, type: field[:type], placeholder: field[:placeholder], autocomplete: 'off', disabled: true %>
+      </div>
+    <% end %>
+    <%= helpers.ui_button('Iniciar sesión', size: :lg, class: 'w-100', disabled: true) %>
+  </fieldset>
+  <p class="pc-register">¿Tu clínica aún no tiene cuenta? <%= helpers.link_to 'Registrar mi veterinaria', helpers.register_path %></p>
+</section>
