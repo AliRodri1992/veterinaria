@@ -1,0 +1,11 @@
+<section id="preguntas" class="pc-questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">Preguntas frecuentes</h2>
+  <div>
+    <% self.class::ANSWERS.each do |question, answer| %>
+      <details name="pawcare-questions">
+        <summary><%= question %> <%= helpers.ui_icon(:chevron) %></summary>
+        <p><%= answer %></p>
+      </details>
+    <% end %>
+  </div>
+</section>

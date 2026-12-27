@@ -1,0 +1,46 @@
+<section class="pc-plans" data-controller="plan-guide" aria-labelledby="plans-title">
+  <div class="pc-pricing-head">
+    <p class="pc-kicker"><%= helpers.ui_icon(:paw) %> PawCare Vet</p>
+    <h1 id="plans-title">Planes para tu veterinaria</h1>
+    <p>Selecciona cómo trabajas para ver qué plan se adapta a tu equipo.</p>
+    <fieldset class="pc-audience">
+      <legend class="visually-hidden">Tipo de veterinaria</legend>
+      <% self.class::PLANS.each_with_index do |plan, index| %>
+        <label>
+          <%= tag.input type: 'radio', name: 'practice', value: index, checked: index == self.class::DEFAULT_INDEX, class: 'visually-hidden',
+                        data: { plan_guide_target: 'option', action: 'change->plan-guide#recommend' } %>
+          <span><%= plan.audience %></span>
+        </label>
+      <% end %>
+    </fieldset>
+  </div>
+  <div class="pc-offers">
+    <% self.class::PLANS.each_with_index do |plan, index| %>
+      <article class="<%= class_names('pc-panel', 'is-suggested' => index == self.class::DEFAULT_INDEX) %>" data-plan-guide-target="card">
+        <div class="pc-plan-head">
+          <span class="pc-market-icon"><%= helpers.ui_icon(plan.icon) %></span>
+          <span class="pc-pick">Recomendado</span>
+        </div>
+        <h2><%= plan.name %></h2>
+        <p><%= plan.description %></p>
+        <ul>
+          <% self.class.features(index).each do |feature| %>
+            <li><%= helpers.ui_icon(:check) %> <%= feature %></li>
+          <% end %>
+        </ul>
+        <details>
+          <summary>Ver ejemplo <span class="visually-hidden">del plan <%= plan.name %></span> <%= helpers.ui_icon(:chevron) %></summary>
+          <p><%= plan.example %></p>
+        </details>
+      </article>
+    <% end %>
+  </div>
+  <p class="pc-suggestion" aria-live="polite">Plan recomendado para tu equipo
+    <strong data-plan-guide-target="result"><%= self.class::PLANS[self.class::DEFAULT_INDEX].name %></strong>
+  </p>
+  <p class="text-center text-body-secondary">Propuesta de planes. Los precios y la contratación aún no están disponibles.</p>
+  <div class="pc-market-actions justify-content-center">
+    <%= helpers.ui_action_link 'Registrar mi veterinaria', helpers.register_path, size: :lg %>
+    <%= helpers.ui_action_link 'Explorar funciones', helpers.root_path(anchor: 'funciones'), variant: :outline, size: :lg %>
+  </div>
+</section>

@@ -35,6 +35,10 @@ module UiHelper
     end
   end
 
+  def companions_image
+    image_tag 'pawcare/companions.svg', alt: '', width: 500, height: 350
+  end
+
   def brand_link(subtitle: nil)
     link_to root_path, class: 'pc-brand' do
       name = t('application.name')

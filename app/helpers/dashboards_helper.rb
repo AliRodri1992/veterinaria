@@ -40,6 +40,10 @@ module DashboardsHelper
     summary: ['Huellas · Alta de sucursal', 'Patitas · Configuración inicial']
   }.freeze
 
+  def self.tour_samples
+    { visits: CLINIC[:rows].first(3), pets: PETS }
+  end
+
   def selected_pet
     PET_NAMES.find { |name| name == params[:pet] }
   end

@@ -288,7 +288,7 @@ Los layouts usan una plantilla HTML común y el selector de tema de Stimulus. La
 
 | Layout | Acceso |
 | --- | --- |
-| marketing | `/` y `/pricing` |
+| marketing | `/` con ejemplos interactivos y `/pricing` con recomendaciones por tipo de clínica, sin contratación |
 | authentication | `/login`, `/register` y `/forgot-password` comparten la identidad visual y los campos de acceso |
 | app | `/app/dashboard` para personal veterinario, con búsqueda, agenda filtrable y detalle de pacientes |
 | portal | `/portal/dashboard` para tutores, con filtro por mascota |

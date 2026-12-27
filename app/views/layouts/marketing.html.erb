@@ -1,14 +1,26 @@
 <% content_for :shell do %>
-  <header class="pc-bar">
-    <nav class="container d-flex align-items-center gap-3 flex-wrap py-3" aria-label="Principal">
+  <div class="pc-market" id="inicio">
+    <header class="pc-bar">
+      <nav class="pc-container pc-market-nav" aria-label="Principal">
+        <%= brand_link %>
+        <div class="pc-nav-links">
+          <%= link_to 'Funcionalidades', root_path(anchor: 'funciones') %>
+          <%= link_to 'Planes', pricing_path, aria: { current: current_page?(pricing_path) ? 'page' : nil } %>
+          <%= link_to 'Preguntas frecuentes', '#preguntas' %>
+        </div>
+        <%= theme_switch %>
+        <%= ui_action_link 'Iniciar sesión', login_path %>
+      </nav>
+    </header>
+    <main class="pc-container">
+      <%= yield %>
+      <%= render Marketing::QuestionsComponent.new %>
+    </main>
+    <footer class="pc-container pc-market-footer">
       <%= brand_link %>
-      <%= link_to 'Funcionalidades', root_path(anchor: 'funciones'), class: 'ms-auto' %>
-      <%= link_to 'Planes', pricing_path %>
-      <%= theme_switch %>
-      <%= ui_action_link 'Iniciar sesión', login_path %>
-    </nav>
-  </header>
-  <main class="container py-5"><%= yield %></main>
-  <footer class="container py-4 border-top">PawCare Vet · Software para clínicas veterinarias</footer>
+      <span>Software para clínicas veterinarias</span>
+      <%= link_to 'Volver arriba', '#inicio' %>
+    </footer>
+  </div>
 <% end %>
 <%= render template: 'layouts/application' %>

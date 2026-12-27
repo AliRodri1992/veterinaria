@@ -90,39 +90,6 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
   }
 }
 
-.pc-hero {
-  padding: clamp(1.5rem, 5vw, 5rem);
-  border-radius: var(--vet-radius-xl);
-  background:
-    radial-gradient(circle at 85% 60%, var(--vet-navy-700), transparent 48%),
-    linear-gradient(120deg, var(--vet-navy-950), var(--vet-navy-700));
-  color: var(--vet-sidebar-text);
-
-  .lead {
-    max-width: 38ch;
-    line-height: 1.65;
-  }
-
-  h1 {
-    max-width: 16ch;
-  }
-
-  .pc-button {
-    margin: 0.25rem 0.25rem 0.25rem 0;
-  }
-}
-
-.pc-eyebrow {
-  color: var(--vet-sidebar-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
-}
-
-.pc-agenda {
-  box-shadow: var(--vet-shadow);
-}
-
 .pc-workspace {
   display: grid;
   grid-template-columns: var(--vet-sidebar-width) minmax(0, 1fr);
@@ -182,10 +149,6 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
       margin-top: 0.5rem;
     }
   }
-
-  .pc-bar .pc-brand {
-    width: 100%;
-  }
 }
 
 .pc-brand img {
@@ -201,45 +164,6 @@ body :is(a, button, summary, input, select, textarea):focus-visible {
   border-color: var(--vet-control-border);
 }
 
-.pc-hero :focus-visible {
-  --vet-focus: var(--vet-sidebar-focus);
-}
-
 .pc-workspace main [id]:target .pc-panel {
   border-color: var(--vet-focus);
-}
-
-.pc-agenda {
-  position: relative;
-}
-
-.pc-agenda::before {
-  content: "";
-  position: absolute;
-  inset: -12px 12px auto;
-  height: 12px;
-  background: var(--vet-sidebar-selected);
-  border-radius: 12px 12px 0 0;
-}
-
-.pc-bar nav a:not(.btn, .pc-brand) {
-  color: var(--vet-text);
-  font-weight: 600;
-  text-decoration: none;
-
-  &:hover {
-    color: var(--vet-link-hover);
-    text-decoration: underline;
-  }
-}
-
-@media (width < 768px) {
-  .pc-bar nav {
-    font-size: 0.8rem;
-    justify-content: center;
-  }
-
-  .pc-bar nav a.ms-auto {
-    margin-inline-start: 0 !important;
-  }
 }

@@ -12,6 +12,21 @@ class PawcarePreview < ViewComponent::Preview
     render_with_template
   end
 
+  # @label Funcionalidades
+  def tour
+    render Marketing::TourComponent.new(**DashboardsHelper.tour_samples)
+  end
+
+  # @label Planes
+  def plans
+    render Marketing::PlansComponent.new
+  end
+
+  # @label Preguntas frecuentes
+  def questions
+    render Marketing::QuestionsComponent.new
+  end
+
   # @label Inicio de sesión
   def sign_in
     render Auth::SignInComponent.new
