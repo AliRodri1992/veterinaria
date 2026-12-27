@@ -36,6 +36,9 @@ checks="$PWD/bin/quality-checks"
   sh "$checks" pre-commit
   grep -q 'yarn lint' "$TRACE"
   if grep -q 'brakeman' "$TRACE"; then exit 1; fi
+  if FAIL_TOOL=security-check sh "$checks" pre-push; then exit 1; fi
+  grep -q 'bin/security-check' "$TRACE"
+  if grep -q 'brakeman' "$TRACE"; then exit 1; fi
   if FAIL_TOOL=brakeman sh "$checks" pre-push; then exit 1; fi
   if grep -q 'docker-test' "$TRACE"; then exit 1; fi
   sh "$checks" pre-push

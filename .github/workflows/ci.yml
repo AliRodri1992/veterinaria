@@ -20,12 +20,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [rubocop, reek, brakeman, bundler-audit, importmap]
+        check: [rubocop, reek, brakeman, bundler-audit, importmap, overcommit]
     steps:
       - uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
+      - name: Verify Overcommit rejects failed security checks
+        if: matrix.check == 'overcommit'
+        run: bundle exec sh test/quality_hooks.sh
       - name: Ruby style
         if: matrix.check == 'rubocop'
         run: bin/rubocop -f github

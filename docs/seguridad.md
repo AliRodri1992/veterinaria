@@ -70,7 +70,7 @@ Las conexiones Rails tienen un máximo de 15 segundos por sentencia, 3 segundos 
 
 ## 6. Verificación automática
 
-Overcommit valida el código preparado en pre-commit. En pre-push y GitHub Actions se ejecutan Brakeman, auditorías de dependencias, `bin/security-check`, las pruebas de permisos en una transacción revertida y la suite RSpec con PostgreSQL y Redis. El control HTTP arranca Rails con un host reservado en modo producción, sin usar credenciales de despliegue. El umbral global de SimpleCov sigue en 90 % de líneas.
+Overcommit valida el código preparado en pre-commit. El trabajo de CI `quality (overcommit)` usa Git y Overcommit en un repositorio temporal con Docker simulado. Comprueba que un fallo de seguridad detenga el push. El trabajo `test` ejecuta los controles reales con Docker. En pre-push y GitHub Actions se ejecutan Brakeman, auditorías de dependencias, `bin/security-check`, las pruebas de permisos en una transacción revertida y la suite RSpec con PostgreSQL y Redis. El control HTTP arranca Rails con un host reservado en modo producción, sin usar credenciales de despliegue. El umbral global de SimpleCov sigue en 90 % de líneas.
 
 Para repetir las pruebas desde la raíz del proyecto usa Docker con las bases de pruebas configuradas en Compose.
 
