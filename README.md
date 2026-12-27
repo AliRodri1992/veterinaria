@@ -93,7 +93,7 @@ Desde la raíz del repositorio, copia las plantillas sin sobrescribir tus archiv
 cp -n .env.example .env
 cp -n .env.development.example .env.development
 cp -n .env.test.example .env.test
-docker compose up --build --wait web
+docker compose up --build --wait web css
 curl -fsS http://localhost:3000/up
 ```
 
@@ -101,13 +101,14 @@ Abre [la página de salud](http://localhost:3000/up). La [página de inicio](htt
 
 Compose carga `.env.development` en `web` y `db`, y `.env.test` en `test`. Si faltan los archivos locales, usa las plantillas versionadas. Ambos entornos comparten servidor, usuario y contraseña. Define `POSTGRES_DB=veterinaria_development` en desarrollo y `POSTGRES_DB=veterinaria_test` en pruebas. Reserva el sufijo `_test` para pruebas. Deja solo los ajustes comunes como `WEB_PORT` en `.env`.
 
-Para ejecutar pruebas usa el servicio `test`. El servicio `web` recibe las variables de desarrollo y Rails rechaza ese nombre de base al cambiar al entorno de pruebas.
+### Recarga automática en desarrollo
 
-El servicio web monta el código local, prepara la base de datos y compila CSS. Para recompilar al editar SCSS, ejecuta en otra terminal:
+Después de la primera construcción usa `docker compose up -d`. Para levantar únicamente la aplicación con recarga y sus dependencias usa `docker compose up -d --wait web css`. Reconstruye con `docker compose up --build --wait web css` cuando cambien las dependencias o Dockerfile.dev.
 
-```sh
-docker compose exec web yarn watch:css
-```
+- `web` prepara la base y compila el CSS inicial. Al iniciar Rails en desarrollo, Hotwire Spark observa vistas, componentes, helpers, imágenes, traducciones, controladores Stimulus y vistas previas de Lookbook. Prueba una vista desde `/lookbook` o abre su previsualización en otra pestaña.
+- `css` espera a que web esté listo. Chokidar revisa los SCSS mediante polling y compila si hay cambios. Sass escribe en `tmp/application.css` y PostCSS publica el resultado en `app/assets/builds/application.css`. Spark actualiza el navegador desde ese último archivo.
+- `docker compose up web` por sí solo omite el observador de estilos. Evita lanzar otro `yarn watch:css` mientras esté activo `css`. Consulta `docker compose logs -f css web` para diagnosticar errores. Para activar el registro de Spark en la consola del navegador agrega `SPARK_LOGGING=true` en `.env.development` y recrea web.
+- Los módulos JS fuera de los controladores Stimulus pueden requerir recargar el navegador. Si cambias un initializer, reinicia web.
 
 Para abrir la consola, migrar o detener los servicios conservando los datos:
 
@@ -151,7 +152,17 @@ Para probar los hooks sin levantar contenedores ejecuta `sh test/quality_hooks.s
 
 ## Pruebas y calidad
 
-El servicio test usa una copia del código incluida en la imagen. Reconstruye la imagen con el siguiente comando después de editar el código:
+Para iterar sobre archivos locales con la imagen ya construida usa el servicio `test-local`. Puedes pasar archivos, líneas u opciones de RSpec. No hace falta levantar web.
+
+```sh
+docker compose run --rm test-local
+docker compose run --rm test-local spec/components/ui/button_component_spec.rb
+docker compose run --rm test-local spec/system/pawcare_spec.rb --fail-fast
+```
+
+El servicio monta el código local con volúmenes separados para módulos, temporales y CSS compilado. Usa la configuración de prueba y la misma base PostgreSQL de `test`. No ejecutes ambos servicios en paralelo sobre esa base. La cobertura se registra sin exigir el umbral de CI. Una ejecución con argumentos omite la auditoría global de esquema. Se mantienen la preparación de la base, las comprobaciones de aislamiento y la compilación de estilos.
+
+GitHub Actions y los hooks siguen usando `test`, con código de la imagen, auditoría de esquema y cobertura mínima del 90 %. Para reproducir la suite completa sobre una imagen actualizada:
 
 ```sh
 docker compose run --build --rm test
@@ -284,7 +295,7 @@ Los layouts usan una plantilla HTML común y el selector de tema de Stimulus. La
 
 Las tres rutas de paneles solo se registran en desarrollo y pruebas. En desarrollo, abre `/login` para recorrerlas con datos ficticios. Antes de habilitarlas en producción se necesitan autenticación, autorización por perfil y consultas acotadas a la empresa, sucursal o tutor. El directorio público y las urgencias quedan fuera de estas rutas.
 
-En [Lookbook](http://localhost:3000/lookbook) abre **PawCare Vet** para probar los botones, iconos, etiquetas y navegación. Actualiza las propiedades CSS en `app/assets/stylesheets/pawcare/_tokens.scss` y ejecuta `docker compose exec web yarn build:css`. El modo oscuro hereda las propiedades comunes. Las fuentes locales son subconjuntos latinos de Inter y Manrope con sus licencias en `app/assets/fonts`.
+En [Lookbook](http://localhost:3000/lookbook) abre **PawCare Vet** para probar los botones, iconos, etiquetas y navegación. Actualiza las propiedades CSS en `app/assets/stylesheets/pawcare/_tokens.scss` con el servicio `css` activo. El modo oscuro hereda las propiedades comunes. Las fuentes locales son subconjuntos latinos de Inter y Manrope con sus licencias en `app/assets/fonts`.
 
 ```erb
 <%= ui_button('Guardar', type: :submit, icon: :check) %>

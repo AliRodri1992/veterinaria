@@ -80,6 +80,7 @@ group :development do
   gem 'awesome_print'
   gem 'better_errors'
   gem 'binding_of_caller'
+  gem 'hotwire-spark', '~> 0.1.13'
   gem 'letter_opener_web'
   gem 'lookbook', '2.3.17'
   gem 'overcommit', require: false

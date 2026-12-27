@@ -11,6 +11,9 @@ case "${POSTGRES_DB:-}" in
 esac
 
 bin/rails db:prepare
-bundle exec database_consistency
+# Keep the full schema check in CI, hooks and complete local runs.
+if [ "$#" -eq 0 ] || [ "${CI:-}" = true ]; then
+  bundle exec database_consistency
+fi
 yarn build:css
-exec bundle exec rspec
+exec bundle exec rspec "$@"

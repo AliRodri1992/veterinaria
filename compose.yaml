@@ -2,7 +2,7 @@ x-rails: &rails
   build:
     context: .
     dockerfile: Dockerfile.dev
-  image: veterinaria-dev:local
+  image: &dev_image veterinaria-dev:local
   init: true
   depends_on:
     db:
@@ -62,6 +62,19 @@ services:
       retries: 20
       start_period: 30s
 
+  css:
+    image: *dev_image
+    pull_policy: never
+    init: true
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - .:/rails
+      - /rails/node_modules
+      - /rails/tmp
+    command: ["sh", "-ec", "yarn install --frozen-lockfile && exec yarn watch:css --if-stale"]
+
   sidekiq:
     <<: *rails
     profiles: [sidekiq]
@@ -76,14 +89,14 @@ services:
       - /rails/tmp
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
 
-  test:
+  test: &test
     <<: *rails
     profiles: [test]
     env_file:
       - .env.test.example
       - path: .env.test
         required: false
-    environment:
+    environment: &test_environment
       RAILS_ENV: test
       CI: "true"
       SE_CHROMEDRIVER: /usr/bin/chromedriver
@@ -91,6 +104,22 @@ services:
       - ./coverage:/rails/coverage
       - ./tmp/screenshots:/rails/tmp/screenshots
     command: ["bin/docker-test"]
+
+  # Use working files only for interactive runs. CI and hooks use the image above.
+  test-local:
+    <<: *test
+    profiles: [local]
+    environment:
+      <<: *test_environment
+      CI: ""
+    volumes:
+      - .:/rails
+      - /rails/node_modules
+      - /rails/tmp
+      - /rails/app/assets/builds
+      - ./tmp/screenshots:/rails/tmp/screenshots
+    entrypoint: ["bin/docker-test"]
+    command: []
 
 volumes:
   postgres_data:
