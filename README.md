@@ -65,7 +65,30 @@ Después de cambiar las gemas, reconstruye el servicio con `docker compose up --
 - Abre `docker compose exec web bin/rails console` para usar Pry. Ejecuta `ap objeto` para inspeccionarlo con Awesome Print.
 - Better Errors y Binding of Caller permiten inspeccionar errores locales. Conserva las restricciones de acceso de la consola de depuración.
 - Los correos de desarrollo se guardan en `tmp/letter_opener`. Consulta la [bandeja local](http://localhost:3000/letter_opener) en el puerto configurado para el servicio. Usa datos de prueba y evita exponer el servidor de desarrollo a terceros.
-- Overcommit está disponible con `bundle exec overcommit --version`. Para activar los hooks de Git en tu copia local, ejecuta `bundle exec overcommit --install` desde la raíz del repositorio con las gemas de desarrollo instaladas.
+
+### Controles locales de Git con Overcommit
+
+Git ejecuta los hooks en el equipo donde haces commit y push. Necesitas Docker Compose v2.24 o posterior en ese equipo y Overcommit 0.76.0 en el PATH de Git. Si usas Ruby solo dentro de Docker para Rails, puedes instalar la gema del hook en el equipo con `gem install overcommit -v 0.76.0` sin instalar Rails.
+
+Desde la raíz de cada clon, revisa `.overcommit.yml`, `bin/quality-hooks` y `bin/quality-checks`. Después ejecuta una vez los siguientes comandos. Si usas el bundle local, antepón `bundle exec` a cada comando.
+
+```sh
+overcommit --install
+overcommit --sign
+overcommit --sign pre-commit
+overcommit --sign pre-push
+```
+
+Cuando cambie una firma, revisa el cambio antes de volver a firmar. Los hooks se instalan en el clon local y no se distribuyen con Git.
+
+| Momento | Controles bloqueantes |
+| --- | --- |
+| Antes del commit | RuboCop, Reek, ERB Lint, i18n-tasks, ESLint, Stylelint y Prettier sobre la versión preparada en el índice. |
+| Antes del push | Repite los controles anteriores por cada árbol distinto que se envía. Añade Brakeman, Bundler Audit, Importmap Audit, Yarn Audit y `bin/docker-test` con PostgreSQL, Database Consistency, compilación de CSS, RSpec y cobertura mínima de líneas del 90 %. Las eliminaciones de referencias se omiten. |
+
+Cada revisión se exporta a un directorio temporal y Compose construye el servicio de pruebas con las plantillas de entorno versionadas. La base de desarrollo queda fuera del proceso. No necesitas levantar el servicio web. El primer build puede tardar y las auditorías requieren red. Si falla un comando, revisa la salida, corrige el problema y vuelve a intentarlo.
+
+Para probar los hooks sin levantar contenedores ejecuta `sh test/quality_hooks.sh`. La prueba usa Git y Overcommit en un repositorio temporal y simula Docker, incluidos los fallos esperados.
 
 ## Pruebas y calidad
 

@@ -1,0 +1,54 @@
+#!/bin/sh
+set -eu
+
+phase=${1:?Expected pre-commit or pre-push}
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+work=$(mktemp -d "${TMPDIR:-/tmp}/vet-quality.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+
+compose() {
+  docker compose -p "$project" -f compose.yaml -f "$work/image.yml" --profile test "$@"
+}
+
+validate() (
+  printf 'Checking %s (%s)\n' "$1" "$phase"
+  git archive --format=tar "$1" > "$work/source.tar"
+  mkdir "$work/$1"
+  cd "$work/$1"
+  tar -xf "$work/source.tar"
+
+  # Keep the test database, volumes and build tag separate from the developer's stack.
+  project=$(basename "$work" | tr '[:upper:].' '[:lower:]-')
+  printf 'services:\n  test:\n    image: %s-test:local\n' "$project" > "$work/image.yml"
+  compose config --quiet
+  trap 'compose down --volumes --remove-orphans; docker image rm "$project-test:local" >/dev/null' EXIT
+  compose build test
+  if [ "$phase" = pre-commit ]; then
+    set -- --no-deps
+  else
+    set --
+  fi
+  compose run --rm -T "$@" test sh -es -- "$phase" < "$root/bin/quality-checks"
+)
+
+case "$phase" in
+  pre-commit)
+    tree=$(git write-tree)
+    validate "$tree"
+    ;;
+  pre-push)
+    # Git supplies one line per ref. Ignore deletions and test each outgoing tree once.
+    while read -r local_ref sha remote_ref old_sha; do
+      case "$sha" in
+        *[!0]*) ;;
+        *) continue ;;
+      esac
+      tree=$(git rev-parse --verify "$sha^{tree}")
+      [ ! -d "$work/$tree" ] || continue
+      validate "$tree" </dev/null
+    done
+    ;;
+  *) exit 2 ;;
+esac

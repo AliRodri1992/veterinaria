@@ -1,0 +1,22 @@
+#!/bin/sh
+# Runs inside the Compose test container.
+set -eu
+
+check() {
+  printf '\n+ %s\n' "$*"
+  "$@"
+}
+
+check bin/rubocop
+check bundle exec reek app
+check bundle exec erb_lint --lint-all
+check bundle exec i18n-tasks health
+check yarn lint
+
+if [ "$1" = pre-push ]; then
+  check bin/brakeman --no-pager --exit-on-warn --exit-on-error
+  check bin/bundler-audit check --update
+  check bin/importmap audit
+  check yarn audit
+  check bin/docker-test
+fi

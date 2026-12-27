@@ -1,0 +1,16 @@
+PreCommit:
+  ProjectQuality:
+    enabled: true
+    required: true
+    requires_files: false
+    description: 'Check staged Ruby, ERB, translations and frontend'
+    command: ['./bin/quality-hooks', 'pre-commit']
+
+PrePush:
+  ProjectQuality:
+    enabled: true
+    required: true
+    requires_files: false
+    include_remote_ref_deletions: true
+    description: 'Check outgoing revisions, security, database and RSpec'
+    command: ['./bin/quality-hooks', 'pre-push']
