@@ -1,5 +1,4 @@
 .pc-workspace {
-  --vet-sidebar-width: 252px;
   --space: clamp(18px, 2.25vw, 38px);
 
   h1 {
@@ -52,7 +51,7 @@
   flex-direction: column;
 
   .pc-brand {
-    font-size: 1.45rem;
+    font-size: 1.35rem;
     gap: 0.45rem;
     margin: 0 0.5rem;
   }
@@ -95,11 +94,68 @@
   }
 }
 
-.pc-closed {
-  grid-template-columns: minmax(0, 1fr);
+.pc-scrim {
+  display: none;
+}
+
+@media (768px <= width <= 1020px) {
+  .pc-workspace {
+    --vet-sidebar-width: 230px;
+  }
 
   .pc-sidebar {
-    display: none;
+    padding: 18px 10px;
+  }
+
+  .pc-sidebar .pc-brand {
+    font-size: 1.2rem;
+  }
+}
+
+@media (width >= 768px) {
+  .pc-compact {
+    grid-template-columns: var(--vet-sidebar-collapsed-width) minmax(0, 1fr);
+
+    .pc-sidebar {
+      padding: 16px 8px;
+    }
+
+    .pc-account,
+    .pc-caption,
+    .pc-sidebar summary {
+      display: none;
+    }
+
+    .pc-sidebar a span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .pc-sidebar .pc-brand,
+    .pc-sidebar nav a:not(.btn),
+    .pc-bottom a:not(.btn) {
+      margin-inline: 0;
+      justify-content: center;
+      padding: 10px;
+      gap: 0;
+      min-height: 44px;
+    }
+
+    .pc-sidebar .pc-brand {
+      padding: 3px;
+    }
+
+    .pc-bottom {
+      padding-inline: 0;
+    }
+
+    .pc-bottom a:hover {
+      background: var(--vet-sidebar-hover);
+    }
   }
 }
 
@@ -130,9 +186,10 @@
 
 .pc-toolbar {
   display: flex;
-  gap: 14px;
+  gap: 11px;
   align-items: center;
-  padding: 13px var(--space);
+  height: var(--vet-navbar-height);
+  padding: 0 var(--space);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -468,17 +525,44 @@
   }
 
   .pc-sidebar {
+    display: none;
     position: fixed;
-    inset: 65px 0 auto;
-    z-index: 9;
-    box-shadow: var(--vet-shadow);
-    height: auto;
-    max-height: 66vh;
+    inset: 0 auto 0 0;
+    width: min(var(--vet-sidebar-width), 90vw);
+    z-index: 1045;
   }
 
-  .pc-account,
-  .pc-bottom {
-    display: none;
+  .pc-drawer .pc-sidebar {
+    display: flex;
+  }
+
+  .pc-drawer .pc-scrim {
+    position: fixed;
+    display: block;
+    inset: 0;
+    background: rgb(15 23 42 / 55%);
+    z-index: 1040;
+  }
+
+  body:has(.pc-drawer) {
+    overflow: hidden;
+  }
+
+  .pc-sidebar .pc-brand {
+    font-size: 1.12rem;
+  }
+
+  .pc-dismiss {
+    position: absolute;
+    top: 16px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    color: inherit;
+    background: var(--vet-sidebar-hover);
+    border: 0;
+    border-radius: var(--vet-radius-md);
+    transform: rotate(180deg);
   }
 
   .pc-workspace .pc-caption {

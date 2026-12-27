@@ -8,8 +8,8 @@ module DashboardsHelper
   SECTIONS = {
     'portal' => { pets: [:paw, 'Mis mascotas'], appointments: [:calendar, 'Mis citas'],
                   records: [:file, 'Documentos compartidos'] },
-    'app' => { agenda: [:calendar, 'Agenda'], patients: [:paw, 'Pacientes'], branches: [:grid, 'Sucursales'] },
-    'admin' => { clinics: [:grid, 'Veterinarias'], subscriptions: [:file, 'Suscripciones'],
+    'app' => { agenda: [:calendar, 'Agenda'], patients: [:paw, 'Pacientes'], branches: [:building, 'Sucursales'] },
+    'admin' => { clinics: [:building, 'Veterinarias'], subscriptions: [:file, 'Suscripciones'],
                  support: [:chat, 'Soporte'] }
   }.freeze
   CLINIC = {

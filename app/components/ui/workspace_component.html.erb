@@ -1,5 +1,7 @@
 <div class="pc-workspace" data-controller="workspace" data-action="keydown.esc@window->workspace#close click@window->workspace#dismiss hashchange@window->workspace#reveal">
+  <div class="pc-scrim" aria-hidden="true" data-action="click->workspace#close"></div>
   <aside class="pc-sidebar" id="workspace-menu">
+    <button type="button" class="pc-dismiss d-md-none" aria-label="Cerrar menú" data-action="workspace#close" data-workspace-target="dismiss"><%= helpers.ui_icon(:chevron) %></button>
     <%= helpers.brand_link %>
     <div class="pc-account">
       <%= helpers.ui_icon(:paw) %>
@@ -7,21 +9,21 @@
     </div>
     <nav data-turbo="false" data-controller="section" data-action="hashchange@window->section#sync click->workspace#navigate" aria-label="<%= @title %>">
       <small class="pc-caption">Principal</small>
-      <a href="#overview"><%= helpers.ui_icon(:grid) %> Resumen</a>
-      <details open>
+      <a href="#overview" title="Resumen"><%= helpers.ui_icon(:grid) %> <span>Resumen</span></a>
+      <details open data-workspace-target="sections">
         <summary>Secciones</summary>
         <% @sections.each do |id, (icon, label)| %>
-          <a href="#<%= id %>"><%= helpers.ui_icon(icon) %> <%= label %></a>
+          <a href="#<%= id %>" title="<%= label %>"><%= helpers.ui_icon(icon) %> <span><%= label %></span></a>
         <% end %>
       </details>
     </nav>
     <div class="pc-bottom">
-      <%= helpers.link_to helpers.login_path do %>
-        <%= helpers.ui_icon(:settings) %> Cambiar perfil
+      <%= helpers.link_to helpers.login_path, title: 'Cambiar perfil' do %>
+        <%= helpers.ui_icon(:settings) %> <span>Cambiar perfil</span>
       <% end %>
     </div>
   </aside>
-  <div class="pc-content">
+  <div class="pc-content" data-workspace-target="content">
     <header class="pc-bar pc-toolbar">
       <button class="pc-tool" aria-label="Menú principal" aria-controls="workspace-menu" data-workspace-target="menu" data-action="workspace#toggle"><%= helpers.ui_icon(:menu) %></button>
       <div class="pc-search">

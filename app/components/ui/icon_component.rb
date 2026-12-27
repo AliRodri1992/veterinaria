@@ -2,7 +2,7 @@
 module Ui
   # Decorative symbols inherit the surrounding control's text color.
   class IconComponent < ViewComponent::Base
-    NAMES = %i[grid paw chevron menu search bell chat sparkles sun moon plus check file settings copy
+    NAMES = %i[grid building paw chevron menu search bell chat sparkles sun moon plus check file settings copy
                external calendar alert trash].freeze
 
     def initialize(name)

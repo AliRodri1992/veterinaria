@@ -1,11 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["menu", "query", "results"]
+  static targets = ["menu", "query", "results", "sections", "dismiss", "content"]
 
   connect() {
     this.mobile = window.matchMedia("(max-width: 767px)")
-    this.reset = () => this.expand(!this.mobile.matches)
+    this.reset = () => this.expand(!this.mobile.matches && !this.compact)
     this.mobile.addEventListener("change", this.reset)
     this.reset()
     this.reveal()
@@ -21,23 +21,36 @@ export default class extends Controller {
   }
 
   expand(open) {
-    this.element.classList.toggle("pc-closed", !open)
-    this.menuTarget.setAttribute("aria-expanded", open)
+    const drawer = this.mobile.matches && open
+    if (!this.mobile.matches) this.compact = !open
+    this.element.classList.toggle("pc-compact", !this.mobile.matches && !open)
+    this.element.classList.toggle("pc-drawer", drawer)
+    this.contentTarget.inert = drawer
+    this.menuTarget.setAttribute("aria-expanded", String(open))
+    if (this.compact && !this.mobile.matches) {
+      this.previousSectionsOpen ??= this.sectionsTarget.open
+      this.sectionsTarget.open = true
+    } else if (this.previousSectionsOpen !== undefined) {
+      this.sectionsTarget.open = this.previousSectionsOpen
+      this.previousSectionsOpen = undefined
+    }
+    if (drawer) this.dismissTarget.focus()
   }
 
   toggle() {
-    this.expand(this.element.classList.contains("pc-closed"))
+    this.expand(this.menuTarget.getAttribute("aria-expanded") !== "true")
   }
 
   close() {
     this.resultsTarget.hidden = true
     this.queryTarget.value = ""
-    if (this.mobile.matches) this.expand(false)
+    if (this.element.classList.contains("pc-drawer")) {
+      this.expand(false)
+      this.menuTarget.focus({ preventScroll: true })
+    }
   }
 
   dismiss(event) {
-    if (this.mobile.matches && !event.target.closest(".pc-sidebar, [data-workspace-target=menu]"))
-      this.expand(false)
     if (!event.target.closest(".pc-search")) this.resultsTarget.hidden = true
   }
 
