@@ -12,4 +12,15 @@ RSpec.describe DeploymentSecurity do
       expect { described_class.hosts(value) }.to raise_error(ArgumentError)
     end
   end
+
+  it 'uses the first trusted host for HTTPS mail links and protects session cookies', :aggregate_failures do
+    config = Rails::Application::Configuration.new(Rails.root)
+    config.action_mailer = ActiveSupport::OrderedOptions.new
+    described_class.apply(config, 'app.example.org, portal.example.org')
+
+    expect(config.force_ssl).to be(true)
+    expect(config.ssl_options).to eq(hsts: { expires: 1.year, subdomains: false })
+    expect(config.session_options).to include(secure: true, httponly: true, same_site: :lax)
+    expect(config.action_mailer.default_url_options).to eq(host: 'app.example.org', protocol: 'https')
+  end
 end

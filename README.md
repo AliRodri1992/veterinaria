@@ -79,7 +79,7 @@ en:
 
 ## Cobertura de pruebas
 
-SimpleCov exige **90 % de cobertura global de líneas** con el perfil Rails, que incluye archivos Ruby de `app/` y `lib/` aunque la suite no los cargue. Si el resultado queda por debajo del mínimo, el proceso falla incluso cuando pasan los ejemplos.
+SimpleCov exige **90 % de líneas globales**, 80 % de ramas, 80 % por archivo, 100 % de líneas en los controles críticos y ninguna caída frente a la referencia versionada con el perfil Rails, que incluye archivos Ruby de `app/` y `lib/` aunque la suite no los cargue. Si el resultado queda por debajo del mínimo, el proceso falla incluso cuando pasan los ejemplos.
 
 - Ejecuta `docker compose run --build --rm test` para validar la suite y consultar `coverage/index.html`. El servicio define `CI=true`, también en GitHub Actions.
 - Con el entorno local de pruebas preparado, usa `CI=true bundle exec rspec` para aplicar el mismo mínimo que `bin/ci`.

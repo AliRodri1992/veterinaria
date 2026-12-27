@@ -23,4 +23,9 @@ if [ "$#" -eq 0 ] || [ "${CI:-}" = true ]; then
   bundle exec database_consistency
 fi
 yarn build:css
+if [ "${CI:-}" = true ]; then
+  # A fresh checkout needs the same comparison point as the developer's machine.
+  mkdir -p coverage
+  cp spec/coverage_baseline.json coverage/.last_run.json
+fi
 exec bundle exec rspec "$@"

@@ -1,7 +1,9 @@
 # One verified membership at one branch. Never construct this from request parameters.
 BranchAccess = Data.define(:user_id, :company_id, :branch_id, :role) do
   def initialize(user_id:, company_id:, branch_id:, role:)
-    raise ArgumentError, 'Incomplete membership' unless [user_id, company_id, branch_id, role].all?(&:present?)
+    ids = [user_id, company_id, branch_id]
+    raise ArgumentError, 'Invalid membership IDs' unless ids.all? { |id| id.is_a?(Integer) && id.positive? }
+    raise ArgumentError, 'Invalid membership role' unless role.is_a?(Symbol) && role.present?
 
     super
   end

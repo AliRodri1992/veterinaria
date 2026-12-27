@@ -9,6 +9,7 @@ SimpleCov.start 'rails' do
       minimum 90
       minimum 80, per: :file
       minimum 100, per: %r{app/(policies/|controllers/application_controller)}
+      minimum 100, per: %r{lib/(database_role|deployment_security|request_limits|request_log)\.rb$}
       maximum_drop 0
     end
     coverage :branch, minimum: 80

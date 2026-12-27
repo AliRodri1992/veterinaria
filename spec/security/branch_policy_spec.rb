@@ -45,24 +45,8 @@ RSpec.describe BranchPolicy do
     end
   end
 
-  describe 'collection scoping' do
-    let(:relation) { instance_double(ActiveRecord::Relation, model: Country, none: []) }
-
-    before { stub_const('CountryPolicy', policy) }
-
-    it 'keeps existing restrictions and adds both membership keys' do
-      allow(relation).to receive(:where).with(company_id: 1, branch_id: 4).and_return([record])
-      expect(described_class::Scope.new(access, relation).resolve).to eq([record])
-    end
-
-    it 'also restricts a model passed directly to policy_scope' do
-      allow(Country).to receive(:where).with(company_id: 1, branch_id: 4).and_return([record])
-      expect(Pundit.policy_scope!(access, Country)).to eq([record])
-    end
-
-    it 'returns an empty relation without list permission' do
-      expect(described_class::Scope.new(nil, relation).resolve).to eq([])
-      expect(described_class::Scope.new(access.with(role: :unknown), relation).resolve).to eq([])
-    end
+  it 'does not allow a membership to expand a query to multiple branches' do
+    expect { access.with(branch_id: [4, 9]) }.to raise_error(ArgumentError)
+    expect { access.with(role: 'reader') }.to raise_error(ArgumentError)
   end
 end

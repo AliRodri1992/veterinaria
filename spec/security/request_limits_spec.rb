@@ -33,4 +33,24 @@ RSpec.describe RequestLimits do
     Timecop.freeze(Time.utc(2026, 1, 1, 0, 1, 0))
     expect(client.post('/login', ip).status).to eq(200)
   end
+
+  describe '.store' do
+    before { allow(ENV).to receive(:fetch).and_call_original }
+
+    it 'uses process memory only in local environments without Redis' do
+      allow(ENV).to receive(:fetch).with('THROTTLE_TEST_REDIS_URL', nil).and_return(nil)
+      expect(described_class.store).to be_a(ActiveSupport::Cache::MemoryStore)
+    end
+
+    it 'requires a shared store in production' do
+      allow(Rails).to receive(:env).and_return(ActiveSupport::EnvironmentInquirer.new('production'))
+      allow(ENV).to receive(:fetch).with('REDIS_URL', nil).and_return(nil)
+      expect { described_class.store }.to raise_error(ArgumentError, /REDIS_URL/)
+    end
+
+    it 'builds a Redis store when configured' do
+      allow(ENV).to receive(:fetch).with('THROTTLE_TEST_REDIS_URL', nil).and_return('redis://localhost:6379/15')
+      expect(described_class.store).to be_a(ActiveSupport::Cache::RedisCacheStore)
+    end
+  end
 end

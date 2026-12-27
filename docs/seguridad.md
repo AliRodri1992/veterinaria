@@ -96,7 +96,7 @@ Los archivos package.yml declaran dependencias de constantes. La aplicación coo
 
 El pre-push y CI ejecutan bin/docker-test, que incluye Zeitwerk, validación y análisis de Packwerk, consistencia de base de datos y RSpec. Reproduce la suite con `docker compose run --build --rm test`. En las pruebas de sistema, comprueba tamaños, visibilidad, colores de superficie y límites del viewport para los menús de PawCare. Mantén ejemplos compartidos para controles que siguen el mismo contrato.
 
-SimpleCov mide líneas y ramas. En CI exige 90 % de líneas, 80 % de ramas, 80 % de líneas por archivo y 100 % de líneas en las políticas y ApplicationController. La tolerancia de caída de líneas es cero cuando existe una medición anterior en el mismo directorio de cobertura. Una ejecución limpia solo dispone de los umbrales absolutos. Las pruebas parciales locales no imponen estos mínimos.
+SimpleCov mide líneas y ramas. En CI exige 90 % de líneas, 80 % de ramas, 80 % de líneas por archivo y 100 % de líneas en las políticas, ApplicationController y los controles de permisos de PostgreSQL, despliegue, límites y registros. La tolerancia de caída de líneas es cero respecto a la referencia versionada de spec/coverage_baseline.json. Tras mejorar la cobertura de la suite completa, eleva la referencia en la misma revisión. Las pruebas parciales nunca deben modificar esa referencia. Las pruebas parciales locales no imponen estos mínimos.
 
 ## 9. Autorización y aislamiento
 
@@ -106,4 +106,4 @@ Para recursos clínicos con company_id y branch_id, hereda de BranchPolicy. Decl
 
 En index, search y export aplica `policy_scope` además de autorizar la operación. Para colecciones adicionales amplía collection_action?. Una consulta individual debe partir del alcance autorizado y llamar a authorize antes de leer contenido privado o efectuar cambios. Los callbacks posteriores detectan omisiones, pero no revierten efectos. No aceptes reasignaciones de empresa o sucursal en parámetros editables. Autoriza archivos por su registro propietario y vuelve a validar la membresía en trabajos en segundo plano.
 
-Cada recurso nuevo requiere pruebas con datos reales de prueba en dos empresas y dos sucursales, accesos permitidos, rol incorrecto, ausencia de sesión y manipulación de identificadores. Las pruebas actuales ejercitan el contrato con registros simulados hasta que existan los modelos clínicos.
+Cada recurso nuevo requiere pruebas con datos reales de prueba en dos empresas y dos sucursales, accesos permitidos, rol incorrecto, ausencia de sesión y manipulación de identificadores. Las pruebas actuales usan identificadores enteros positivos, roles como símbolos y una tabla temporal de PostgreSQL dentro de la transacción de prueba. No se crean tablas clínicas ni cuentas reales.

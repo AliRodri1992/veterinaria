@@ -29,4 +29,12 @@ RSpec.describe DatabaseRole do
     expect(Language.where(name: name).ids).to eq([language.id])
     expect(Language.where(name: "#{name}'").ids).to be_empty
   end
+
+  it 'checks the actual test connection when verifying all configured roles' do
+    config = ActiveRecord::Base.connection_db_config
+    allow(ActiveRecord::Base).to receive(:establish_connection).with(config)
+
+    expect { described_class.verify_all! }.to raise_error(RuntimeError, /Unsafe PostgreSQL/)
+    expect(ActiveRecord::Base).to have_received(:establish_connection).with(config)
+  end
 end
