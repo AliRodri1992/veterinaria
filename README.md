@@ -14,9 +14,45 @@ Rails 8.1, Ruby 3.3.14, PostgreSQL 16 y Node.js 24.14.1. Para trabajar en local 
 | `app/views`, `app/components` y `app/helpers` | Componer páginas, encapsular interfaz reutilizable con ViewComponent y dar formato a datos ya cargados. |
 | `app/javascript/controllers` | Gestionar interacciones del navegador con Stimulus. Validar las reglas también en el servidor. |
 
-Usa nombres en inglés, clases en `CamelCase` y archivos y métodos en `snake_case`. Respeta las rutas de Zeitwerk. Por ejemplo, `Appointments::Schedule` corresponde a `app/services/appointments/schedule.rb`. Crea los directorios opcionales al introducir su primera clase. Mantén los textos visibles en `es-MX` y `en` con las mismas claves de traducción.
+Usa nombres en inglés, clases en `CamelCase` y archivos y métodos en `snake_case`. Respeta las rutas de Zeitwerk. Por ejemplo, `Appointments::Schedule` corresponde a `app/services/appointments/schedule.rb`. Crea los directorios opcionales al introducir su primera clase.
 
 En listados usa `policy_scope` y en acciones sobre registros usa `authorize`. Prueba tanto el acceso permitido como el denegado. Coloca los ejemplos RSpec en el directorio equivalente de `spec/` con sufijo `_spec.rb`. Cubre las respuestas HTTP en `spec/requests` y reserva `spec/system` para flujos de usuario. Usa `js: true` cuando el flujo requiera navegador.
+
+## Traducciones por módulo
+
+El idioma predeterminado es español de México (`es-MX`). Cada módulo guarda sus traducciones en `config/locales/<modulo>/es-MX.yml` y `config/locales/<modulo>/en.yml`. Crea ambos archivos cuando el módulo necesite su primer texto. Mantén las mismas claves y variables de interpolación en los dos idiomas.
+
+| Ruta dentro de `config/locales/` | Contenido | Ejemplo de clave |
+| --- | --- | --- |
+| `es-MX.yml` y `en.yml` | Datos generales de la aplicación | `application.name` |
+| `common/` | Acciones y mensajes con el mismo significado en varios módulos | `common.actions.save` |
+| `activerecord/` | Nombres de modelos, atributos y errores de validación | `activerecord.attributes.patient.name` |
+| `patients/`, `appointments/` y otros módulos | Títulos, instrucciones y resultados de cada operación | `patients.index.title` |
+
+Usa nombres en inglés y `snake_case`. La raíz del YAML debe coincidir con el idioma del archivo. Declara el nombre del módulo dentro del YAML porque Rails no agrega el nombre del directorio a la clave.
+
+Por ejemplo, la vista `app/views/patients/index.html.erb` puede usar `t('.title')` con estos dos archivos.
+
+```yaml
+# config/locales/patients/es-MX.yml
+es-MX:
+  patients:
+    index:
+      title: Pacientes
+```
+
+```yaml
+# config/locales/patients/en.yml
+en:
+  patients:
+    index:
+      title: Patients
+```
+
+- Usa claves relativas en vistas y acciones de controladores, y claves completas para textos compartidos como `t('common.actions.save')`.
+- Obtén las etiquetas de atributos con `Patient.human_attribute_name(:name)`. Define cada clave en un solo archivo por idioma.
+- Traduce frases completas. Usa `%{name}` para interpolar valores y las formas `one` y `other` con `count` para pluralizar. En Stimulus, recibe los mensajes traducidos desde la vista mediante atributos `data-*`.
+- Rails carga los subdirectorios automáticamente. Con el servicio `web` en marcha, ejecuta `docker compose exec web bundle exec i18n-tasks health` para detectar claves faltantes, textos sin uso e interpolaciones inconsistentes antes de subir cambios.
 
 ## Cobertura de pruebas
 
