@@ -4,8 +4,10 @@ x-rails: &rails
     dockerfile: Dockerfile.dev
   image: &dev_image veterinaria-dev:local
   init: true
-  depends_on:
+  depends_on: &infra
     db:
+      condition: service_healthy
+    redis:
       condition: service_healthy
   shm_size: 1gb
 
@@ -38,10 +40,9 @@ services:
   web:
     <<: *rails
     env_file: *development_env
-    depends_on: &web_dependencies
-      db:
-        condition: service_healthy
-      redis:
+    depends_on:
+      <<: *infra
+      css:
         condition: service_healthy
     environment: &web_environment
       REDIS_URL: redis://redis:6379/0
@@ -52,9 +53,10 @@ services:
       - .:/rails
       - /rails/node_modules
       - /rails/tmp
+      - dev_builds:/rails/app/assets/builds:ro
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
-    command: ["sh", "-ec", "rm -f tmp/pids/server.pid && bundle check && yarn install --frozen-lockfile && bin/rails db:prepare && yarn build:css && exec bin/rails server -b 0.0.0.0"]
+    command: ["sh", "-ec", "rm -f tmp/pids/server.pid && bundle check && yarn install --frozen-lockfile && bin/rails db:prepare && exec bin/rails server -b 0.0.0.0"]
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/up"]
       interval: 5s
@@ -66,20 +68,24 @@ services:
     image: *dev_image
     pull_policy: never
     init: true
-    depends_on:
-      web:
-        condition: service_healthy
+    restart: on-failure:3
     volumes:
       - .:/rails
       - /rails/node_modules
       - /rails/tmp
-    command: ["sh", "-ec", "yarn install --frozen-lockfile && exec yarn watch:css --if-stale"]
+      - dev_builds:/rails/app/assets/builds
+    command: ["sh", "-ec", "rm -f tmp/css-ready && yarn install --frozen-lockfile && exec yarn watch:css"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -f tmp/css-ready && test -s app/assets/builds/application.css"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
 
   sidekiq:
     <<: *rails
     profiles: [sidekiq]
     env_file: *development_env
-    depends_on: *web_dependencies
     environment:
       <<: *web_environment
       SOLID_QUEUE_IN_PUMA: ""
@@ -91,7 +97,6 @@ services:
 
   test: &test
     <<: *rails
-    depends_on: *web_dependencies
     profiles: [test]
     env_file:
       - .env.test.example
@@ -124,5 +129,6 @@ services:
     command: []
 
 volumes:
+  dev_builds:
   postgres_data:
   redis_data:

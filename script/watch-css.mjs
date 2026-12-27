@@ -1,36 +1,56 @@
-import { spawnSync } from "node:child_process"
-import { statSync } from "node:fs"
+import { spawn } from "node:child_process"
+import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { watch } from "chokidar"
 
-function build() {
-  const result = spawnSync("yarn", ["build:css"], { stdio: "inherit" })
-  if (result.error) throw result.error
-  if (result.status !== 0) console.error("CSS build failed. Waiting for changes.")
+const output = "app/assets/builds/application.css"
+const readyFile = "tmp/css-ready"
+mkdirSync("tmp", { recursive: true })
+mkdirSync("app/assets/builds", { recursive: true })
+rmSync(readyFile, { force: true })
+
+let building = false
+let pending = false
+let timer
+
+function schedule() {
+  clearTimeout(timer)
+  timer = setTimeout(build, 150)
 }
 
-// Compose starts this watcher after web builds the stylesheet. Catch edits
-// made during startup without repeating that build on every container start.
-const builtAt = process.argv.includes("--if-stale")
-  ? statSync("app/assets/builds/application.css", { throwIfNoEntry: false })?.mtimeMs
-  : undefined
-let needsBuild = !builtAt
-let ready = false
-const watcher = watch("app/assets/stylesheets", {
-  ignoreInitial: false,
+function build() {
+  if (building) {
+    pending = true
+    return
+  }
+
+  building = true
+  console.log("[css] Building stylesheets…")
+  const child = spawn("yarn", ["build:css"], { stdio: "inherit" })
+  child.on("error", (error) => console.error(error))
+  child.once("close", (code) => {
+    building = false
+    if (code === 0) {
+      writeFileSync(readyFile, "ready\n")
+      console.log("[css] Ready. Watching app/assets/stylesheets")
+    } else {
+      console.error("[css] Build failed. Fix the stylesheet and save to retry.")
+    }
+    if (pending) {
+      pending = false
+      schedule()
+    }
+  })
+}
+
+// Poll bind-mounted files on Docker Desktop. Start listening before the
+// initial build so that saves made during compilation are never lost.
+const watcher = watch(["app/assets/stylesheets", "app/assets/builds"], {
+  ignoreInitial: true,
   usePolling: true,
   interval: 300,
 })
-let timer
-watcher.once("ready", () => {
-  ready = true
-  if (needsBuild) build()
-})
-watcher.on("all", (event, path, stats) => {
-  if (!path.endsWith(".scss")) return
-  if (!ready) {
-    if (event !== "add" || !stats || stats.mtimeMs > builtAt) needsBuild = true
-    return
-  }
-  clearTimeout(timer)
-  timer = setTimeout(build, 150)
+watcher.once("ready", build)
+watcher.on("all", (event, path) => {
+  if (/\.(scss|sass|css)$/.test(path) && path.startsWith("app/assets/stylesheets/")) schedule()
+  if (event === "unlink" && path === output) schedule()
 })

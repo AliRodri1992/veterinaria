@@ -82,9 +82,11 @@ Rails.application.configure do
 
   config.view_component.previews.paths = [Rails.root.join('spec/components/previews').to_s]
 
-  # Spark watches generated CSS while Chokidar handles SCSS compilation.
+  # Only the final PostCSS output should trigger a stylesheet swap.
+  config.hotwire.spark.enabled = true
   config.hotwire.spark.html_paths += %w[app/components spec/components/previews]
   config.hotwire.spark.css_paths = %w[app/assets/builds]
+  config.hotwire.spark.stimulus_paths = %w[app/javascript/controllers]
   config.hotwire.spark.logging = ENV['SPARK_LOGGING'] == 'true'
 
   config.after_initialize do

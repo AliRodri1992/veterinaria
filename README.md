@@ -93,7 +93,7 @@ Desde la raíz del repositorio, copia las plantillas sin sobrescribir tus archiv
 cp -n .env.example .env
 cp -n .env.development.example .env.development
 cp -n .env.test.example .env.test
-docker compose up --build --wait web css
+docker compose up --build --wait web
 curl -fsS http://localhost:3000/up
 ```
 
@@ -103,11 +103,12 @@ Compose carga `.env.development` en `web` y `db`, y `.env.test` en `test`. Si fa
 
 ### Recarga automática en desarrollo
 
-Después de la primera construcción usa `docker compose up -d`. Para levantar únicamente la aplicación con recarga y sus dependencias usa `docker compose up -d --wait web css`. Reconstruye con `docker compose up --build --wait web css` cuando cambien las dependencias o Dockerfile.dev.
+Tras la primera construcción, inicia el entorno con `docker compose up -d --wait web`. Compose levanta PostgreSQL, Redis y `css` automáticamente. Si ya tenías el entorno anterior, ejecuta ese mismo comando una vez para aplicar los cambios de servicios y volúmenes. Reconstruye con `docker compose up --build --wait web` al cambiar las dependencias o Dockerfile.dev.
 
-- `web` prepara la base y compila el CSS inicial. Al iniciar Rails en desarrollo, Hotwire Spark observa vistas, componentes, helpers, imágenes, traducciones, controladores Stimulus y vistas previas de Lookbook. Prueba una vista desde `/lookbook` o abre su previsualización en otra pestaña.
-- `css` espera a que web esté listo. Chokidar revisa los SCSS mediante polling y compila si hay cambios. Sass escribe en `tmp/application.css` y PostCSS publica el resultado en `app/assets/builds/application.css`. Spark actualiza el navegador desde ese último archivo.
-- `docker compose up web` por sí solo omite el observador de estilos. Evita lanzar otro `yarn watch:css` mientras esté activo `css`. Consulta `docker compose logs -f css web` para diagnosticar errores. Para activar el registro de Spark en la consola del navegador agrega `SPARK_LOGGING=true` en `.env.development` y recrea web.
+- `css` genera los estilos al arrancar, incluso después de cambiar de rama con los servicios detenidos. `web` espera a que la primera compilación termine correctamente. Docker guarda el resultado en el volumen compartido `dev_builds`, de solo lectura para Rails. El archivo generado en el Mac puede diferir del que sirve Docker.
+- Chokidar revisa `app/assets/stylesheets` cada 300 ms y agrupa guardados consecutivos. Si cambias un archivo durante la compilación, vuelve a compilar al terminar. Sass escribe en `tmp/application.css` y PostCSS publica `app/assets/builds/application.css`. Si hay un error de Sass, corrige el archivo y guárdalo. Si falló el arranque inicial de Compose, vuelve a iniciar `web` tras corregirlo.
+- Hotwire Spark actualiza el CSS publicado, las vistas, los componentes, los helpers, las imágenes, las traducciones, los controladores Stimulus y las vistas previas de Lookbook. Para probarlo, abre `/app/dashboard`, cambia un color en `app/assets/stylesheets/pawcare/_tokens.scss`, guarda y después revierte el cambio. No hace falta compilar a mano.
+- Comprueba el estado con `docker compose ps` y sigue el proceso con `docker compose logs -f css web`. Para probar el observador de forma aislada usa `docker compose exec css sh test/watch_css.sh`. Para ver los mensajes de Spark en la consola del navegador agrega `SPARK_LOGGING=true` en `.env.development` y vuelve a ejecutar `docker compose up -d --wait web`.
 - Los módulos JS fuera de los controladores Stimulus pueden requerir recargar el navegador. Si cambias un initializer, reinicia web.
 
 Para abrir la consola, migrar o detener los servicios conservando los datos:
