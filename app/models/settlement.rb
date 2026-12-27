@@ -1,5 +1,7 @@
 # Links a locality and a postal code in the same country.
 class Settlement < ApplicationRecord
+  has_many :addresses, dependent: :restrict_with_error
+
   belongs_to :postal_code
   belongs_to :city
   belongs_to :settlement_type

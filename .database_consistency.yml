@@ -7,3 +7,29 @@ ActiveStorage::Blob:
   enabled: false
 ActiveStorage::VariantRecord:
   enabled: false
+# Composite foreign key targets already include the unique primary key.
+Contact:
+  index_contacts_on_company_id_and_id:
+    UniqueIndexChecker:
+      enabled: false
+Branch:
+  index_branches_on_company_id_and_id:
+    UniqueIndexChecker:
+      enabled: false
+# NULL inherits the company preference, false explicitly disables it.
+BranchSetting:
+  allow_online_booking:
+    ThreeStateBooleanChecker:
+      enabled: false
+  allow_overbooking:
+    ThreeStateBooleanChecker:
+      enabled: false
+  enable_email_notifications:
+    ThreeStateBooleanChecker:
+      enabled: false
+  enable_whatsapp_notifications:
+    ThreeStateBooleanChecker:
+      enabled: false
+  enable_sms_notifications:
+    ThreeStateBooleanChecker:
+      enabled: false

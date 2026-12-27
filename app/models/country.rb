@@ -1,5 +1,10 @@
 # Country with its default language and currency.
 class Country < ApplicationRecord
+  has_many :companies, dependent: :restrict_with_error
+  has_many :branches, dependent: :restrict_with_error
+  has_many :phones, dependent: :restrict_with_error
+  has_many :addresses, dependent: :restrict_with_error
+
   belongs_to :language
   belongs_to :currency
   has_many :administrative_divisions, dependent: :restrict_with_error

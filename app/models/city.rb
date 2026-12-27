@@ -1,5 +1,7 @@
 # Locality within an administrative division.
 class City < ApplicationRecord
+  has_many :addresses, dependent: :restrict_with_error
+
   belongs_to :administrative_division
   belongs_to :time_zone
   has_many :settlements, dependent: :restrict_with_error

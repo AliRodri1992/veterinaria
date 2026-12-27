@@ -1,5 +1,8 @@
 # Currency and its fractional precision.
 class Currency < ApplicationRecord
+  has_many :company_settings, dependent: :restrict_with_error
+  has_many :branch_settings, dependent: :restrict_with_error
+
   has_many :countries, dependent: :restrict_with_error
 
   validates :code, :name, :symbol, :decimal_places, presence: true

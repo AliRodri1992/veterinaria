@@ -1,5 +1,7 @@
 # Country subdivision with an optional parent in the same country.
 class AdministrativeDivision < ApplicationRecord
+  has_many :addresses, dependent: :restrict_with_error
+
   belongs_to :country
   belongs_to :parent, class_name: 'AdministrativeDivision', optional: true, inverse_of: :children
   has_many :cities, dependent: :restrict_with_error

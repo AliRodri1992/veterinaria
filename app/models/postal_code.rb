@@ -1,5 +1,7 @@
 # Postal identifier stored as text to preserve leading zeros.
 class PostalCode < ApplicationRecord
+  has_many :addresses, dependent: :restrict_with_error
+
   belongs_to :country
   has_many :settlements, dependent: :restrict_with_error
 

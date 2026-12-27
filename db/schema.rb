@@ -10,9 +10,94 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_025213) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "addresses", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.string "addressable_type", limit: 100, null: false
+    t.bigint "addressable_id", null: false
+    t.virtual "owner_branch_id", type: :bigint, as: "\nCASE\n    WHEN ((addressable_type)::text = 'Branch'::text) THEN addressable_id\n    ELSE NULL::bigint\nEND", stored: true
+    t.virtual "owner_contact_id", type: :bigint, as: "\nCASE\n    WHEN ((addressable_type)::text = 'Contact'::text) THEN addressable_id\n    ELSE NULL::bigint\nEND", stored: true
+    t.integer "address_type", default: 0, null: false
+    t.string "label", limit: 100
+    t.bigint "country_id", null: false
+    t.bigint "administrative_division_id"
+    t.bigint "municipality_id"
+    t.bigint "city_id"
+    t.bigint "postal_code_id"
+    t.bigint "settlement_id"
+    t.string "street", limit: 200, null: false
+    t.string "external_number", limit: 30
+    t.string "internal_number", limit: 30
+    t.string "address_line_2", limit: 200
+    t.string "postal_code_text", limit: 20
+    t.string "city_text", limit: 150
+    t.string "division_text", limit: 150
+    t.string "municipality_text", limit: 150
+    t.string "settlement_text", limit: 150
+    t.text "references"
+    t.decimal "latitude", precision: 9, scale: 6
+    t.decimal "longitude", precision: 9, scale: 6
+    t.boolean "is_primary", default: false, null: false
+    t.datetime "verified_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["addressable_type", "addressable_id"], name: "index_addresses_on_addressable_type_and_addressable_id"
+    t.index ["administrative_division_id"], name: "index_addresses_on_administrative_division_id"
+    t.index ["city_id"], name: "index_addresses_on_city_id"
+    t.index ["company_id", "addressable_type", "addressable_id", "address_type"], name: "one_primary_address", unique: true, where: "((deleted_at IS NULL) AND is_primary)"
+    t.index ["company_id", "addressable_type", "addressable_id"], name: "idx_on_company_id_addressable_type_addressable_id_8bd78a6a9c"
+    t.index ["company_id", "owner_branch_id"], name: "index_addresses_on_company_id_and_owner_branch_id"
+    t.index ["company_id", "owner_contact_id"], name: "index_addresses_on_company_id_and_owner_contact_id"
+    t.index ["country_id"], name: "index_addresses_on_country_id"
+    t.index ["deleted_at"], name: "index_addresses_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["municipality_id"], name: "index_addresses_on_municipality_id"
+    t.index ["postal_code_id"], name: "index_addresses_on_postal_code_id"
+    t.index ["public_id"], name: "index_addresses_on_public_id", unique: true
+    t.index ["settlement_id"], name: "index_addresses_on_settlement_id"
+    t.check_constraint "(latitude IS NULL) = (longitude IS NULL)", name: "addresses_coordinate_pair"
+    t.check_constraint "address_type >= 0 AND address_type <= 5", name: "addresses_address_type_range"
+    t.check_constraint "addressable_type::text <> 'Company'::text OR addressable_id = company_id", name: "addresses_company_owner"
+    t.check_constraint "addressable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying]::text[])", name: "addresses_owner_types"
+    t.check_constraint "administrative_division_id IS NULL OR division_text IS NULL", name: "addresses_division_source"
+    t.check_constraint "city_id IS NULL OR city_text IS NULL", name: "addresses_city_source"
+    t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric AND longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "addresses_coordinates"
+    t.check_constraint "municipality_id IS NULL OR municipality_text IS NULL", name: "addresses_municipality_source"
+    t.check_constraint "postal_code_id IS NULL OR postal_code_text IS NULL", name: "addresses_postal_code_source"
+    t.check_constraint "settlement_id IS NULL OR settlement_text IS NULL", name: "addresses_settlement_source"
+  end
 
   create_table "administrative_divisions", force: :cascade do |t|
     t.bigint "country_id", null: false
@@ -27,6 +112,114 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_025213) do
     t.check_constraint "parent_id <> id", name: "divisions_no_self_parent"
   end
 
+  create_table "branch_settings", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.bigint "branch_id", null: false
+    t.boolean "inherit_social_profiles", default: true, null: false
+    t.bigint "language_id"
+    t.bigint "currency_id"
+    t.bigint "weight_unit_id"
+    t.bigint "temperature_unit_id"
+    t.bigint "length_unit_id"
+    t.string "date_format", limit: 30
+    t.string "decimal_separator", limit: 1
+    t.string "thousands_separator", limit: 1
+    t.integer "time_format"
+    t.integer "first_day_of_week"
+    t.integer "appointment_duration"
+    t.integer "appointment_interval"
+    t.integer "booking_advance_days"
+    t.integer "minimum_booking_notice"
+    t.integer "cancellation_notice_hours"
+    t.boolean "allow_online_booking"
+    t.boolean "allow_overbooking"
+    t.boolean "enable_email_notifications"
+    t.boolean "enable_whatsapp_notifications"
+    t.boolean "enable_sms_notifications"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["branch_id"], name: "unique_branch_settings", unique: true
+    t.index ["company_id", "branch_id"], name: "index_branch_settings_on_company_id_and_branch_id"
+    t.index ["currency_id"], name: "index_branch_settings_on_currency_id"
+    t.index ["language_id"], name: "index_branch_settings_on_language_id"
+    t.index ["length_unit_id"], name: "index_branch_settings_on_length_unit_id"
+    t.index ["public_id"], name: "index_branch_settings_on_public_id", unique: true
+    t.index ["temperature_unit_id"], name: "index_branch_settings_on_temperature_unit_id"
+    t.index ["weight_unit_id"], name: "index_branch_settings_on_weight_unit_id"
+    t.check_constraint "appointment_duration > 0 AND appointment_interval > 0", name: "branch_settings_duration"
+    t.check_constraint "booking_advance_days >= 0 AND minimum_booking_notice >= 0 AND cancellation_notice_hours >= 0", name: "branch_settings_notice"
+    t.check_constraint "decimal_separator::text <> thousands_separator::text", name: "branch_settings_separators"
+    t.check_constraint "first_day_of_week >= 1 AND first_day_of_week <= 7", name: "branch_settings_week"
+    t.check_constraint "time_format = ANY (ARRAY[0, 1])", name: "branch_settings_time"
+  end
+
+  create_table "branches", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.string "code", limit: 30, null: false
+    t.string "name", limit: 150, null: false
+    t.bigint "country_id", null: false
+    t.string "website", limit: 500
+    t.text "description"
+    t.integer "status", default: 3, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.string "email", limit: 254
+    t.integer "branch_type", default: 0, null: false
+    t.bigint "time_zone_id", null: false
+    t.boolean "is_headquarters", default: false, null: false
+    t.boolean "provides_emergency_service", default: false, null: false
+    t.boolean "emergency_24_hours", default: false, null: false
+    t.boolean "is_public", default: false, null: false
+    t.date "opened_on"
+    t.date "closed_on"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "code"], name: "index_branches_on_company_id_and_code", unique: true, where: "(deleted_at IS NULL)"
+    t.index ["company_id", "id"], name: "index_branches_on_company_id_and_id", unique: true
+    t.index ["company_id", "status"], name: "index_branches_on_company_id_and_status", where: "(deleted_at IS NULL)"
+    t.index ["company_id"], name: "one_active_headquarters", unique: true, where: "((deleted_at IS NULL) AND (status = 1) AND is_headquarters)"
+    t.index ["country_id", "is_public"], name: "public_branches", where: "((deleted_at IS NULL) AND (status = 1) AND is_public)"
+    t.index ["country_id"], name: "index_branches_on_country_id"
+    t.index ["deleted_at"], name: "index_branches_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_branches_on_public_id", unique: true
+    t.index ["time_zone_id"], name: "index_branches_on_time_zone_id"
+    t.check_constraint "NOT emergency_24_hours OR provides_emergency_service", name: "branches_emergency_service"
+    t.check_constraint "branch_type >= 0 AND branch_type <= 7", name: "branches_branch_type_range"
+    t.check_constraint "closed_on >= opened_on", name: "branches_dates"
+    t.check_constraint "status >= 0 AND status <= 3", name: "branches_status_range"
+  end
+
+  create_table "business_hours", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.bigint "branch_id", null: false
+    t.integer "day_of_week", null: false
+    t.integer "service_type", default: 0, null: false
+    t.time "opens_at", null: false
+    t.time "closes_at", null: false
+    t.boolean "ends_next_day", default: false, null: false
+    t.date "effective_from", null: false
+    t.date "effective_until"
+    t.integer "status", default: 1, null: false
+    t.text "notes"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["branch_id", "day_of_week", "service_type", "opens_at", "effective_from"], name: "unique_business_opening", unique: true, where: "((deleted_at IS NULL) AND (status = 1))"
+    t.index ["branch_id", "effective_from", "effective_until"], name: "idx_on_branch_id_effective_from_effective_until_35aefc5d7f"
+    t.index ["company_id", "branch_id"], name: "index_business_hours_on_company_id_and_branch_id"
+    t.index ["deleted_at"], name: "index_business_hours_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_business_hours_on_public_id", unique: true
+    t.check_constraint "day_of_week >= 1 AND day_of_week <= 7", name: "business_hours_weekday"
+    t.check_constraint "effective_until >= effective_from", name: "business_hours_dates"
+    t.check_constraint "ends_next_day = (closes_at <= opens_at)", name: "business_hours_interval"
+    t.check_constraint "service_type >= 0 AND service_type <= 4", name: "business_hours_service_type_range"
+    t.check_constraint "status >= 0 AND status <= 1", name: "business_hours_status_range"
+  end
+
   create_table "cities", force: :cascade do |t|
     t.bigint "administrative_division_id", null: false
     t.bigint "time_zone_id", null: false
@@ -35,6 +228,110 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_025213) do
     t.datetime "updated_at", null: false
     t.index ["administrative_division_id", "name"], name: "index_cities_on_administrative_division_id_and_name", unique: true
     t.index ["time_zone_id"], name: "index_cities_on_time_zone_id"
+  end
+
+  create_table "companies", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.string "code", limit: 30, null: false
+    t.string "name", limit: 150, null: false
+    t.bigint "country_id", null: false
+    t.string "website", limit: 500
+    t.text "description"
+    t.integer "status", default: 3, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.string "legal_name", limit: 255
+    t.string "tax_identifier", limit: 50
+    t.string "email", limit: 254, null: false
+    t.datetime "activated_at"
+    t.datetime "suspended_at"
+    t.text "suspension_reason"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((email)::text)", name: "index_companies_on_lower_email", where: "(deleted_at IS NULL)"
+    t.index ["code"], name: "index_companies_on_code", unique: true
+    t.index ["country_id", "tax_identifier"], name: "company_tax_identity", unique: true, where: "(deleted_at IS NULL)"
+    t.index ["country_id"], name: "index_companies_on_country_id"
+    t.index ["deleted_at"], name: "index_companies_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_companies_on_public_id", unique: true
+    t.index ["status"], name: "index_companies_on_status", where: "(deleted_at IS NULL)"
+    t.check_constraint "status >= 0 AND status <= 3", name: "companies_status_range"
+  end
+
+  create_table "company_settings", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.bigint "time_zone_id", null: false
+    t.bigint "language_id", null: false
+    t.bigint "currency_id", null: false
+    t.bigint "weight_unit_id", null: false
+    t.bigint "temperature_unit_id", null: false
+    t.bigint "length_unit_id", null: false
+    t.string "date_format", limit: 30, default: "dd/mm/yyyy", null: false
+    t.string "decimal_separator", limit: 1, default: ".", null: false
+    t.string "thousands_separator", limit: 1, default: ",", null: false
+    t.integer "time_format", default: 1, null: false
+    t.integer "first_day_of_week", default: 1, null: false
+    t.integer "appointment_duration", default: 30, null: false
+    t.integer "appointment_interval", default: 15, null: false
+    t.integer "booking_advance_days", default: 30, null: false
+    t.integer "minimum_booking_notice", default: 60, null: false
+    t.integer "cancellation_notice_hours", default: 24, null: false
+    t.boolean "allow_online_booking", default: false, null: false
+    t.boolean "allow_overbooking", default: false, null: false
+    t.boolean "enable_email_notifications", default: true, null: false
+    t.boolean "enable_whatsapp_notifications", default: false, null: false
+    t.boolean "enable_sms_notifications", default: false, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id"], name: "index_company_settings_on_company_id", unique: true
+    t.index ["currency_id"], name: "index_company_settings_on_currency_id"
+    t.index ["language_id"], name: "index_company_settings_on_language_id"
+    t.index ["length_unit_id"], name: "index_company_settings_on_length_unit_id"
+    t.index ["public_id"], name: "index_company_settings_on_public_id", unique: true
+    t.index ["temperature_unit_id"], name: "index_company_settings_on_temperature_unit_id"
+    t.index ["time_zone_id"], name: "index_company_settings_on_time_zone_id"
+    t.index ["weight_unit_id"], name: "index_company_settings_on_weight_unit_id"
+    t.check_constraint "appointment_duration > 0 AND appointment_interval > 0", name: "company_settings_duration"
+    t.check_constraint "booking_advance_days >= 0 AND minimum_booking_notice >= 0 AND cancellation_notice_hours >= 0", name: "company_settings_notice"
+    t.check_constraint "decimal_separator::text <> thousands_separator::text", name: "company_settings_separators"
+    t.check_constraint "first_day_of_week >= 1 AND first_day_of_week <= 7", name: "company_settings_week"
+    t.check_constraint "time_format = ANY (ARRAY[0, 1])", name: "company_settings_time"
+  end
+
+  create_table "contacts", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.string "contactable_type", limit: 100, null: false
+    t.bigint "contactable_id", null: false
+    t.virtual "owner_branch_id", type: :bigint, as: "\nCASE\n    WHEN ((contactable_type)::text = 'Branch'::text) THEN contactable_id\n    ELSE NULL::bigint\nEND", stored: true
+    t.string "first_name", limit: 100, null: false
+    t.string "middle_name", limit: 100
+    t.string "last_name", limit: 100, null: false
+    t.string "second_last_name", limit: 100
+    t.string "email", limit: 254
+    t.string "job_title", limit: 150
+    t.string "department", limit: 150
+    t.integer "contact_type", default: 0, null: false
+    t.boolean "is_primary", default: false, null: false
+    t.text "notes"
+    t.integer "status", default: 1, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "company_id, lower((email)::text)", name: "contact_email"
+    t.index ["company_id", "contactable_type", "contactable_id", "contact_type"], name: "one_primary_contact", unique: true, where: "((deleted_at IS NULL) AND (status = 1) AND is_primary)"
+    t.index ["company_id", "contactable_type", "contactable_id"], name: "idx_on_company_id_contactable_type_contactable_id_d9da5c1ca6"
+    t.index ["company_id", "id"], name: "index_contacts_on_company_id_and_id", unique: true
+    t.index ["company_id", "owner_branch_id"], name: "index_contacts_on_company_id_and_owner_branch_id"
+    t.index ["contactable_type", "contactable_id"], name: "index_contacts_on_contactable_type_and_contactable_id"
+    t.index ["deleted_at"], name: "index_contacts_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_contacts_on_public_id", unique: true
+    t.check_constraint "contact_type >= 0 AND contact_type <= 8", name: "contacts_contact_type_range"
+    t.check_constraint "contactable_type::text <> 'Company'::text OR contactable_id = company_id", name: "contacts_company_owner"
+    t.check_constraint "contactable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying]::text[])", name: "contacts_owner_types"
+    t.check_constraint "status >= 0 AND status <= 1", name: "contacts_status_range"
   end
 
   create_table "countries", force: :cascade do |t|
@@ -63,6 +360,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_025213) do
     t.check_constraint "decimal_places >= 0 AND decimal_places <= 6", name: "currencies_decimal_places_range"
   end
 
+  create_table "holidays", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.bigint "branch_id"
+    t.string "name", limit: 150, null: false
+    t.date "holiday_date", null: false
+    t.integer "holiday_type", default: 0, null: false
+    t.integer "service_type", default: 0, null: false
+    t.boolean "is_closed", default: true, null: false
+    t.time "opens_at"
+    t.time "closes_at"
+    t.text "notes"
+    t.integer "status", default: 1, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["branch_id"], name: "index_holidays_on_branch_id"
+    t.index ["company_id", "branch_id", "holiday_date", "service_type"], name: "one_holiday_per_scope", unique: true, where: "(deleted_at IS NULL)", nulls_not_distinct: true
+    t.index ["company_id", "branch_id"], name: "index_holidays_on_company_id_and_branch_id"
+    t.index ["deleted_at"], name: "index_holidays_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_holidays_on_public_id", unique: true
+    t.check_constraint "holiday_type >= 0 AND holiday_type <= 4", name: "holidays_holiday_type_range"
+    t.check_constraint "is_closed AND opens_at IS NULL AND closes_at IS NULL OR NOT is_closed AND opens_at IS NOT NULL AND closes_at IS NOT NULL AND opens_at < closes_at", name: "holidays_hours"
+    t.check_constraint "service_type >= 0 AND service_type <= 4", name: "holidays_service_type_range"
+    t.check_constraint "status >= 0 AND status <= 1", name: "holidays_status_range"
+  end
+
   create_table "languages", force: :cascade do |t|
     t.string "code", null: false
     t.string "name", null: false
@@ -78,6 +402,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_025213) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_measurement_categories_on_code", unique: true
+  end
+
+  create_table "phones", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.string "phoneable_type", limit: 100, null: false
+    t.bigint "phoneable_id", null: false
+    t.virtual "owner_branch_id", type: :bigint, as: "\nCASE\n    WHEN ((phoneable_type)::text = 'Branch'::text) THEN phoneable_id\n    ELSE NULL::bigint\nEND", stored: true
+    t.virtual "owner_contact_id", type: :bigint, as: "\nCASE\n    WHEN ((phoneable_type)::text = 'Contact'::text) THEN phoneable_id\n    ELSE NULL::bigint\nEND", stored: true
+    t.bigint "country_id", null: false
+    t.string "number", limit: 16, null: false
+    t.string "extension", limit: 15
+    t.integer "phone_type", default: 0, null: false
+    t.string "label", limit: 100
+    t.boolean "is_primary", default: false, null: false
+    t.boolean "has_whatsapp", default: false, null: false
+    t.boolean "is_public", default: false, null: false
+    t.datetime "verified_at"
+    t.integer "status", default: 1, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "number"], name: "index_phones_on_company_id_and_number"
+    t.index ["company_id", "owner_branch_id"], name: "index_phones_on_company_id_and_owner_branch_id"
+    t.index ["company_id", "owner_contact_id"], name: "index_phones_on_company_id_and_owner_contact_id"
+    t.index ["company_id", "phoneable_type", "phoneable_id", "number", "extension"], name: "distinct_owner_phone", unique: true, where: "(deleted_at IS NULL)", nulls_not_distinct: true
+    t.index ["company_id", "phoneable_type", "phoneable_id"], name: "index_phones_on_company_id_and_phoneable_type_and_phoneable_id"
+    t.index ["company_id", "phoneable_type", "phoneable_id"], name: "one_primary_phone", unique: true, where: "((deleted_at IS NULL) AND (status = 1) AND is_primary)"
+    t.index ["country_id"], name: "index_phones_on_country_id"
+    t.index ["deleted_at"], name: "index_phones_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["phoneable_type", "phoneable_id"], name: "index_phones_on_phoneable_type_and_phoneable_id"
+    t.index ["public_id"], name: "index_phones_on_public_id", unique: true
+    t.check_constraint "number::text ~ '^[+][1-9][0-9]{1,14}$'::text", name: "phones_e164_number"
+    t.check_constraint "phone_type >= 0 AND phone_type <= 5", name: "phones_phone_type_range"
+    t.check_constraint "phoneable_type::text <> 'Company'::text OR phoneable_id = company_id", name: "phones_company_owner"
+    t.check_constraint "phoneable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying]::text[])", name: "phones_owner_types"
+    t.check_constraint "status >= 0 AND status <= 1", name: "phones_status_range"
   end
 
   create_table "postal_codes", force: :cascade do |t|
@@ -106,6 +467,86 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_025213) do
     t.index ["city_id"], name: "index_settlements_on_city_id"
     t.index ["postal_code_id", "city_id", "settlement_type_id", "name"], name: "unique_settlement_identity", unique: true
     t.index ["settlement_type_id"], name: "index_settlements_on_settlement_type_id"
+  end
+
+  create_table "social_networks", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.string "code", limit: 50, null: false
+    t.string "name", limit: 100, null: false
+    t.string "icon", limit: 100
+    t.string "base_url", limit: 500
+    t.integer "position", default: 0, null: false
+    t.integer "status", default: 1, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_social_networks_on_code", unique: true
+    t.index ["deleted_at"], name: "index_social_networks_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_social_networks_on_public_id", unique: true
+    t.index ["status", "position"], name: "index_social_networks_on_status_and_position"
+    t.check_constraint "\"position\" >= 0", name: "social_networks_position"
+    t.check_constraint "status >= 0 AND status <= 1", name: "social_networks_status_range"
+  end
+
+  create_table "social_profiles", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.string "socialable_type", limit: 100, null: false
+    t.bigint "socialable_id", null: false
+    t.virtual "owner_branch_id", type: :bigint, as: "\nCASE\n    WHEN ((socialable_type)::text = 'Branch'::text) THEN socialable_id\n    ELSE NULL::bigint\nEND", stored: true
+    t.bigint "social_network_id", null: false
+    t.string "username", limit: 150
+    t.string "url", limit: 2048, null: false
+    t.string "label", limit: 100
+    t.integer "position", default: 0, null: false
+    t.boolean "is_public", default: false, null: false
+    t.integer "status", default: 1, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "owner_branch_id"], name: "index_social_profiles_on_company_id_and_owner_branch_id"
+    t.index ["company_id", "socialable_type", "socialable_id", "social_network_id"], name: "one_profile_per_network", unique: true, where: "(deleted_at IS NULL)"
+    t.index ["company_id", "socialable_type", "socialable_id"], name: "idx_on_company_id_socialable_type_socialable_id_3a8cd4a4f0"
+    t.index ["deleted_at"], name: "index_social_profiles_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_social_profiles_on_public_id", unique: true
+    t.index ["social_network_id"], name: "index_social_profiles_on_social_network_id"
+    t.index ["socialable_type", "socialable_id"], name: "index_social_profiles_on_socialable_type_and_socialable_id"
+    t.check_constraint "\"position\" >= 0", name: "social_profiles_position"
+    t.check_constraint "socialable_type::text <> 'Company'::text OR socialable_id = company_id", name: "social_profiles_company_owner"
+    t.check_constraint "socialable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying]::text[])", name: "social_profiles_owner_types"
+    t.check_constraint "status >= 0 AND status <= 1", name: "social_profiles_status_range"
+  end
+
+  create_table "special_closures", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id", null: false
+    t.bigint "branch_id", null: false
+    t.string "title", limit: 150, null: false
+    t.text "reason", null: false
+    t.integer "closure_type", default: 0, null: false
+    t.integer "service_type"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at"
+    t.boolean "affects_emergencies", default: false, null: false
+    t.boolean "is_public", default: false, null: false
+    t.text "public_message"
+    t.datetime "cancelled_at"
+    t.text "cancellation_reason"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["branch_id", "ends_at"], name: "index_special_closures_on_branch_id_and_ends_at", where: "((deleted_at IS NULL) AND (cancelled_at IS NULL))"
+    t.index ["branch_id", "service_type", "starts_at"], name: "idx_on_branch_id_service_type_starts_at_282d36d5d9", where: "((deleted_at IS NULL) AND (cancelled_at IS NULL))"
+    t.index ["branch_id", "starts_at"], name: "index_special_closures_on_branch_id_and_starts_at", where: "((deleted_at IS NULL) AND (cancelled_at IS NULL))"
+    t.index ["branch_id"], name: "index_special_closures_on_branch_id"
+    t.index ["company_id", "branch_id"], name: "index_special_closures_on_company_id_and_branch_id"
+    t.index ["deleted_at"], name: "index_special_closures_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_special_closures_on_public_id", unique: true
+    t.check_constraint "NOT is_public OR public_message IS NOT NULL", name: "special_closures_message"
+    t.check_constraint "closure_type >= 0 AND closure_type <= 7", name: "special_closures_closure_type_range"
+    t.check_constraint "ends_at > starts_at", name: "special_closures_interval"
+    t.check_constraint "service_type <> 1 OR affects_emergencies", name: "special_closures_emergency"
+    t.check_constraint "service_type >= 0 AND service_type <= 4", name: "special_closures_service"
   end
 
   create_table "time_zones", force: :cascade do |t|
@@ -147,16 +588,64 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_025213) do
     t.check_constraint "factor > 0::numeric", name: "units_positive_factor"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "addresses", "administrative_divisions"
+  add_foreign_key "addresses", "administrative_divisions", column: "municipality_id"
+  add_foreign_key "addresses", "branches", column: ["company_id", "owner_branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "addresses", "cities"
+  add_foreign_key "addresses", "companies"
+  add_foreign_key "addresses", "contacts", column: ["company_id", "owner_contact_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "addresses", "countries"
+  add_foreign_key "addresses", "postal_codes"
+  add_foreign_key "addresses", "settlements"
   add_foreign_key "administrative_divisions", "administrative_divisions", column: "parent_id"
   add_foreign_key "administrative_divisions", "countries"
+  add_foreign_key "branch_settings", "branches"
+  add_foreign_key "branch_settings", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "branch_settings", "companies"
+  add_foreign_key "branch_settings", "currencies"
+  add_foreign_key "branch_settings", "languages"
+  add_foreign_key "branch_settings", "units_of_measure", column: "length_unit_id"
+  add_foreign_key "branch_settings", "units_of_measure", column: "temperature_unit_id"
+  add_foreign_key "branch_settings", "units_of_measure", column: "weight_unit_id"
+  add_foreign_key "branches", "companies"
+  add_foreign_key "branches", "countries"
+  add_foreign_key "branches", "time_zones"
+  add_foreign_key "business_hours", "branches"
+  add_foreign_key "business_hours", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "business_hours", "companies"
   add_foreign_key "cities", "administrative_divisions"
   add_foreign_key "cities", "time_zones"
+  add_foreign_key "companies", "countries"
+  add_foreign_key "company_settings", "companies"
+  add_foreign_key "company_settings", "currencies"
+  add_foreign_key "company_settings", "languages"
+  add_foreign_key "company_settings", "time_zones"
+  add_foreign_key "company_settings", "units_of_measure", column: "length_unit_id"
+  add_foreign_key "company_settings", "units_of_measure", column: "temperature_unit_id"
+  add_foreign_key "company_settings", "units_of_measure", column: "weight_unit_id"
+  add_foreign_key "contacts", "branches", column: ["company_id", "owner_branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "contacts", "companies"
   add_foreign_key "countries", "currencies"
   add_foreign_key "countries", "languages"
+  add_foreign_key "holidays", "branches"
+  add_foreign_key "holidays", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "holidays", "companies"
+  add_foreign_key "phones", "branches", column: ["company_id", "owner_branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "phones", "companies"
+  add_foreign_key "phones", "contacts", column: ["company_id", "owner_contact_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "phones", "countries"
   add_foreign_key "postal_codes", "countries"
   add_foreign_key "settlements", "cities"
   add_foreign_key "settlements", "postal_codes"
   add_foreign_key "settlements", "settlement_types"
+  add_foreign_key "social_profiles", "branches", column: ["company_id", "owner_branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "social_profiles", "companies"
+  add_foreign_key "social_profiles", "social_networks"
+  add_foreign_key "special_closures", "branches"
+  add_foreign_key "special_closures", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "special_closures", "companies"
   add_foreign_key "translations", "languages"
   add_foreign_key "translations", "translation_namespaces"
   add_foreign_key "units_of_measure", "measurement_categories"
