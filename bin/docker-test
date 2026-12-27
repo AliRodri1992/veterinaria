@@ -11,5 +11,6 @@ case "${POSTGRES_DB:-}" in
 esac
 
 bin/rails db:prepare
+bundle exec database_consistency
 yarn build:css
 exec bundle exec rspec

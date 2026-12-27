@@ -1,0 +1,9 @@
+base_locale: es-MX
+locales: [es-MX, en]
+data:
+  read:
+    - config/locales/%{locale}.yml
+    - config/locales/**/%{locale}.yml
+search:
+  paths:
+    - app

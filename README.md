@@ -51,7 +51,15 @@ docker compose exec web bin/rubocop
 docker compose exec web bin/brakeman --no-pager
 docker compose exec web bin/bundler-audit check --update
 docker compose exec web bin/importmap audit
+docker compose exec web bundle exec erb_lint --lint-all
+docker compose exec web bundle exec i18n-tasks health
+docker compose exec web bundle exec reek app
+docker compose exec web yarn lint
 ```
+
+El comando `yarn lint` ejecuta ESLint, Stylelint y Prettier sin modificar archivos. Las traducciones se revisan en `es-MX` y `en`. Reek genera un informe orientativo en CI. El servicio `test` revisa la consistencia de PostgreSQL después de preparar el esquema. Bullet registra consultas en `log/bullet.log` en desarrollo y genera excepciones en pruebas. Strong Migrations usa PostgreSQL 16 como referencia.
+
+En desarrollo abre [Lookbook](http://localhost:3000/lookbook) para consultar las vistas previas de ViewComponent en `spec/components/previews`. Ajusta el puerto según WEB_PORT. Para RSpec usa `type: :component` con `render_inline` o `type: :policy` con los matchers de Pundit. En pruebas de sistema con `js: true`, visita una página HTML y usa `expect(page).to be_axe_clean` para revisar accesibilidad.
 
 ## GitHub Actions
 

@@ -19,6 +19,8 @@ module Veterinaria
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
+    config.i18n.available_locales = %i[es-MX en]
+    config.i18n.default_locale = :'es-MX'
 
     config.generators do |g|
       g.test_framework :rspec

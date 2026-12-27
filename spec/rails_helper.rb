@@ -11,6 +11,8 @@ unless database.adapter == 'postgresql' && database.database.to_s.end_with?('_te
   abort 'Expected a PostgreSQL test database ending in _test'
 end
 
+require_relative 'support/quality'
+
 ActiveRecord::Migration.maintain_test_schema! unless RSpec.configuration.dry_run?
 
 Shoulda::Matchers.configure do |config|
@@ -31,6 +33,10 @@ RSpec.configure do |config|
     cleaner.strategy = example.metadata[:js] ? :deletion : :transaction
     cleaner.cleaning { example.run }
   end
+
+  # Capybara 3.40 resets storage with a wildcard origin rejected by recent Chrome.
+  # A fresh driver isolates cookies and storage while preserving Rails server errors.
+  config.after(:each, :js, type: :system) { Capybara.current_session.driver.quit }
 
   config.before(:each, type: :system) do |example|
     if example.metadata[:js]
