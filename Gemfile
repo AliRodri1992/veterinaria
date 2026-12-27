@@ -1,6 +1,7 @@
 source 'https://rubygems.org'
 
 gem 'apexcharts', require: 'apex_charts/prefix_with_apex'
+gem 'audited', '~> 5.8.0'
 gem 'aws-sdk-s3', require: false
 gem 'bootsnap', '>= 1.27.1', require: false
 gem 'caxlsx', require: false

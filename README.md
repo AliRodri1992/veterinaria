@@ -153,6 +153,24 @@ El comando `yarn lint` ejecuta ESLint, Stylelint y Prettier sin modificar archiv
 
 En desarrollo abre [Lookbook](http://localhost:3000/lookbook) para consultar las vistas previas de ViewComponent en `spec/components/previews`. Ajusta el puerto según WEB_PORT. Para RSpec usa `type: :component` con `render_inline` o `type: :policy` con los matchers de Pundit. En pruebas de sistema con `js: true`, visita una página HTML y usa `expect(page).to be_axe_clean` para revisar accesibilidad.
 
+## Auditoría de cambios
+
+Audited guarda el historial en la tabla `audits` de la base principal de PostgreSQL. La columna `audited_changes` usa JSONB. Después de actualizar el Gemfile ejecuta `docker compose up --build --wait web`. El arranque ejecuta `db:prepare` y aplica la migración.
+
+Activa la auditoría en cada modelo de negocio con una lista explícita de atributos. Por ejemplo, cuando exista el modelo de pacientes:
+
+```ruby
+class Patient < ApplicationRecord
+  audited only: %i[name species]
+end
+```
+
+Consulta el historial con `patient.audits`. Las actualizaciones guardan los valores anterior y nuevo. Las operaciones que omiten callbacks, como `update_all` y `delete_all`, también omiten la auditoría.
+
+- Audited consulta `current_user` en el controlador si está disponible. Hasta integrar la autenticación, las solicitudes pueden quedar sin usuario. En procesos en segundo plano usa `Audited::Audit.as_user(actor) { ... }` con un responsable conocido.
+- El inicializador excluye por nombre las credenciales habituales. Una lista `only:` explícita tiene prioridad. Revisa sus campos y evita incluir secretos en comentarios o datos anidados.
+- Restringe la lectura del historial mediante Pundit antes de exponerlo. Incluye pruebas de creación, modificación, eliminación y exclusión de datos sensibles para cada modelo auditado.
+
 ## Mission Control Jobs
 
 El [panel local](http://localhost:3000/jobs) permite consultar colas, revisar fallos y reintentar o descartar trabajos de Solid Queue. Solo se carga en desarrollo, staging y producción. No está disponible en pruebas.

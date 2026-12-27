@@ -79,6 +79,9 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     apexcharts (0.2.0)
     ast (2.4.3)
+    audited (5.8.0)
+      activerecord (>= 5.2, < 8.2)
+      activesupport (>= 5.2, < 8.2)
     awesome_print (1.9.2)
     aws-eventstream (1.4.1)
     aws-partitions (1.1327.0)
@@ -713,6 +716,7 @@ PLATFORMS
 
 DEPENDENCIES
   apexcharts
+  audited (~> 5.8.0)
   awesome_print
   aws-sdk-s3
   axe-core-capybara (= 4.14.0)
@@ -815,6 +819,7 @@ CHECKSUMS
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
   apexcharts (0.2.0) sha256=7bda90d6389c5b6fd339f8f904ad26dbb07f4172a6ecc22839fa784f29d46a54
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
+  audited (5.8.0) sha256=35cd63f9ee1eb2a1f773e7abf5915bb4e870b6338173e27c31e0e604e353f371
   awesome_print (1.9.2) sha256=e99b32b704acff16d768b3468680793ced40bfdc4537eb07e06a4be11133786e
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
   aws-partitions (1.1327.0) sha256=08760611a3a7a530e3206ce01d2caa2aac4fdeefa0c83363313dde10764d74f9
