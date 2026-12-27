@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
-  mount Lookbook::Engine, at: '/lookbook' if Rails.env.development?
+  if Rails.env.development?
+    mount Lookbook::Engine, at: '/lookbook'
+    mount LetterOpenerWeb::Engine, at: '/letter_opener'
+  end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

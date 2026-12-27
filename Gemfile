@@ -42,7 +42,13 @@ group :development, :test do
 end
 
 group :development do
+  gem 'awesome_print'
+  gem 'better_errors'
+  gem 'binding_of_caller'
+  gem 'letter_opener_web'
   gem 'lookbook', '2.3.17'
+  gem 'overcommit', require: false
+  gem 'pry-rails'
   gem 'rack-mini-profiler', '6.0.0'
   gem 'web-console'
 end

@@ -58,6 +58,15 @@ docker compose exec web bin/rails db:migrate
 docker compose down
 ```
 
+### Herramientas de desarrollo
+
+Después de cambiar las gemas, reconstruye el servicio con `docker compose up --build -d web`.
+
+- Abre `docker compose exec web bin/rails console` para usar Pry. Ejecuta `ap objeto` para inspeccionarlo con Awesome Print.
+- Better Errors y Binding of Caller permiten inspeccionar errores locales. Conserva las restricciones de acceso de la consola de depuración.
+- Los correos de desarrollo se guardan en `tmp/letter_opener`. Consulta la [bandeja local](http://localhost:3000/letter_opener) en el puerto configurado para el servicio. Usa datos de prueba y evita exponer el servidor de desarrollo a terceros.
+- Overcommit está disponible con `bundle exec overcommit --version`. Para activar los hooks de Git en tu copia local, ejecuta `bundle exec overcommit --install` desde la raíz del repositorio con las gemas de desarrollo instaladas.
+
 ## Pruebas y calidad
 
 El servicio test usa una copia del código incluida en la imagen. Reconstruye la imagen con el siguiente comando después de editar el código:
