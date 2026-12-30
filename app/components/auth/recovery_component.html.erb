@@ -1,14 +1,7 @@
-<%= helpers.auth_preview_panel('recovery-title') do %>
-  <h1 id="recovery-title">Recuperar contraseña</h1>
-  <p class="text-body-secondary mb-4">Ingresa el correo asociado a tu cuenta para solicitar un enlace de recuperación.</p>
-  <fieldset data-account-preview-target="step">
-    <legend class="visually-hidden">Correo de recuperación</legend>
-    <%= helpers.auth_field(:recovery, :email) %>
-    <%= helpers.auth_action('Enviar enlace de recuperación') %>
-  </fieldset>
-  <p class="pc-preview-result" role="status" data-account-preview-target="result" hidden>Formato de correo válido. No se ha enviado ningún mensaje.</p>
-  <p class="pc-preview-note"><%= helpers.ui_icon(:mail) %>
-    <%= Rails.env.local? ? 'Vista previa. Usa un correo ficticio. El envío está desactivado.' : 'El envío de correos estará disponible próximamente.' %>
-  </p>
+<%= helpers.account_form(helpers.passwords_path) do %>
+  <h1>Recuperar contraseña</h1>
+  <p>Escribe tu correo para recibir un enlace de recuperación. Si falta verificar la cuenta, te enviaremos la confirmación.</p>
+  <%= helpers.auth_field(:recovery, :email) %>
+  <%= helpers.auth_action('Enviar enlace de recuperación') %>
   <p class="pc-register"><%= helpers.link_to 'Volver a iniciar sesión', helpers.login_path %></p>
 <% end %>

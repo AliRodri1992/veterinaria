@@ -2,7 +2,7 @@
 class Address < ApplicationRecord
   include OwnedRecord
 
-  owned_by :addressable, types: %w[Company Branch Contact]
+  owned_by :addressable, types: %w[Company Branch Contact UserProfile]
   belongs_to :country
   belongs_to :administrative_division, optional: true
   belongs_to :municipality, class_name: 'AdministrativeDivision', optional: true

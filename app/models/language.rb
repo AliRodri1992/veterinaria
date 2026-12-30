@@ -1,5 +1,6 @@
 # Supported locale for catalog entries.
 class Language < ApplicationRecord
+  has_many :user_settings, dependent: :restrict_with_error
   has_many :company_settings, dependent: :restrict_with_error
   has_many :branch_settings, dependent: :restrict_with_error
 

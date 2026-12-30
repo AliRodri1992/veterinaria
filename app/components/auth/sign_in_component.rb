@@ -1,10 +1,5 @@
-# One sign-in surface shared by every account type.
 module Auth
-  # Preview controls are never submitted. Only local environments allow typing.
+  # One sign-in form for all membership contexts.
   class SignInComponent < ViewComponent::Base
-    def initialize
-      super
-      @preview = Rails.env.local?
-    end
   end
 end

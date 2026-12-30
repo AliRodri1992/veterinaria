@@ -2,11 +2,11 @@
   <%= label_tag @id, @field.label, class: 'form-label' %>
   <div class="pc-credential">
     <%= helpers.ui_icon(@field.icon) %>
-    <%= tag.input id: @id, type: @field.type, placeholder: @field.placeholder, autocomplete: 'off',
-                  required: true, disabled: !Rails.env.local?, aria: { describedby: "#{@id}-error" },
+    <%= tag.input id: @id, type: @field.type, placeholder: @field.placeholder, autocomplete: @autocomplete, name: @kind,
+                  required: true, aria: { describedby: "#{@id}-error" },
                   data: { sign_in_target: 'field' } %>
-    <% if @field.type == :password %>
-      <%= tag.button type: 'button', class: 'pc-reveal', disabled: !Rails.env.local?,
+    <% if @field.type == :password && @kind != :password_confirmation %>
+      <%= tag.button type: 'button', class: 'pc-reveal',
                      aria: { label: 'Mostrar contraseña', controls: @id },
                      data: { sign_in_target: 'toggle', action: 'sign-in#toggleVisibility' } do %>
         <%= helpers.ui_icon(:eye) %><%= helpers.ui_icon(:eye_off) %>

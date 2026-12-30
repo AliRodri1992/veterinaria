@@ -1,0 +1,13 @@
+<%= account_form(consume_account_path) do %>
+  <%= hidden_field_tag :token, @token %>
+  <%= hidden_field_tag :purpose, @purpose %>
+  <% if @purpose == :recovery %>
+    <h1>Restablecer contraseña</h1>
+    <%= render 'new_password' %>
+  <% else %>
+    <h1>Verificar correo</h1>
+    <%= auth_field(:verification, :current_password) if @purpose == :verification %>
+    <p>Confirma únicamente si tú solicitaste este cambio.</p>
+  <% end %>
+  <%= auth_action('Confirmar') %>
+<% end %>

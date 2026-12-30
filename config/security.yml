@@ -1,0 +1,18 @@
+shared:
+  minimum_length: 15
+  history_size: 5
+  verification_hours: 24
+  reset_minutes: 15
+  email_change_minutes: 30
+  maximum_failures: 5
+  observation_minutes: 15
+  lock_minutes: 15
+  maximum_sessions: 5
+  lifetime_hours: 12
+  idle_minutes: 30
+  remember_days: 30
+  remember_idle_hours: 24
+  activity_minutes: 5
+  reauthentication_minutes: 15
+  retention_days: 90
+  avatar_megabytes: 5

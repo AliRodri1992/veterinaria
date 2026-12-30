@@ -3,7 +3,7 @@ class Phone < ApplicationRecord
   include OwnedRecord
 
   belongs_to :country
-  owned_by :phoneable, types: %w[Company Branch Contact]
+  owned_by :phoneable, types: %w[Company Branch Contact UserProfile]
   enum :phone_type, { landline: 0, mobile: 1, office: 2, emergency: 3, fax: 4, other: 5 },
        validate: true
   enum :status, { inactive: 0, active: 1 }, validate: true
@@ -18,7 +18,7 @@ class Phone < ApplicationRecord
   validates :phoneable_id, uniqueness: { scope: %i[company_id phoneable_type],
                                          conditions: -> { kept.active.where(is_primary: true) } },
                            if: -> { is_primary? && active? && phoneable_id }
-  validates :is_public, exclusion: { in: [true] }, if: -> { phoneable_type == 'Contact' }
+  validates :is_public, exclusion: { in: [true] }, if: -> { %w[Contact UserProfile].include?(phoneable_type) }
 
   validate(on: :update) { channel_preserved?(self) }
   before_destroy { throw :abort unless channel_preserved?(nil) }

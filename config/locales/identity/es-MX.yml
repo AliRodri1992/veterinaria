@@ -1,0 +1,9 @@
+---
+es-MX:
+  identity:
+    confirmed: Cuenta actualizada. Inicia sesión para continuar.
+    email_change: Confirma el enlace enviado a tu nuevo correo.
+    expired: Solicitud inválida o vencida. Solicita otro enlace.
+    invalid: No fue posible iniciar sesión.
+    review: Revisa tus datos y vuelve a intentarlo.
+    sent: Si la cuenta es elegible, recibirás un correo con los siguientes pasos.

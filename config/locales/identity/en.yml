@@ -1,0 +1,9 @@
+---
+en:
+  identity:
+    confirmed: Account updated. Sign in to continue.
+    email_change: Confirm the link sent to your new email address.
+    expired: Invalid or expired request. Request another link.
+    invalid: Unable to sign in.
+    review: Check your information and try again.
+    sent: If your account is eligible, you will receive an email with the next steps.

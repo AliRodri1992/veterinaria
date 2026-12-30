@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -44,7 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
 
   create_table "addresses", force: :cascade do |t|
     t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
-    t.bigint "company_id", null: false
+    t.bigint "company_id"
     t.string "addressable_type", limit: 100, null: false
     t.bigint "addressable_id", null: false
     t.virtual "owner_branch_id", type: :bigint, as: "\nCASE\n    WHEN ((addressable_type)::text = 'Branch'::text) THEN addressable_id\n    ELSE NULL::bigint\nEND", stored: true
@@ -74,23 +74,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.virtual "owner_profile_id", type: :bigint, as: "\nCASE\n    WHEN ((addressable_type)::text = 'UserProfile'::text) THEN addressable_id\n    ELSE NULL::bigint\nEND", stored: true
     t.index ["addressable_type", "addressable_id"], name: "index_addresses_on_addressable_type_and_addressable_id"
     t.index ["administrative_division_id"], name: "index_addresses_on_administrative_division_id"
     t.index ["city_id"], name: "index_addresses_on_city_id"
-    t.index ["company_id", "addressable_type", "addressable_id", "address_type"], name: "one_primary_address", unique: true, where: "((deleted_at IS NULL) AND is_primary)"
+    t.index ["company_id", "addressable_type", "addressable_id", "address_type"], name: "one_primary_address", unique: true, where: "((deleted_at IS NULL) AND is_primary)", nulls_not_distinct: true
     t.index ["company_id", "addressable_type", "addressable_id"], name: "idx_on_company_id_addressable_type_addressable_id_8bd78a6a9c"
     t.index ["company_id", "owner_branch_id"], name: "index_addresses_on_company_id_and_owner_branch_id"
     t.index ["company_id", "owner_contact_id"], name: "index_addresses_on_company_id_and_owner_contact_id"
     t.index ["country_id"], name: "index_addresses_on_country_id"
     t.index ["deleted_at"], name: "index_addresses_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["municipality_id"], name: "index_addresses_on_municipality_id"
+    t.index ["owner_profile_id"], name: "index_addresses_on_owner_profile_id"
     t.index ["postal_code_id"], name: "index_addresses_on_postal_code_id"
     t.index ["public_id"], name: "index_addresses_on_public_id", unique: true
     t.index ["settlement_id"], name: "index_addresses_on_settlement_id"
+    t.check_constraint "(addressable_type::text = 'UserProfile'::text) = (company_id IS NULL)", name: "addresses_scope"
     t.check_constraint "(latitude IS NULL) = (longitude IS NULL)", name: "addresses_coordinate_pair"
     t.check_constraint "address_type >= 0 AND address_type <= 5", name: "addresses_address_type_range"
     t.check_constraint "addressable_type::text <> 'Company'::text OR addressable_id = company_id", name: "addresses_company_owner"
-    t.check_constraint "addressable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying]::text[])", name: "addresses_owner_types"
+    t.check_constraint "addressable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying, 'UserProfile'::character varying]::text[])", name: "addresses_owner_types"
     t.check_constraint "administrative_division_id IS NULL OR division_text IS NULL", name: "addresses_division_source"
     t.check_constraint "city_id IS NULL OR city_text IS NULL", name: "addresses_city_source"
     t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric AND longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "addresses_coordinates"
@@ -396,6 +399,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
     t.index ["code"], name: "index_languages_on_code", unique: true
   end
 
+  create_table "login_attempts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "user_id"
+    t.bigint "session_id"
+    t.string "identifier_digest", limit: 64, null: false
+    t.inet "ip_address"
+    t.string "user_agent", limit: 512
+    t.integer "authentication_method", default: 0, null: false
+    t.integer "result", null: false
+    t.integer "failure_reason"
+    t.string "request_id", limit: 64
+    t.index ["created_at"], name: "index_login_attempts_on_created_at"
+    t.index ["identifier_digest", "created_at"], name: "index_login_attempts_on_identifier_digest_and_created_at"
+    t.index ["ip_address", "created_at"], name: "index_login_attempts_on_ip_address_and_created_at"
+    t.index ["request_id"], name: "index_login_attempts_on_request_id"
+    t.index ["result", "created_at"], name: "index_login_attempts_on_result_and_created_at"
+    t.index ["session_id"], name: "index_login_attempts_on_session_id", unique: true, where: "(session_id IS NOT NULL)"
+    t.index ["user_id", "created_at"], name: "index_login_attempts_on_user_id_and_created_at"
+    t.check_constraint "(result = 1) = (failure_reason IS NULL)", name: "attempts_outcome"
+    t.check_constraint "authentication_method = 0", name: "attempts_method"
+    t.check_constraint "failure_reason >= 0 AND failure_reason <= 8", name: "attempts_reason"
+    t.check_constraint "identifier_digest::text ~ '^[0-9a-f]{64}$'::text", name: "attempts_identifier"
+    t.check_constraint "result <> 1 OR user_id IS NOT NULL", name: "attempts_success_user"
+    t.check_constraint "result = 1 OR session_id IS NULL", name: "attempts_failed_session"
+    t.check_constraint "result >= 0 AND result <= 3", name: "attempts_result"
+  end
+
   create_table "measurement_categories", force: :cascade do |t|
     t.string "code", null: false
     t.string "name", null: false
@@ -404,9 +434,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
     t.index ["code"], name: "index_measurement_categories_on_code", unique: true
   end
 
+  create_table "password_histories", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "user_id", null: false
+    t.string "password_digest", limit: 255, null: false
+    t.integer "change_reason", null: false
+    t.index ["user_id", "created_at", "id"], name: "index_password_histories_on_user_id_and_created_at_and_id", order: { created_at: :desc, id: :desc }
+    t.check_constraint "change_reason >= 0 AND change_reason <= 3", name: "history_change_reason"
+    t.check_constraint "password_digest::text <> ''::text", name: "history_digest"
+  end
+
   create_table "phones", force: :cascade do |t|
     t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
-    t.bigint "company_id", null: false
+    t.bigint "company_id"
     t.string "phoneable_type", limit: 100, null: false
     t.bigint "phoneable_id", null: false
     t.virtual "owner_branch_id", type: :bigint, as: "\nCASE\n    WHEN ((phoneable_type)::text = 'Branch'::text) THEN phoneable_id\n    ELSE NULL::bigint\nEND", stored: true
@@ -424,20 +464,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.virtual "owner_profile_id", type: :bigint, as: "\nCASE\n    WHEN ((phoneable_type)::text = 'UserProfile'::text) THEN phoneable_id\n    ELSE NULL::bigint\nEND", stored: true
     t.index ["company_id", "number"], name: "index_phones_on_company_id_and_number"
     t.index ["company_id", "owner_branch_id"], name: "index_phones_on_company_id_and_owner_branch_id"
     t.index ["company_id", "owner_contact_id"], name: "index_phones_on_company_id_and_owner_contact_id"
     t.index ["company_id", "phoneable_type", "phoneable_id", "number", "extension"], name: "distinct_owner_phone", unique: true, where: "(deleted_at IS NULL)", nulls_not_distinct: true
     t.index ["company_id", "phoneable_type", "phoneable_id"], name: "index_phones_on_company_id_and_phoneable_type_and_phoneable_id"
-    t.index ["company_id", "phoneable_type", "phoneable_id"], name: "one_primary_phone", unique: true, where: "((deleted_at IS NULL) AND (status = 1) AND is_primary)"
+    t.index ["company_id", "phoneable_type", "phoneable_id"], name: "one_primary_phone", unique: true, where: "((deleted_at IS NULL) AND (status = 1) AND is_primary)", nulls_not_distinct: true
     t.index ["country_id"], name: "index_phones_on_country_id"
     t.index ["deleted_at"], name: "index_phones_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["owner_profile_id"], name: "index_phones_on_owner_profile_id"
     t.index ["phoneable_type", "phoneable_id"], name: "index_phones_on_phoneable_type_and_phoneable_id"
     t.index ["public_id"], name: "index_phones_on_public_id", unique: true
+    t.check_constraint "(phoneable_type::text = 'UserProfile'::text) = (company_id IS NULL)", name: "phones_scope"
     t.check_constraint "number::text ~ '^[+][1-9][0-9]{1,14}$'::text", name: "phones_e164_number"
     t.check_constraint "phone_type >= 0 AND phone_type <= 5", name: "phones_phone_type_range"
     t.check_constraint "phoneable_type::text <> 'Company'::text OR phoneable_id = company_id", name: "phones_company_owner"
-    t.check_constraint "phoneable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying]::text[])", name: "phones_owner_types"
+    t.check_constraint "phoneable_type::text <> 'UserProfile'::text OR NOT is_public", name: "private_profile_phones"
+    t.check_constraint "phoneable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying, 'UserProfile'::character varying]::text[])", name: "phones_owner_types"
     t.check_constraint "status >= 0 AND status <= 1", name: "phones_status_range"
   end
 
@@ -447,6 +491,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["country_id", "code"], name: "index_postal_codes_on_country_id_and_code", unique: true
+  end
+
+  create_table "sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "user_id", null: false
+    t.string "token_digest", limit: 64, null: false
+    t.inet "ip_address"
+    t.string "user_agent", limit: 512
+    t.string "device_name", limit: 150
+    t.integer "device_type", default: 0, null: false
+    t.string "browser", limit: 100
+    t.string "operating_system", limit: 100
+    t.boolean "remember_me", default: false, null: false
+    t.datetime "authenticated_at", null: false
+    t.datetime "last_activity_at", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "idle_expires_at", null: false
+    t.datetime "revoked_at"
+    t.integer "revocation_reason"
+    t.bigint "revoked_by_id"
+    t.index ["expires_at"], name: "index_sessions_on_expires_at", where: "(revoked_at IS NULL)"
+    t.index ["idle_expires_at"], name: "index_sessions_on_idle_expires_at", where: "(revoked_at IS NULL)"
+    t.index ["public_id"], name: "index_sessions_on_public_id", unique: true
+    t.index ["revoked_at"], name: "index_sessions_on_revoked_at", where: "(revoked_at IS NOT NULL)"
+    t.index ["revoked_by_id"], name: "index_sessions_on_revoked_by_id"
+    t.index ["token_digest"], name: "index_sessions_on_token_digest", unique: true
+    t.index ["user_id", "last_activity_at"], name: "index_sessions_on_user_id_and_last_activity_at", where: "(revoked_at IS NULL)"
+    t.index ["user_id"], name: "index_sessions_on_user_id"
+    t.check_constraint "(revoked_at IS NULL) = (revocation_reason IS NULL)", name: "sessions_revocation"
+    t.check_constraint "authenticated_at <= last_activity_at AND last_activity_at < idle_expires_at", name: "sessions_activity"
+    t.check_constraint "device_type >= 0 AND device_type <= 4", name: "sessions_device"
+    t.check_constraint "idle_expires_at <= expires_at", name: "sessions_expiration"
+    t.check_constraint "revocation_reason >= 0 AND revocation_reason <= 9", name: "sessions_reason"
+    t.check_constraint "token_digest::text ~ '^[0-9a-f]{64}$'::text", name: "sessions_token"
   end
 
   create_table "settlement_types", force: :cascade do |t|
@@ -588,6 +668,100 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
     t.check_constraint "factor > 0::numeric", name: "units_positive_factor"
   end
 
+  create_table "user_profiles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "user_id", null: false
+    t.string "first_name", limit: 100, null: false
+    t.string "middle_name", limit: 100
+    t.string "last_name", limit: 100, null: false
+    t.string "second_last_name", limit: 100
+    t.string "display_name", limit: 150
+    t.date "birth_date"
+    t.bigint "country_id"
+    t.text "bio"
+    t.index ["country_id"], name: "index_user_profiles_on_country_id"
+    t.index ["last_name", "first_name"], name: "index_user_profiles_on_last_name_and_first_name"
+    t.index ["public_id"], name: "index_user_profiles_on_public_id", unique: true
+    t.index ["user_id"], name: "index_user_profiles_on_user_id", unique: true
+    t.check_constraint "TRIM(BOTH FROM first_name) <> ''::text AND TRIM(BOTH FROM last_name) <> ''::text", name: "profiles_names"
+    t.check_constraint "char_length(bio) <= 1000", name: "profiles_bio"
+  end
+
+  create_table "user_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "user_id", null: false
+    t.bigint "language_id"
+    t.bigint "time_zone_id"
+    t.string "date_format", limit: 30
+    t.integer "time_format"
+    t.integer "first_day_of_week"
+    t.integer "theme", default: 0, null: false
+    t.boolean "sidebar_collapsed", default: false, null: false
+    t.integer "density", default: 0, null: false
+    t.integer "font_size", default: 1, null: false
+    t.integer "records_per_page", default: 25, null: false
+    t.boolean "reduce_motion", default: false, null: false
+    t.boolean "high_contrast", default: false, null: false
+    t.boolean "enable_email_notifications", default: true, null: false
+    t.boolean "enable_push_notifications", default: false, null: false
+    t.boolean "enable_sms_notifications", default: false, null: false
+    t.boolean "enable_whatsapp_notifications", default: false, null: false
+    t.boolean "enable_sound_notifications", default: false, null: false
+    t.index ["language_id"], name: "index_user_settings_on_language_id"
+    t.index ["public_id"], name: "index_user_settings_on_public_id", unique: true
+    t.index ["time_zone_id"], name: "index_user_settings_on_time_zone_id"
+    t.index ["user_id"], name: "index_user_settings_on_user_id", unique: true
+    t.check_constraint "date_format::text = ANY (ARRAY['dd/mm/yyyy'::character varying, 'mm/dd/yyyy'::character varying, 'yyyy-mm-dd'::character varying]::text[])", name: "settings_date_format"
+    t.check_constraint "density >= 0 AND density <= 2", name: "settings_density"
+    t.check_constraint "first_day_of_week >= 1 AND first_day_of_week <= 7", name: "settings_week"
+    t.check_constraint "font_size >= 0 AND font_size <= 3", name: "settings_font"
+    t.check_constraint "records_per_page = ANY (ARRAY[10, 25, 50, 100])", name: "settings_page_size"
+    t.check_constraint "theme >= 0 AND theme <= 2", name: "settings_theme"
+    t.check_constraint "time_format = ANY (ARRAY[0, 1])", name: "settings_time_format"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.string "email", limit: 254, null: false
+    t.string "password_digest", limit: 255, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "email_verified_at"
+    t.datetime "verification_sent_at"
+    t.integer "verification_version", default: 0, null: false
+    t.string "pending_email", limit: 254
+    t.datetime "password_changed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "password_reset_sent_at"
+    t.integer "password_reset_version", default: 0, null: false
+    t.integer "failed_login_attempts", default: 0, null: false
+    t.datetime "failed_login_window_started_at"
+    t.datetime "last_failed_login_at"
+    t.datetime "locked_until"
+    t.datetime "last_login_at"
+    t.datetime "activated_at"
+    t.datetime "suspended_at"
+    t.text "suspension_reason"
+    t.datetime "deleted_at"
+    t.index "lower((email)::text)", name: "unique_user_email", unique: true
+    t.index ["deleted_at"], name: "index_users_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["last_login_at"], name: "index_users_on_last_login_at", where: "(deleted_at IS NULL)"
+    t.index ["locked_until"], name: "index_users_on_locked_until", where: "(locked_until IS NOT NULL)"
+    t.index ["public_id"], name: "index_users_on_public_id", unique: true
+    t.index ["status"], name: "index_users_on_status", where: "(deleted_at IS NULL)"
+    t.index ["verification_sent_at"], name: "index_users_on_verification_sent_at", where: "((status = 0) AND (deleted_at IS NULL))"
+    t.check_constraint "email::text = lower(TRIM(BOTH FROM email)) AND email::text <> ''::text AND password_digest::text <> ''::text", name: "users_identity"
+    t.check_constraint "lower(pending_email::text) <> email::text", name: "users_pending_email"
+    t.check_constraint "status <> 1 OR email_verified_at IS NOT NULL", name: "users_verified"
+    t.check_constraint "status <> 2 OR suspended_at IS NOT NULL AND COALESCE(TRIM(BOTH FROM suspension_reason), ''::text) <> ''::text", name: "users_suspended"
+    t.check_constraint "status >= 0 AND status <= 3", name: "users_status"
+    t.check_constraint "verification_version >= 0 AND password_reset_version >= 0 AND failed_login_attempts >= 0", name: "users_counters"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "addresses", "administrative_divisions"
@@ -599,6 +773,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
   add_foreign_key "addresses", "countries"
   add_foreign_key "addresses", "postal_codes"
   add_foreign_key "addresses", "settlements"
+  add_foreign_key "addresses", "user_profiles", column: "owner_profile_id"
   add_foreign_key "administrative_divisions", "administrative_divisions", column: "parent_id"
   add_foreign_key "administrative_divisions", "countries"
   add_foreign_key "branch_settings", "branches"
@@ -632,11 +807,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
   add_foreign_key "holidays", "branches"
   add_foreign_key "holidays", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
   add_foreign_key "holidays", "companies"
+  add_foreign_key "login_attempts", "sessions", on_delete: :nullify
+  add_foreign_key "login_attempts", "users"
+  add_foreign_key "password_histories", "users"
   add_foreign_key "phones", "branches", column: ["company_id", "owner_branch_id"], primary_key: ["company_id", "id"]
   add_foreign_key "phones", "companies"
   add_foreign_key "phones", "contacts", column: ["company_id", "owner_contact_id"], primary_key: ["company_id", "id"]
   add_foreign_key "phones", "countries"
+  add_foreign_key "phones", "user_profiles", column: "owner_profile_id"
   add_foreign_key "postal_codes", "countries"
+  add_foreign_key "sessions", "users"
+  add_foreign_key "sessions", "users", column: "revoked_by_id"
   add_foreign_key "settlements", "cities"
   add_foreign_key "settlements", "postal_codes"
   add_foreign_key "settlements", "settlement_types"
@@ -649,4 +830,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_200440) do
   add_foreign_key "translations", "languages"
   add_foreign_key "translations", "translation_namespaces"
   add_foreign_key "units_of_measure", "measurement_categories"
+  add_foreign_key "user_profiles", "countries"
+  add_foreign_key "user_profiles", "users"
+  add_foreign_key "user_settings", "languages"
+  add_foreign_key "user_settings", "time_zones"
+  add_foreign_key "user_settings", "users"
 end

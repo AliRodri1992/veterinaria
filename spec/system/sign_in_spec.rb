@@ -4,8 +4,8 @@ RSpec.describe 'Single account entry', type: :system do
   before { visit login_path }
 
   it 'never offers a dashboard or role selector' do
-    expect(page).to have_no_css('a[href*="/dashboard"], select, input[type="radio"], form')
-    expect(page).to have_button('Iniciar sesión', disabled: true, count: 1)
+    expect(page).to have_no_css('a[href*="/dashboard"], select, input[type="radio"]')
+    expect(page).to have_button('Iniciar sesión', disabled: false, count: 1)
   end
 
   it 'centres the brand and keeps the theme control in the account panel' do
@@ -28,7 +28,7 @@ RSpec.describe 'Single account entry', type: :system do
     expect(page).to have_field('Contraseña', type: 'password', with: 'Ejemplo')
   end
 
-  it 'clears the preview when leaving the login', :js do
+  it 'clears the form when leaving the login', :js do
     check 'Recordar sesión'
     expect(page).to have_checked_field('Recordar sesión')
     click_link '¿Olvidaste tu contraseña?'

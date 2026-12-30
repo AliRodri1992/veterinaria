@@ -1,3 +1,6 @@
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
 <% content_for :shell do %>
   <div class="pc-auth">
     <main>
@@ -7,6 +10,7 @@
       </aside>
       <div class="pc-entry">
         <header class="pc-entry-header"><%= brand_link %><%= theme_switch %></header>
+        <% flash.each do |_, message| %><p role="status"><%= message %></p><% end %>
         <%= yield %>
       </div>
     </main>

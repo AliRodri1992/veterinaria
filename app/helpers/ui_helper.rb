@@ -12,11 +12,10 @@ module UiHelper
     link_to label, path, class: Ui::ButtonComponent.styles(**)
   end
 
-  def auth_preview_panel(title_id, &)
-    actions = %w[turbo:before-cache@document->sign-in#reset turbo:before-cache@document->account-preview#reset
-                 input->account-preview#edit keydown.enter->account-preview#enter]
-    data = { controller: 'sign-in account-preview', action: actions.join(' ') }
-    tag.section(class: 'pc-sign-in', aria: { labelledby: title_id }, data: data, &)
+  def account_form(url, &)
+    data = { controller: 'sign-in',
+             action: 'pagehide@window->sign-in#reset turbo:before-cache@document->sign-in#reset', turbo: false }
+    form_with(url:, method: :post, class: 'pc-sign-in', data:, &)
   end
 
   def auth_field(scope, kind)
@@ -24,8 +23,7 @@ module UiHelper
   end
 
   def auth_action(label)
-    ui_button(label, size: :lg, class: 'w-100', disabled: !Rails.env.local?,
-                     data: { action: 'account-preview#advance' })
+    ui_button(label, type: :submit, size: :lg, class: 'w-100')
   end
 
   def theme_switch

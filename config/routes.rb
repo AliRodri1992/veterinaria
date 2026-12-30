@@ -16,6 +16,19 @@ Rails.application.routes.draw do
   get 'forgot-password', to: 'authentication#forgot_password', as: :forgot_password
   get 'register', to: 'authentication#register'
 
+  post 'register', to: 'authentication#create'
+  post 'login', to: 'authentication#sign_in'
+  post 'passwords', to: 'authentication#request_link'
+  get 'account/confirm', to: 'authentication#confirm', as: :confirm_account
+  post 'passwords/confirm', to: 'authentication#consume', as: :consume_account
+  resource :account, only: :show do
+    delete 'sessions/:id', action: :revoke, as: :session
+    delete 'sessions', action: :revoke_all
+    post 'email', action: :change_email
+    post 'password', action: :change_password
+  end
+  delete 'logout', to: 'accounts#logout'
+
   # Synthetic workspaces only. Never expose these previews as authenticated routes.
   if Rails.env.local?
     %w[app portal admin].each do |area|

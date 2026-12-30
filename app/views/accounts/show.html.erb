@@ -1,0 +1,30 @@
+<section class="pc-sign-in">
+  <h1>Mi cuenta</h1>
+  <p><%= Current.session.user.user_profile.preferred_name %> · <%= Current.session.user.email %></p>
+  <h2>Sesiones activas</h2>
+  <% @sessions.each do |device| %>
+    <div class="my-3">
+      <strong><%= device == Current.session ? 'Sesión actual' : 'Otro dispositivo' %></strong>
+      <p class="text-break"><%= device.user_agent.to_s.truncate(90) %></p>
+      <%= button_to 'Cerrar sesión', device == Current.session ? logout_path : session_account_path(device.public_id),
+                    method: :delete, class: 'btn btn-outline-secondary' %>
+    </div>
+  <% end %>
+  <%= button_to 'Cerrar todas las sesiones', sessions_account_path, method: :delete, class: 'btn btn-outline-danger' %>
+  <details class="mt-4">
+    <summary>Cambiar correo</summary>
+    <%= account_form(email_account_path) do %>
+      <%= auth_field(:change, :email) %>
+      <%= auth_field(:change, :current_password) %>
+      <%= auth_action('Enviar confirmación') %>
+    <% end %>
+  </details>
+  <details class="mt-4">
+    <summary>Cambiar contraseña</summary>
+    <%= account_form(password_account_path) do %>
+      <%= auth_field(:password, :current_password) %>
+      <%= render 'authentication/new_password' %>
+      <%= auth_action('Actualizar contraseña') %>
+    <% end %>
+  </details>
+</section>

@@ -33,3 +33,27 @@ BranchSetting:
   enable_sms_notifications:
     ThreeStateBooleanChecker:
       enabled: false
+# Account deletion is logical. PostgreSQL restricts physical deletion until explicit retention cleanup.
+UserSetting:
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
+UserProfile:
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
+Session:
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+LoginAttempt:
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
+PasswordHistory:
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
