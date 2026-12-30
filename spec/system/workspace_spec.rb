@@ -31,7 +31,7 @@ RSpec.describe 'Workspace interactions', :js, type: :system do
   end
 
   it 'opens the same detail from the upcoming appointment card' do
-    find('.pc-visit', text: 'Luna').click
+    find('.pc-clinic-visit', text: 'Luna').click
     expect(page).to have_css('dialog[open]', text: 'Ana López')
   end
 

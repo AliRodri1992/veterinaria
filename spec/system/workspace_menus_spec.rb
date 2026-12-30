@@ -9,7 +9,7 @@ RSpec.describe 'PawCare toolbar layout', :js, type: :system do
       expect(menu.native.rect.x + menu.native.rect.width).to be <= page.evaluate_script('window.innerWidth')
       expect(menu.native.rect.width).to be >= 280
       expect(menu.all('.dropdown-item', minimum: 2).map { |item| item.native.rect.height }.min).to be >= 48
-      panel = find('.pc-panel:not(.pc-welcome)', match: :first)
+      panel = find('#agenda')
       expect(menu.native.css_value('background-color')).to eq(panel.native.css_value('background-color'))
     end
   end
@@ -20,6 +20,14 @@ RSpec.describe 'PawCare toolbar layout', :js, type: :system do
         page.current_window.resize_to(width, 840)
         visit app_dashboard_path
         find('.pc-switch').click if width == 390
+      end
+
+      it 'keeps the clinical summary compact and both actions readable', :aggregate_failures do
+        summary = find('.pc-day-summary')
+        expect(find('.pc-clinic-heading').native.rect.height).to be < 180
+        expect(summary.native.rect.height).to be < 235
+        expect(summary.all('a', count: 2).map { |link| link.native.rect.height }.max).to be <= 50
+        expect(page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')).to be(true)
       end
 
       it_behaves_like 'a readable menu', 'Idioma'

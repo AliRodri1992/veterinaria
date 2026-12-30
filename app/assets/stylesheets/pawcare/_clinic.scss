@@ -23,7 +23,7 @@
     letter-spacing: -0.025em;
   }
 
-  .pc-intro {
+  .pc-clinic-heading {
     align-items: end;
     margin-bottom: 24px;
     gap: 15px;
@@ -41,30 +41,37 @@
     box-shadow: 0 2px 6px rgb(15 23 42 / 2.5%);
   }
 
-  .pc-welcome {
-    position: relative;
-    overflow: hidden;
-    padding: 30px;
+  .pc-day-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 24px;
     background: linear-gradient(110deg, var(--vet-cobalt-950), var(--vet-cobalt-900));
     color: white;
     border: 0;
-
-    img {
-      position: absolute;
-      right: 28px;
-      top: 50%;
-      transform: translateY(-50%);
-      opacity: 0.26;
-    }
+    overflow-wrap: normal;
 
     h2 {
-      font-size: 1.75rem;
-      margin-bottom: 8px;
+      font-size: 1.5rem;
+      margin-bottom: 6px;
     }
 
     p {
       color: var(--vet-cobalt-100);
-      max-width: min(530px, 100% - 150px);
+      margin: 0;
+    }
+  }
+
+  .pc-day-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-inline-start: auto;
+
+    a {
+      min-height: 44px;
+      flex: auto;
     }
   }
 
@@ -86,8 +93,15 @@
     margin-bottom: 24px;
 
     article {
-      display: block;
-      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: start;
+      padding: 16px;
+
+      .pc-tile {
+        grid-area: 1 / 2;
+      }
     }
 
     strong {
@@ -99,12 +113,12 @@
 
     small:first-child {
       display: block;
-      margin-top: 8px;
-      font-size: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
   }
 
-  .pc-visit {
+  .pc-clinic-visit {
     display: flex;
     align-items: center;
     gap: 16px;
@@ -130,7 +144,7 @@
 
     div {
       flex: 1;
-      font-size: 10px;
+      font-size: 0.75rem;
     }
 
     svg {
@@ -192,7 +206,7 @@
     }
 
     summary {
-      font-size: 10px;
+      font-size: 0.75rem;
       margin-top: 8px;
     }
 
@@ -326,8 +340,8 @@
     }
 
     .pc-search input {
-      padding-inline: 32px 4px;
-      font-size: 14px;
+      padding-inline: 36px 8px;
+      font-size: 16px;
     }
 
     .pc-search:focus-within {
@@ -338,25 +352,35 @@
       z-index: 5;
     }
 
-    .pc-intro {
+    .pc-clinic-heading {
       align-items: start;
       flex-direction: column;
     }
 
-    .pc-welcome {
-      padding: 22px;
-
-      p {
-        max-width: none;
-      }
+    .pc-day-summary {
+      padding: 18px;
 
       img {
         display: none;
       }
     }
 
+    .pc-day-actions {
+      width: 100%;
+
+      a {
+        padding-inline: 10px;
+      }
+    }
+
     .pc-metrics article {
+      display: flex;
       padding: 14px;
+    }
+
+    .pc-ledger .form-select {
+      width: 100%;
+      min-height: 44px;
     }
 
     .pc-sidebar .pc-brand {
@@ -365,7 +389,22 @@
   }
 }
 
-@media (width < 380px) {
+@media (768px <= width < 1060px) {
+  .pc-clinic .pc-day-actions {
+    margin-inline-start: 0;
+  }
+}
+
+@media (width < 460px) {
+  .pc-clinic .pc-search:not(:focus-within) {
+    flex: 0 0 40px;
+
+    .pc-icon {
+      pointer-events: none;
+      left: 10px;
+    }
+  }
+
   .pc-clinic .pc-search:not(:focus-within) input {
     padding: 0;
     color: transparent;
@@ -376,6 +415,17 @@
   }
 }
 
+@media (width < 360px) {
+  .pc-clinic .pc-toolbar {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+
+  .pc-clinic .pc-day-actions {
+    flex-direction: column;
+  }
+}
+
 @media print {
   .pc-clinic {
     display: block;
@@ -383,7 +433,7 @@
     .pc-sidebar,
     .pc-toolbar,
     .pc-main > .pc-heading button,
-    .pc-welcome,
+    .pc-day-summary,
     .pc-metrics,
     .row,
     .pc-ledger :is(button, select, details),

@@ -11,6 +11,6 @@ RSpec.describe Ui::ClinicOverviewComponent, type: :component do
 
   it 'shows the first three visits in agenda order' do
     render_inline(described_class.new(clinic))
-    expect(page.all('.pc-visit span strong').map(&:text)).to eq(%w[Luna Toby Milo])
+    expect(page.all('.pc-clinic-visit span strong').map(&:text)).to eq(%w[Luna Toby Milo])
   end
 end

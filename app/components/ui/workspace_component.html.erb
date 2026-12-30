@@ -61,11 +61,11 @@
     </header>
     <main id="overview" class="pc-main">
       <% if @clinic %>
-        <div class="pc-heading pc-intro">
+        <div class="pc-heading pc-clinic-heading">
           <div>
             <div class="pc-crumb"><%= @group %> / Resumen</div>
             <h1><%= @title %></h1>
-            <p class="mb-0 mt-2 text-body-secondary">Actividad de la clínica · Datos de ejemplo</p>
+            <p class="mb-0 mt-2 text-body-secondary">Datos de ejemplo</p>
           </div>
           <%= helpers.ui_button('Imprimir agenda', icon: :file, family: :secondary, variant: :outline, data: { action: 'workspace#print' }) %>
         </div>
