@@ -2,7 +2,7 @@
   <%= helpers.image_tag 'pawcare/logo.svg', alt: '', width: 64, height: 64 %>
   <div>
     <h2>Tu jornada de hoy</h2>
-    <p><strong><%= @rows.size %> citas</strong> · <%= @confirmed %> confirmadas · <%= @rows.size - @confirmed %> pendientes</p>
+    <p><strong><%= @rows.size %> citas</strong> · <%= @confirmed %>&nbsp;confirmadas · <%= @rows.size - @confirmed %>&nbsp;pendientes</p>
   </div>
   <div class="pc-day-actions" data-turbo="false">
     <%= helpers.ui_action_link 'Ver agenda →', '#agenda' %>

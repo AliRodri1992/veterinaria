@@ -59,6 +59,7 @@
 
     p {
       color: var(--vet-cobalt-100);
+      text-wrap: balance;
       margin: 0;
     }
   }
@@ -236,7 +237,7 @@
     }
 
     [aria-controls="tool-sparkles"] {
-      color: var(--vet-button-ai-bg);
+      color: var(--vet-button-ai-outline-text);
     }
   }
 
@@ -374,8 +375,28 @@
     }
 
     .pc-metrics article {
-      display: flex;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 8px;
       padding: 14px;
+
+      > div {
+        display: contents;
+      }
+
+      small {
+        grid-column: 1 / -1;
+      }
+
+      strong {
+        grid-area: 2 / 1;
+        margin: 0;
+      }
+
+      .pc-tile {
+        grid-area: 2 / 2;
+        align-self: center;
+      }
     }
 
     .pc-ledger .form-select {
