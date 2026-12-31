@@ -54,6 +54,16 @@ RSpec.describe 'Workspace interactions', :js, type: :system do
     expect(page).to have_css('button[aria-pressed="true"]', text: 'English', count: 1)
   end
 
+  it 'shows and clears local feedback without sending an empty message' do
+    find('button[aria-label="Asistente IA"]').click
+    within('dialog[open]') do
+      click_button 'Enviar'
+      expect(page).to have_css('.invalid-feedback', text: 'Mensaje no puede estar vacío.')
+      find('input[aria-label="Mensaje"]').set('Pendientes')
+      expect(page).to have_no_css('.invalid-feedback')
+    end
+  end
+
   it 'shows pending appointments in the demo assistant' do
     find('button[aria-label="Asistente IA"]').click
     within('dialog[open]') do

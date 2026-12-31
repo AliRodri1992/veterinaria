@@ -37,6 +37,13 @@ class PawcarePreview < ViewComponent::Preview
     render Marketing::QuestionsComponent.new
   end
 
+  # @label Validaciones de formularios
+  def form_validation
+    draft = Role.new
+    draft.errors.add(:name, :blank)
+    render_with_template(locals: { draft: })
+  end
+
   # @label Inicio de sesión
   def sign_in
     render Auth::SignInComponent.new

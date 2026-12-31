@@ -1,7 +1,7 @@
 <details class="card p-3 mb-2">
   <summary class="fw-semibold"><%= @role.name || @role.code.humanize %> · <%= @role.scope_type %></summary>
   <% assigned = @role.keys %>
-  <%= form_with url: helpers.role_path(@role.public_id), method: :patch, data: { turbo: false } do |form| %>
+  <%= helpers.ui_form url: helpers.role_path(@role.public_id), method: :patch, data: { turbo: false } do |form| %>
     <%= form.hidden_field :version, value: @version %>
     <%= form.hidden_field :lock_version, value: @role.lock_version %>
     <fieldset class="mt-3" <%= 'disabled' unless @editable %>>

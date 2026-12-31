@@ -1,0 +1,6 @@
+---
+en:
+  forms:
+    message: Message
+    message_blank: Message cannot be blank.
+    send: Send

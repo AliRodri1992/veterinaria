@@ -1,17 +1,17 @@
 <div class="pc-auth-field">
-  <%= label_tag @id, @feedback.label, class: 'form-label' %>
-  <div class="<%= class_names('pc-credential', 'is-invalid': @feedback.error) %>">
-    <%= helpers.ui_icon(@field.icon) %>
-    <%= tag.input type: @field.type, placeholder: @field.placeholder, autocomplete: @autocomplete,
-                  name: @feedback.kind, value: @feedback.value, data: { sign_in_target: 'field' },
-                  **helpers.validation_options(@id, @feedback.error) %>
-    <% if @field.type == :password && @feedback.kind != :password_confirmation %>
-      <%= tag.button type: 'button', class: 'pc-reveal',
-                     aria: { label: 'Mostrar contraseña', controls: @id },
-                     data: { sign_in_target: 'toggle', action: 'sign-in#toggleVisibility' } do %>
-        <%= helpers.ui_icon(:eye) %><%= helpers.ui_icon(:eye_off) %>
+  <%= render Ui::FormFieldComponent.new(id: @id, label: @feedback.label, error: @feedback.error, required: true) do |field| %>
+    <div class="<%= class_names('pc-credential', 'is-invalid': @feedback.error) %>">
+      <%= helpers.ui_icon(@field.icon) %>
+      <%= tag.input type: @field.type, placeholder: @field.placeholder, autocomplete: @autocomplete,
+                    name: @feedback.kind, value: @feedback.value, data: { sign_in_target: 'field' },
+                    **field.input_options %>
+      <% if @field.type == :password && @feedback.kind != :password_confirmation %>
+        <%= tag.button type: 'button', class: 'pc-reveal',
+                       aria: { label: 'Mostrar contraseña', controls: @id },
+                       data: { sign_in_target: 'toggle', action: 'sign-in#toggleVisibility' } do %>
+          <%= helpers.ui_icon(:eye) %><%= helpers.ui_icon(:eye_off) %>
+        <% end %>
       <% end %>
-    <% end %>
-  </div>
-  <%= helpers.field_feedback(@id, @feedback.error) %>
+    </div>
+  <% end %>
 </div>

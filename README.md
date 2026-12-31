@@ -4,6 +4,9 @@ Rails 8.1, Ruby 3.3.14, PostgreSQL 16 y Node.js 24.14.1. Para trabajar en local 
 
 ## Responsabilidades y convenciones
 
+**Todos los formularios nuevos** deben seguir la [convención de formularios y validaciones](docs/formularios.md).
+Usa `ui_form`, `ui_field` y `Ui::FormFieldComponent` para presentar mensajes de Rails con Bootstrap e I18n.
+
 | Ubicación | Responsabilidad |
 | --- | --- |
 | `app/controllers` | Validar parámetros permitidos, autorizar con Pundit, delegar la operación y responder en HTTP. |

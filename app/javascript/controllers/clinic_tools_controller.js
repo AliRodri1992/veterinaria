@@ -48,12 +48,30 @@ export default class extends Controller {
     this.emptyTarget.hidden = unread > 0
   }
 
+  showBlank(input) {
+    input.focus()
+    if (input.classList.contains("is-invalid")) return
+
+    const message = document.createElement("div")
+    message.id = `${input.id}-error`
+    message.className = "invalid-feedback"
+    message.setAttribute("role", "alert")
+    message.textContent = input.dataset.blank
+    input.classList.add("is-invalid")
+    input.setAttribute("aria-invalid", "true")
+    input.setAttribute("aria-describedby", message.id)
+    input.after(message)
+  }
+
   send(event) {
     event.preventDefault()
     const form = event.currentTarget
-    const input = form.querySelector("input")
+    const input = form.querySelector("input[data-blank]")
     const text = input.value.trim()
-    if (!text) return
+    if (!text) {
+      this.showBlank(input)
+      return
+    }
     const dialog = form.closest("dialog")
     const log = dialog.querySelector('[role="log"]')
     const message = document.createElement("p")

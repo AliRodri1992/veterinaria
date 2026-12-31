@@ -1,0 +1,6 @@
+---
+es-MX:
+  forms:
+    message: Mensaje
+    message_blank: Mensaje no puede estar vacío.
+    send: Enviar
