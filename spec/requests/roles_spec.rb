@@ -51,6 +51,17 @@ RSpec.describe 'Role management', type: :request do
     expect(role.keys).to be_empty
   end
 
+  it 'renders model errors inline and retains the role draft', :aggregate_failures do
+    login('app')
+    post roles_path, params: { name: '', code: 'bad code', scope_type: 'branch', version: }
+    draft = Capybara.string(response.body)
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(draft).to have_css('details[open] form[novalidate] .invalid-feedback', count: 2)
+    expect(draft).to have_text('Nombre del rol no puede estar vacío.')
+    expect(draft).to have_field('Código interno', with: 'bad code')
+    expect(draft).to have_select('Ámbito', selected: 'Sucursal')
+  end
+
   it 'rejects submissions from a previous workspace' do
     login('app')
     post roles_path, params: { code: 'old', name: 'Old', scope_type: 'company', version: 'stale' }

@@ -2,19 +2,25 @@
   <%= link_to t('access.account'), account_path %>
   <h1 class="h3 mt-3"><%= t('roles.title') %></h1>
   <% if policy(Role).create? %>
-    <details class="card p-3 mb-3">
+    <%= tag.details class: 'card p-3 mb-3', open: draft.errors.any? do %>
       <summary><%= t('roles.create') %></summary>
-      <%= form_with url: roles_path, data: { turbo: false } do |form| %>
+      <%= form_with url: roles_path, html: { novalidate: true }, data: { turbo: false, controller: 'validation', action: 'input->validation#clear' } do |form| %>
         <%= form.hidden_field :version, value: Current.session.context_version %>
-        <%= form.label :name, t('roles.name') %>
-        <%= form.text_field :name, required: true, maxlength: 100, class: 'form-control' %>
-        <%= form.label :code, t('roles.code') %>
-        <%= form.text_field :code, required: true, maxlength: 80, class: 'form-control' %>
-        <%= form.label :scope_type, t('roles.scope') %>
-        <%= form.select :scope_type, [[t('roles.company'), 'company'], [t('roles.branch'), 'branch']], {}, class: 'form-select' %>
+        <% %i[name code scope_type].each do |field| %>
+          <% error = draft.errors.full_messages_for(field).first %>
+          <% id = "role-#{field}" %>
+          <%= label_tag id, Role.human_attribute_name(field), class: 'form-label mt-2' %>
+          <% if field == :scope_type %>
+            <%= form.select field, [[t('roles.company'), 'company'], [t('roles.branch'), 'branch']], { selected: draft.scope_type },
+                            validation_options(id, error, base: 'form-select') %>
+          <% else %>
+            <%= form.text_field field, value: draft[field], **validation_options(id, error) %>
+          <% end %>
+          <%= field_feedback(id, error) %>
+        <% end %>
         <%= form.submit t('roles.create'), class: 'btn btn-primary mt-3' %>
       <% end %>
-    </details>
+    <% end %>
   <% end %>
   <% roles.each do |role| %>
     <%= render Ui::RolePermissionsComponent.new(role: role, choices: Authorization::Catalog.keys(role.scope_type).index_with { |key| Authorization::Catalog.delegable?(key) },

@@ -20,20 +20,20 @@
     </div>
   <% end %>
   <%= button_to 'Cerrar todas las sesiones', sessions_account_path, method: :delete, class: 'btn btn-outline-danger' %>
-  <details class="mt-4">
+  <%= tag.details class: 'mt-4', open: identity_form&.context == :change_email do %>
     <summary>Cambiar correo</summary>
     <%= account_form(email_account_path) do %>
-      <%= auth_field(:change, :email) %>
-      <%= auth_field(:change, :current_password) %>
+      <%= auth_field(:change_email, :email) %>
+      <%= auth_field(:change_email, :current_password) %>
       <%= auth_action('Enviar confirmación') %>
     <% end %>
-  </details>
-  <details class="mt-4">
+  <% end %>
+  <%= tag.details class: 'mt-4', open: identity_form&.context == :change_password do %>
     <summary>Cambiar contraseña</summary>
     <%= account_form(password_account_path) do %>
-      <%= auth_field(:password, :current_password) %>
+      <%= auth_field(:change_password, :current_password) %>
       <%= render 'authentication/new_password' %>
       <%= auth_action('Actualizar contraseña') %>
     <% end %>
-  </details>
+  <% end %>
 </section>

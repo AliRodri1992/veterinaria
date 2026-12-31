@@ -1,11 +1,11 @@
 <div class="pc-auth-field">
-  <%= label_tag @id, @field.label, class: 'form-label' %>
-  <div class="pc-credential">
+  <%= label_tag @id, @feedback.label, class: 'form-label' %>
+  <div class="<%= class_names('pc-credential', 'is-invalid': @feedback.error) %>">
     <%= helpers.ui_icon(@field.icon) %>
-    <%= tag.input id: @id, type: @field.type, placeholder: @field.placeholder, autocomplete: @autocomplete, name: @kind,
-                  required: true, aria: { describedby: "#{@id}-error" },
-                  data: { sign_in_target: 'field' } %>
-    <% if @field.type == :password && @kind != :password_confirmation %>
+    <%= tag.input type: @field.type, placeholder: @field.placeholder, autocomplete: @autocomplete,
+                  name: @feedback.kind, value: @feedback.value, data: { sign_in_target: 'field' },
+                  **helpers.validation_options(@id, @feedback.error) %>
+    <% if @field.type == :password && @feedback.kind != :password_confirmation %>
       <%= tag.button type: 'button', class: 'pc-reveal',
                      aria: { label: 'Mostrar contraseña', controls: @id },
                      data: { sign_in_target: 'toggle', action: 'sign-in#toggleVisibility' } do %>
@@ -13,5 +13,5 @@
       <% end %>
     <% end %>
   </div>
-  <small id="<%= @id %>-error" class="pc-field-error" hidden></small>
+  <%= helpers.field_feedback(@id, @feedback.error) %>
 </div>

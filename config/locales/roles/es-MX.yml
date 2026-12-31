@@ -1,13 +1,25 @@
 ---
 es-MX:
+  activerecord:
+    attributes:
+      role:
+        code: Código interno
+        name: Nombre del rol
+        scope_type: Ámbito
+    errors:
+      models:
+        role:
+          blank: no puede estar vacío.
+          exclusion: está reservado para el sistema.
+          inclusion: debe ser Veterinaria o Sucursal.
+          invalid: tiene un formato inválido.
+          taken: ya está en uso.
+          too_long: no puede tener más de %{count} caracteres.
   roles:
     active: Rol activo
     branch: Sucursal
-    code: Código interno
     company: Veterinaria
     create: Crear rol
     invalid: Revisa los datos y la versión del rol antes de guardar.
-    name: Nombre del rol
     save: Guardar permisos
-    scope: Ámbito
     title: Roles y permisos

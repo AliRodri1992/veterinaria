@@ -17,13 +17,27 @@ module UiHelper
   end
 
   def account_form(url, &)
-    data = { controller: 'sign-in',
-             action: 'pagehide@window->sign-in#reset turbo:before-cache@document->sign-in#reset', turbo: false }
-    form_with(url:, method: :post, class: 'pc-sign-in', data:, &)
+    actions = 'input->validation#clear pagehide@window->sign-in#reset turbo:before-cache@document->sign-in#reset'
+    data = { controller: 'sign-in validation', action: actions, turbo: false }
+    form_with(url:, method: :post, class: 'pc-sign-in', html: { novalidate: true }, data:, &)
   end
 
+  attr_reader :identity_form
+
   def auth_field(scope, kind)
-    render Auth::FieldComponent.new(scope, kind)
+    label = Authentication::Form.human_attribute_name(kind)
+    value = identity_form&.value_for(kind)
+    error = identity_form&.message_for(scope, kind)
+    render Auth::FieldComponent.new(scope, kind, label:, value:, error:)
+  end
+
+  def validation_options(id, error, base: 'form-control')
+    { id:, class: class_names(base, 'is-invalid': error),
+      aria: { required: true, invalid: error.present?, describedby: ("#{id}-error" if error) } }
+  end
+
+  def field_feedback(id, message)
+    tag.div(message, id: "#{id}-error", class: 'invalid-feedback', role: 'alert') if message
   end
 
   def auth_action(label)

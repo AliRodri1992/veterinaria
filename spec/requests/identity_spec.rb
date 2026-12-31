@@ -33,14 +33,15 @@ RSpec.describe 'Personal identity', type: :request do
 
   it 'returns invalid profiles to registration' do
     post register_path, params: { email: 'test@example.org', password: 'weak' }
-    expect(response).to redirect_to(register_path)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 
   it 'keeps duplicate registrations generic, including a unique index race' do
     user = User.new
     allow(User).to receive(:new).and_return(user)
     allow(user).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
-    post register_path, params: { email: 'test@example.org' }
+    post register_path, params: { email: 'test@example.org', first_name: 'Ana', last_name: 'Sol',
+                                  password: secret, password_confirmation: secret }
     expect(response).to redirect_to(login_path)
   end
 
@@ -74,8 +75,8 @@ RSpec.describe 'Personal identity', type: :request do
 
   it 'protects the password change with reauthentication', :aggregate_failures do
     sign_in
-    post password_account_path, params: { current_password: 'wrong' }
-    expect(response).to redirect_to(account_path)
+    post password_account_path, params: { current_password: 'wrong', password: secret, password_confirmation: secret }
+    expect(response).to have_http_status(:unprocessable_content)
     replacement = 'new credentials for example'
     post password_account_path, params: { password: replacement, password_confirmation: replacement,
                                           current_password: secret }

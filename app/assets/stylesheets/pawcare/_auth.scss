@@ -93,9 +93,15 @@
   border: 1px solid var(--vet-border);
   border-radius: var(--vet-radius-md);
   padding: 0 16px;
-  margin-bottom: 22px;
 
-  input {
+  &.is-invalid {
+    border-color: var(--bs-form-invalid-border-color);
+  }
+
+  .form-control,
+  .form-control:focus,
+  .form-control.is-invalid {
+    box-shadow: none;
     min-width: 0;
     width: 100%;
     padding: 14px 0;
@@ -303,13 +309,15 @@
   border-radius: var(--vet-radius-md);
 }
 
-.pc-field-error {
-  display: block;
-  margin: -14px 0 16px;
-  color: var(--vet-status-error-foreground);
-  background: var(--vet-status-error-background);
-  padding: 6px 10px;
-  border-radius: var(--vet-radius-md);
+.pc-auth-field {
+  margin-bottom: 22px;
+
+  .invalid-feedback {
+    margin-top: 6px;
+    color: var(--vet-link-danger);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
 }
 
 .pc-sign-in fieldset {

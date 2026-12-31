@@ -1,9 +1,35 @@
 ---
 en:
+  activemodel:
+    attributes:
+      authentication/form:
+        current_password: Current password
+        email: Email address
+        first_name: First name
+        last_name: Last name
+        password: Password
+        password_confirmation: Confirm password
+    errors:
+      models:
+        authentication/form:
+          attributes:
+            current_password:
+              blank: is required.
+            password:
+              blank: is required.
+            password_confirmation:
+              blank: is required.
+          blank: is required.
+          confirmation: must match the password.
+          incorrect: is incorrect.
+          invalid: has an invalid format.
+          too_long: cannot exceed %{count} characters.
+          too_many_bytes: cannot exceed 72 bytes.
+          too_short: must be at least %{count} characters.
+          unsafe: must be secure and different from previous passwords.
   identity:
     confirmed: Account updated. Sign in to continue.
     email_change: Confirm the link sent to your new email address.
     expired: Invalid or expired request. Request another link.
     invalid: Unable to sign in.
-    review: Check your information and try again.
     sent: If your account is eligible, you will receive an email with the next steps.

@@ -7,7 +7,7 @@ class RolesController < IdentityController
 
   def index
     authorize Role
-    render locals: { roles: policy_scope(Role).order(:position, :code) }
+    render_catalog(Role.new(scope_type: :company), :ok)
   end
 
   def create
@@ -26,6 +26,10 @@ class RolesController < IdentityController
 
   private
 
+  def render_catalog(draft, status)
+    render :index, status:, locals: { roles: policy_scope(Role).order(:position, :code), draft: }
+  end
+
   def editor
     Authorization::RoleEditor.new(Current.session, params.expect(:version))
   end
@@ -35,7 +39,11 @@ class RolesController < IdentityController
     pundit_reset!
   end
 
-  def invalid_role
-    redirect_to roles_path, alert: t('roles.invalid'), status: :see_other
+  def invalid_role(exception)
+    if action_name == 'create' && exception.is_a?(ActiveRecord::RecordInvalid) && policy(Role).index?
+      render_catalog(exception.record, :unprocessable_content)
+    else
+      redirect_to roles_path, alert: t('roles.invalid'), status: :see_other
+    end
   end
 end

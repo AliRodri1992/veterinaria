@@ -1,9 +1,35 @@
 ---
 es-MX:
+  activemodel:
+    attributes:
+      authentication/form:
+        current_password: Contraseña actual
+        email: Correo electrónico
+        first_name: Nombre
+        last_name: Apellido
+        password: Contraseña
+        password_confirmation: Confirmación de contraseña
+    errors:
+      models:
+        authentication/form:
+          attributes:
+            current_password:
+              blank: no puede estar vacía.
+            password:
+              blank: no puede estar vacía.
+            password_confirmation:
+              blank: no puede estar vacía.
+          blank: no puede estar vacío.
+          confirmation: no coincide con la contraseña.
+          incorrect: es incorrecta.
+          invalid: no tiene un formato válido.
+          too_long: no puede tener más de %{count} caracteres.
+          too_many_bytes: no puede superar los 72 bytes.
+          too_short: debe tener al menos %{count} caracteres.
+          unsafe: debe ser segura y diferente de las anteriores.
   identity:
     confirmed: Cuenta actualizada. Inicia sesión para continuar.
     email_change: Confirma el enlace enviado a tu nuevo correo.
     expired: Solicitud inválida o vencida. Solicita otro enlace.
     invalid: No fue posible iniciar sesión.
-    review: Revisa tus datos y vuelve a intentarlo.
     sent: Si la cuenta es elegible, recibirás un correo con los siguientes pasos.

@@ -7,3 +7,9 @@ data:
 search:
   paths:
     - app
+# Active Model resolves attribute names and validation keys at runtime.
+ignore_unused:
+  - 'activemodel.attributes.authentication/form.*'
+  - 'activemodel.errors.models.authentication/form.*'
+  - 'activerecord.attributes.role.*'
+  - 'activerecord.errors.models.role.*'

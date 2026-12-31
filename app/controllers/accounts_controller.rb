@@ -1,8 +1,9 @@
 # Personal account management is scoped to the authenticated session, not BranchAccess.
 class AccountsController < IdentityController
+  include IdentityForms
+
   before_action :reauthenticate, only: %i[change_email change_password]
   layout 'authentication'
-  rescue_from ActiveRecord::RecordInvalid, with: :invalid_change
 
   def show
     @sessions = current_user.sessions.live.order(last_activity_at: :desc)
@@ -27,6 +28,8 @@ class AccountsController < IdentityController
   def change_password
     current_user.replace_password(params.expect(:password), params.expect(:password_confirmation))
     forget_session
+  rescue ActiveRecord::RecordInvalid
+    invalid_change
   end
 
   def change_email
@@ -37,7 +40,16 @@ class AccountsController < IdentityController
   private
 
   def reauthenticate
-    invalid_change unless current_user.valid_password?(params.expect(:current_password))
+    return render_account unless valid_form?(action_name.to_sym)
+    return if current_user.valid_password?(identity_form.current_password)
+
+    identity_form.errors.add(:current_password, :incorrect)
+    render_account
+  end
+
+  def render_account
+    show
+    render_form(:show)
   end
 
   def forget_session
@@ -47,6 +59,7 @@ class AccountsController < IdentityController
   end
 
   def invalid_change
-    redirect_to account_path, alert: t('identity.review')
+    identity_form.errors.add(:password, :unsafe)
+    render_account
   end
 end

@@ -20,6 +20,15 @@ RSpec.describe 'Single account entry', type: :system do
     expect(page).to have_current_path(login_path)
   end
 
+  it 'focuses the first error and clears only the field being edited', :aggregate_failures, :js do
+    click_button 'Iniciar sesión'
+    expect(page).to have_css('#login-email.is-invalid:focus')
+    expect(page).to have_css('.invalid-feedback', text: 'Correo electrónico no puede estar vacío.')
+    fill_in 'Correo electrónico', with: 'ana@example.org'
+    expect(page).to have_no_css('#login-email-error')
+    expect(page).to have_css('#login-password-error', text: 'Contraseña no puede estar vacía.')
+  end
+
   it 'shows and masks the same password with the keyboard', :js do
     fill_in 'Contraseña', with: 'Ejemplo'
     find('[aria-label="Mostrar contraseña"]').send_keys(:space)

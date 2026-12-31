@@ -1,13 +1,25 @@
 ---
 en:
+  activerecord:
+    attributes:
+      role:
+        code: Internal code
+        name: Role name
+        scope_type: Scope
+    errors:
+      models:
+        role:
+          blank: is required.
+          exclusion: is reserved for the system.
+          inclusion: must be Clinic or Branch.
+          invalid: has an invalid format.
+          taken: is already in use.
+          too_long: cannot exceed %{count} characters.
   roles:
     active: Active role
     branch: Branch
-    code: Internal code
     company: Clinic
     create: Create role
     invalid: Check the role details and version before saving.
-    name: Role name
     save: Save permissions
-    scope: Scope
     title: Roles and permissions
