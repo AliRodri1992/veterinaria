@@ -14,4 +14,11 @@ namespace :platform do
   rescue ActiveRecord::ActiveRecordError, Pundit::NotAuthorizedError
     abort 'Verifica la cuenta, la contraseña y el estado de la membresía. No se concedió acceso.'
   end
+
+  desc 'Seed and verify the development-only administrator'
+  task seed_development: :environment do
+    require_relative '../../db/development_admin_setup'
+
+    DevelopmentAdminSetup.run
+  end
 end

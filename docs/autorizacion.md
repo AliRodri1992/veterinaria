@@ -1,6 +1,18 @@
 # Fase 10.4 · Autorización y administración de la plataforma
 
-## Primer superadministrador
+## Superadministrador de desarrollo
+
+Con el servicio web activo y la base migrada, ejecuta el siguiente comando desde el proyecto.
+
+```sh
+docker compose exec web bin/rails platform:seed_development
+```
+
+La tarea genera una contraseña aleatoria en `.env.development` bajo la clave `DEVELOPMENT_SUPERADMIN_PASSWORD` y conserva las demás variables. El archivo es local, con permisos 0600, y queda fuera de Git. No copies esa clave a los archivos de ejemplo. La tarea usa únicamente las semillas de autorización y del administrador, prueba el formulario de inicio de sesión, comprueba el panel y cierra la sesión de prueba.
+
+Usa `superadmin@pawcare.test` en `/login`. La cuenta Administrador Sistema se crea activa y verificada, con acceso a la plataforma y sin membresías clínicas. Si la clave ya está configurada, `db:seed` también procesa esta semilla en desarrollo. Repetirla conserva la contraseña. Si existe otra cuenta con el mismo correo, otro administrador inicial o la contraseña ya cambió, revisa la configuración. La semilla nunca recupera ni sobrescribe credenciales.
+
+## Primer superadministrador con cuenta personal
 
 Ejecuta estos comandos desde el proyecto en el entorno que quieras inicializar.
 
