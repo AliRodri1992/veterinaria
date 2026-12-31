@@ -1,0 +1,48 @@
+<%= helpers.turbo_frame_tag 'waitlist_form' do %>
+  <% if @success %>
+    <div role="status" tabindex="-1" class="text-center py-4">
+      <%= helpers.market_icon(:check) %>
+      <h2>¡Gracias por tu interés!</h2>
+      <p>Si tu correo es nuevo, recibirás una confirmación. Si ya estabas en la lista, conservamos tu solicitud original.</p>
+      <%= helpers.ui_button 'Entendido', data: { action: 'waitlist#close' } %>
+    </div>
+  <% else %>
+    <p class="pc-kicker"><%= helpers.ui_icon(:paw) %> PawCare Vet</p>
+    <h2>Solicita acceso anticipado</h2>
+    <p>Te avisaremos por correo. No se creará una cuenta.</p>
+    <%= helpers.ui_form model: @entry, url: helpers.waitlist_path, class: 'pc-wait-fields' do |form| %>
+      <% self.class::FIELDS.each do |field| %>
+        <div class="<%= 'pc-wide' unless %i[branches plan].include?(field) %>">
+          <%= helpers.ui_field @entry, field, id: "waitlist-#{field}", required: self.class::REQUIRED.include?(field) do |control| %>
+            <% case field %>
+            <% when :plan %>
+              <%= form.select field, Marketing::PlansComponent::NAMES, { include_blank: 'Por definir' }, control.input_options(base: 'form-select') %>
+            <% when :branches %>
+              <%= form.number_field field, **control.input_options, min: 1, max: 9999 %>
+            <% when :email %>
+              <%= form.email_field field, **control.input_options, maxlength: 254, autocomplete: 'email' %>
+            <% when :phone %>
+              <%= form.telephone_field field, **control.input_options, maxlength: 25, autocomplete: 'tel' %>
+            <% else %>
+              <%= form.text_field field, **control.input_options, maxlength: 150, autocomplete: field == :clinic ? 'organization' : 'name' %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+      <div hidden><%= text_field_tag :website, nil, tabindex: -1, autocomplete: 'off', aria: { label: 'Sitio web' } %></div>
+      <div class="pc-wide">
+        <% if @notice.present? %>
+          <%= link_to 'Leer aviso de privacidad', @notice, target: '_blank', rel: 'noopener noreferrer' %>
+        <% else %>
+          <p class="small">Aviso de prueba · Usa datos ficticios. Se guardarán para probar el seguimiento y las invitaciones por correo.</p>
+        <% end %>
+        <div class="form-check">
+          <%= helpers.ui_field @entry, :consented_at, id: 'consent', required: true do |control| %>
+            <%= check_box_tag :consent, '1', @entry.consented_at.present?, **control.input_options(base: 'form-check-input') %>
+          <% end %>
+        </div>
+      </div>
+      <%= helpers.ui_button 'Unirme a la lista de espera', type: :submit, class: 'pc-wide', data: { turbo_submits_with: 'Enviando…' } %>
+    <% end %>
+  <% end %>
+<% end %>

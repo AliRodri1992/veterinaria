@@ -1,0 +1,37 @@
+<%= link_to '← Lista de espera', admin_waitlist_entries_path %>
+<h1 class="my-4"><%= entry.clinic %></h1>
+<div class="row g-4">
+  <section class="col-lg-6">
+    <div class="pc-panel">
+      <h2 class="h5"><%= entry.full_name %></h2>
+      <p><%= entry.email %> · <%= entry.phone || 'Sin teléfono' %></p>
+      <p>Plan de interés · <%= entry.plan || 'Por definir' %><br>Sucursales · <%= entry.branches || 'Sin indicar' %></p>
+      <p>Aviso aceptado · <%= entry.notice_version %> · <%= entry.consented_at.strftime('%d/%m/%Y %H:%M') %></p>
+      <hr>
+      <% unless entry.cancelled? %>
+        <%= ui_form url: admin_waitlist_entry_path(entry.public_id), method: :patch do |form| %>
+          <%= hidden_field_tag :version, entry.lock_version %>
+          <%= hidden_field_tag :context, Current.session.context_version %>
+          <%= form.label :status, 'Estado de la solicitud' %>
+          <%= form.select :status, WaitlistHelper.waitlist_states(Waitlist::FollowUp.options(entry)), { selected: entry.status }, class: 'form-select mb-3' %>
+          <%= form.label :note, 'Nota de seguimiento' %>
+          <%= form.text_area :note, maxlength: 1000, rows: 3, class: 'form-control mb-2' %>
+          <p class="small">Guardar como Invitado envía una invitación por correo e invalida la anterior. Cancelado es definitivo. La conversión se registra manualmente y no genera cobros.</p>
+          <%= ui_button 'Guardar seguimiento', type: :submit %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+  <section class="col-lg-6">
+    <div class="pc-panel">
+      <h2 class="h5">Historial</h2>
+      <% entry.audits.reorder(version: :desc).each do |audit| %>
+        <article class="border-top py-3">
+          <small><%= audit.created_at.strftime('%d/%m/%Y %H:%M') %> · <%= audit.user_id ? "Administrador ##{audit.user_id}" : 'Solicitud web' %></small>
+          <strong class="d-block"><%= WaitlistEntry::STATES.fetch(Array(audit.audited_changes['status']).last, 'Seguimiento') %></strong>
+          <%= audit.comment %>
+        </article>
+      <% end %>
+    </div>
+  </section>
+</div>

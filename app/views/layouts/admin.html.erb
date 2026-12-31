@@ -1,3 +1,4 @@
+<% content_for :workspace_links do %><%= render 'admin/waitlist_link' %><% end %>
 <% content_for :shell do %>
   <%= render Ui::WorkspaceComponent.new(name: Current.user.user_profile.preferred_name, title: 'Administración SaaS', group: 'Gestión global', sections: dashboard_sections) do %>
     <%= yield %>

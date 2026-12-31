@@ -1,0 +1,6 @@
+<% content_for :head do %><meta name="referrer" content="no-referrer"><% end %>
+<section class="pc-sign-in">
+  <h1>Tu acceso anticipado</h1>
+  <p>Explora una clínica de ejemplo en este navegador durante un máximo de 30 días. No se creará una cuenta ni se hará ningún cobro.</p>
+  <%= button_to 'Activar vista previa', early_access_path, params: { token: params[:token] }, class: 'btn btn-primary', data: { turbo: false } %>
+</section>

@@ -4,6 +4,7 @@
   <% if Current.branch %>
     <p><%= Current.company.name %> · <%= Current.branch.name %></p>
   <% end %>
+  <%= render "admin/waitlist_link" if Current.portal == "admin" %>
   <%= link_to t('access.switch'), select_portal_path, class: 'btn btn-primary' %>
   <%= link_to t('access.account'), account_path, class: 'btn btn-link' %>
   <%= button_to t('access.logout'), logout_path, method: :delete, class: 'btn btn-outline-secondary' %>

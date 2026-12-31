@@ -1,0 +1,29 @@
+---
+es-MX:
+  activerecord:
+    attributes:
+      waitlist_entry:
+        branches: Sucursales (opcional)
+        clinic: Nombre de la veterinaria
+        consented_at: Acepto el aviso de privacidad y recibir correos sobre el acceso
+          anticipado
+        email: Correo electrónico
+        full_name: Nombre completo
+        phone: Teléfono (opcional)
+        plan: Plan de interés (opcional)
+    errors:
+      models:
+        waitlist_entry:
+          blank: es obligatorio.
+          in: debe ser un número del 1 al 9999.
+          inclusion: no está disponible.
+          invalid: tiene un formato inválido.
+          not_a_number: debe ser un número.
+          not_an_integer: debe ser un entero.
+          too_long: no puede tener más de %{count} caracteres.
+  waitlist:
+    dates: Revisa las fechas del filtro.
+    invalid: Revisa el estado actual y vuelve a intentarlo.
+    invite: Tu invitación a PawCare Vet
+    receipt: PawCare Vet · Lista de espera
+    saved: Seguimiento guardado.

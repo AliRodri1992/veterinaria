@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_140008) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1116,6 +1116,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_140008) do
     t.check_constraint "status <> 2 OR suspended_at IS NOT NULL AND COALESCE(TRIM(BOTH FROM suspension_reason), ''::text) <> ''::text", name: "users_suspended"
     t.check_constraint "status >= 0 AND status <= 3", name: "users_status"
     t.check_constraint "verification_version >= 0 AND password_reset_version >= 0 AND failed_login_attempts >= 0", name: "users_counters"
+  end
+
+  create_table "waitlist_entries", force: :cascade do |t|
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.string "full_name", limit: 150, null: false
+    t.string "clinic", limit: 150, null: false
+    t.string "email", limit: 254, null: false
+    t.string "phone", limit: 25
+    t.integer "branches"
+    t.string "plan"
+    t.datetime "consented_at", null: false
+    t.string "notice_version", null: false
+    t.string "status", default: "registered", null: false
+    t.datetime "followed_at"
+    t.uuid "invitation"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_waitlist_entries_on_created_at"
+    t.index ["email"], name: "index_waitlist_entries_on_email", unique: true
+    t.index ["plan"], name: "index_waitlist_entries_on_plan"
+    t.index ["public_id"], name: "index_waitlist_entries_on_public_id", unique: true
+    t.index ["status", "created_at"], name: "index_waitlist_entries_on_status_and_created_at"
+    t.check_constraint "branches > 0", name: "waitlist_positive_branches"
+    t.check_constraint "email::text = lower(TRIM(BOTH FROM email))", name: "waitlist_normalized_email"
+    t.check_constraint "plan::text = ANY (ARRAY['Básico'::character varying, 'Profesional'::character varying, 'Empresarial'::character varying]::text[])", name: "waitlist_plan"
+    t.check_constraint "status::text = ANY (ARRAY['registered'::character varying, 'contacted'::character varying, 'invited'::character varying, 'enabled'::character varying, 'converted'::character varying, 'uninterested'::character varying, 'cancelled'::character varying]::text[])", name: "waitlist_status"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

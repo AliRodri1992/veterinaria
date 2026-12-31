@@ -20,6 +20,7 @@
           <a href="#<%= id %>" title="<%= label %>"><%= helpers.ui_icon(icon) %> <span><%= label %></span></a>
         <% end %>
       </details>
+      <%= helpers.content_for :workspace_links %>
     </nav>
     <div class="pc-bottom">
       <%= helpers.link_to helpers.account_path, title: 'Mi cuenta' do %>

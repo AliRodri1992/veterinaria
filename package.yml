@@ -3,3 +3,4 @@ dependencies:
   - app/components
   - app/models
   - app/policies
+  - app/services

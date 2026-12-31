@@ -1,0 +1,5 @@
+<% if WaitlistHelper.manage_waitlist? %>
+  <%= link_to admin_waitlist_entries_path, title: 'Lista de espera' do %>
+    <%= ui_icon(:mail) %> <span>Comercial · Lista de espera</span>
+  <% end %>
+<% end %>

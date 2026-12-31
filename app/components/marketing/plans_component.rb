@@ -13,6 +13,7 @@ module Marketing
     ].freeze
 
     DEFAULT_INDEX = 1
+    NAMES = PLANS.map(&:name).freeze
 
     def self.features(index)
       ['Agenda de consultas'] + PLANS.take(index + 1).map(&:feature)

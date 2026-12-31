@@ -11,6 +11,14 @@ Rails.application.routes.draw do
   end
 
   root 'marketing#home'
+  post 'waitlist', to: 'marketing/waitlist_entries#create', as: :waitlist
+  get 'early-access', to: 'early_access#show', as: :early_access, defaults: { area: 'app' }
+  post 'early-access', to: 'early_access#create'
+  namespace :admin do
+    resources :waitlist_entries, path: 'waitlist', only: %i[index show update] do
+      get :export, on: :collection
+    end
+  end
   get 'pricing', to: 'marketing#pricing'
   get 'login', to: 'authentication#login'
   get 'forgot-password', to: 'authentication#forgot_password', as: :forgot_password

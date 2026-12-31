@@ -1,0 +1,12 @@
+<section class="pc-access-banner">
+  <div>
+    <p class="pc-kicker">Acceso anticipado</p>
+    <h2>Explora PawCare Vet antes del lanzamiento</h2>
+    <p>Te avisaremos por correo cuando puedas probar la vista previa. Sin costo ni compromiso.</p>
+  </div>
+  <%= helpers.access_button 'Unirme a la lista de espera', size: :lg %>
+</section>
+<dialog class="pc-wait-dialog" aria-label="Solicitar acceso anticipado" data-waitlist-target="dialog" data-action="close->waitlist#reset turbo:frame-load->waitlist#focus">
+  <button type="button" aria-label="Cerrar" class="btn-close" data-action="waitlist#close"></button>
+  <%= helpers.waitlist_form %>
+</dialog>

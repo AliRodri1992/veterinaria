@@ -4,6 +4,7 @@ module RequestLimits
     'jobs' => [%r{\A/jobs(?:[/.]|\z)}, 60, 1.minute],
     'login' => [%r{\A/login(?:[/.]|\z)}, 10, 1.minute],
     'registration' => [%r{\A/register(?:[/.]|\z)}, 5, 1.hour],
+    'waitlist' => [%r{\A/waitlist(?:[/.]|\z)}, 5, 15.minutes],
     'passwords' => [%r{\A/passwords(?:[/.]|\z)}, 5, 15.minutes],
     'credentials' => [%r{\A/account/(?:email|password)(?:[/.]|\z)}, 5, 15.minutes],
     'otp' => [%r{\A/otp(?:[/.]|\z)}, 5, 10.minutes],

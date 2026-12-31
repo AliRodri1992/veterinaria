@@ -1,11 +1,12 @@
 <% content_for :shell do %>
-  <div class="pc-market" id="inicio">
+  <div class="pc-market" id="inicio" data-controller="<%= 'waitlist' if Waitlist::Campaign.open? %>" data-action="turbo:before-cache@document->waitlist#close">
     <header class="pc-bar">
       <nav class="pc-container pc-market-nav" aria-label="Principal">
         <%= brand_link %>
         <div class="pc-nav-links">
           <%= render 'marketing/links' %>
         </div>
+        <%= access_button 'Solicitar acceso', variant: :soft, class: 'pc-access-nav' %>
         <%= theme_switch %>
         <%= ui_action_link 'Iniciar sesión', login_path %>
       </nav>

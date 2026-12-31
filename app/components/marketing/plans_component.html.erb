@@ -28,6 +28,7 @@
             <li><%= helpers.ui_icon(:check) %> <%= feature %></li>
           <% end %>
         </ul>
+        <%= helpers.access_button 'Me interesa este plan', plan: plan.name, class: 'w-100 mb-3', variant: :outline %>
         <details>
           <summary>Ver ejemplo <span class="visually-hidden">del plan <%= plan.name %></span> <%= helpers.ui_icon(:chevron) %></summary>
           <p><%= plan.example %></p>

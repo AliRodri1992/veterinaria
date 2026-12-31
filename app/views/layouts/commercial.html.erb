@@ -1,0 +1,17 @@
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<% content_for :shell do %>
+  <header class="pc-bar">
+    <div class="pc-container d-flex align-items-center gap-3 py-3 flex-wrap">
+      <%= brand_link %>
+      <%= link_to 'Administración SaaS', admin_dashboard_path, class: 'ms-auto' %>
+      <%= theme_switch %>
+    </div>
+  </header>
+  <main class="pc-container pc-commercial py-4">
+    <% flash.each do |kind, message| %>
+      <p role="status" class="alert <%= kind == 'alert' ? 'alert-danger' : 'alert-success' %>"><%= message %></p>
+    <% end %>
+    <%= yield %>
+  </main>
+<% end %>
+<%= render template: 'layouts/application' %>

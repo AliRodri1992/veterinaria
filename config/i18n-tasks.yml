@@ -13,3 +13,5 @@ ignore_unused:
   - 'activemodel.errors.models.authentication/form.*'
   - 'activerecord.attributes.role.*'
   - 'activerecord.errors.models.role.*'
+  - 'activerecord.attributes.waitlist_entry.*'
+  - 'activerecord.errors.models.waitlist_entry.*'

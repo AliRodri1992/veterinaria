@@ -7,3 +7,4 @@ Rails.application.config.filter_parameters += %i[
   passw email secret token _key crypt salt certificate otp ssn cvv cvc
 ]
 Rails.application.config.filter_parameters += %i[identifier_digest credential verification_code]
+Rails.application.config.filter_parameters += %i[waitlist_entry full_name clinic phone note search]

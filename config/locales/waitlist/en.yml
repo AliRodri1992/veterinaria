@@ -1,0 +1,29 @@
+---
+en:
+  activerecord:
+    attributes:
+      waitlist_entry:
+        branches: Branches (optional)
+        clinic: Clinic name
+        consented_at: I accept the privacy notice and agree to receive early access
+          emails
+        email: Email address
+        full_name: Full name
+        phone: Phone (optional)
+        plan: Plan of interest (optional)
+    errors:
+      models:
+        waitlist_entry:
+          blank: is required.
+          in: must be between 1 and 9999.
+          inclusion: is not available.
+          invalid: is invalid.
+          not_a_number: must be a number.
+          not_an_integer: must be an integer.
+          too_long: cannot exceed %{count} characters.
+  waitlist:
+    dates: Check the filter dates.
+    invalid: Check the current status and try again.
+    invite: Your PawCare Vet invitation
+    receipt: PawCare Vet · Waitlist
+    saved: Follow-up saved.

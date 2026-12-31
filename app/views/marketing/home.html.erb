@@ -9,8 +9,13 @@
       <h1 id="intro-title">Tu veterinaria,<br><span>en un solo lugar.</span></h1>
       <p>De la primera cita al seguimiento en casa. Explora cómo PawCare Vet conecta a tu equipo con las familias de tus pacientes.</p>
       <div class="pc-market-actions">
-        <%= ui_action_link 'Conocer planes', '#planes', size: :lg %>
-        <%= link_to 'Ver funciones', '#funciones', class: 'pc-tour-link' %>
+        <% if Waitlist::Campaign.open? %>
+          <%= access_button 'Solicitar acceso anticipado', size: :lg %>
+          <%= link_to 'Conocer planes', '#planes', class: 'pc-tour-link' %>
+        <% else %>
+          <%= ui_action_link 'Conocer planes', '#planes', size: :lg %>
+          <%= link_to 'Ver funciones', '#funciones', class: 'pc-tour-link' %>
+        <% end %>
       </div>
     </div>
     <%= render Marketing::TourComponent.new(**DashboardsHelper.tour_samples) %>
@@ -20,4 +25,5 @@
   <%= render Marketing::BenefitsComponent.new %>
   <%= render Marketing::PlansComponent.new %>
   <%= render Marketing::QuestionsComponent.new %>
+  <%= render Marketing::EarlyAccessComponent.new if Waitlist::Campaign.open? %>
 </div>

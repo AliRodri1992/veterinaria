@@ -1,0 +1,9 @@
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<% content_for :shell do %>
+  <main class="pc-container py-5 pc-clinic">
+    <div class="d-flex justify-content-between"><%= brand_link %><%= theme_switch %></div>
+    <h1 class="my-4">Acceso anticipado · Clínica Centro</h1>
+    <p>Vista previa interactiva con datos ficticios. Los cambios no se guardan.</p>
+    <div data-controller="ledger"><%= render 'dashboards/operations', data: DashboardsHelper::CLINIC %></div>
+  </main>
+<% end %>

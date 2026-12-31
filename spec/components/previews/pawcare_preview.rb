@@ -22,6 +22,11 @@ class PawcarePreview < ViewComponent::Preview
     render Marketing::BenefitsComponent.new
   end
 
+  # @label Acceso anticipado
+  def early_access
+    render_with_template
+  end
+
   # @label Planes
   def plans
     render Marketing::PlansComponent.new

@@ -1,0 +1,43 @@
+<% content_for :title, 'Lista de espera · PawCare Vet' %>
+<p class="pc-kicker">Comercial</p>
+<h1 class="mt-2 mb-4">Lista de espera</h1>
+<%= render Ui::MetricsComponent.new(WaitlistHelper.waitlist_metrics(counts)) %>
+<section class="pc-panel mt-4">
+  <%= ui_form url: admin_waitlist_entries_path, method: :get, class: 'pc-filters' do |form| %>
+    <label>Buscar contacto o clínica<%= form.search_field :search, value: filters[:search], placeholder: 'Nombre o correo', class: 'form-control' %></label>
+    <label>Estado<%= form.select :status, WaitlistHelper.waitlist_states, { include_blank: 'Todos', selected: filters[:status] }, class: 'form-select' %></label>
+    <label>Plan<%= form.select :plan, WaitlistHelper.plan_names, { include_blank: 'Todos', selected: filters[:plan] }, class: 'form-select' %></label>
+    <% { from: 'Desde', to: 'Hasta' }.each do |field, caption| %>
+      <label><%= caption %><%= form.date_field field, value: filters[field], class: 'form-control' %></label>
+    <% end %>
+    <%= ui_button 'Filtrar', type: :submit %>
+    <%= link_to 'Limpiar', admin_waitlist_entries_path %>
+  <% end %>
+  <div class="d-flex align-items-center flex-wrap gap-2 my-4">
+    <h2 class="h5 me-auto">Resultados (<%= total %>)</h2>
+    <% %w[csv xlsx].each do |format| %>
+      <%= link_to format.upcase, export_admin_waitlist_entries_path(filters.merge(format: format)), data: { turbo: false }, class: 'btn btn-outline-primary' %>
+    <% end %>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Veterinaria</th><th>Contacto</th><th>Plan</th><th>Estado</th><th>Solicitud</th></tr></thead>
+      <tbody>
+        <% entries.each do |entry| %>
+          <tr>
+            <td><%= link_to entry.clinic, admin_waitlist_entry_path(entry.public_id) %></td>
+            <td><%= entry.full_name %><small class="d-block"><%= entry.email %></small></td>
+            <td><%= entry.plan || 'Por definir' %></td>
+            <td><%= render Ui::StatusComponent.new(WaitlistEntry::STATES.fetch(entry.status), tone: :brand) %></td>
+            <td><%= entry.created_at.to_date.iso8601 %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if entries.empty? %><p role="status">No hay solicitudes para mostrar.</p><% end %>
+  <nav class="d-flex justify-content-between" aria-label="Paginación">
+    <% if page > 1 %><%= link_to 'Anterior', admin_waitlist_entries_path(filters.merge(page: page - 1)) %><% end %>
+    <% if page < pages %><%= link_to 'Siguiente', admin_waitlist_entries_path(filters.merge(page: page + 1)) %><% end %>
+  </nav>
+</section>
