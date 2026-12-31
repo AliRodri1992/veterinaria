@@ -93,7 +93,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.check_constraint "(latitude IS NULL) = (longitude IS NULL)", name: "addresses_coordinate_pair"
     t.check_constraint "address_type >= 0 AND address_type <= 5", name: "addresses_address_type_range"
     t.check_constraint "addressable_type::text <> 'Company'::text OR addressable_id = company_id", name: "addresses_company_owner"
-    t.check_constraint "addressable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text, 'Contact'::character varying::text, 'UserProfile'::character varying::text])", name: "addresses_owner_types"
+    t.check_constraint "addressable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying, 'UserProfile'::character varying]::text[])", name: "addresses_owner_types"
     t.check_constraint "administrative_division_id IS NULL OR division_text IS NULL", name: "addresses_division_source"
     t.check_constraint "city_id IS NULL OR city_text IS NULL", name: "addresses_city_source"
     t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric AND longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "addresses_coordinates"
@@ -409,7 +409,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.index ["public_id"], name: "index_contacts_on_public_id", unique: true
     t.check_constraint "contact_type >= 0 AND contact_type <= 8", name: "contacts_contact_type_range"
     t.check_constraint "contactable_type::text <> 'Company'::text OR contactable_id = company_id", name: "contacts_company_owner"
-    t.check_constraint "contactable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text])", name: "contacts_owner_types"
+    t.check_constraint "contactable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying]::text[])", name: "contacts_owner_types"
     t.check_constraint "status >= 0 AND status <= 1", name: "contacts_status_range"
   end
 
@@ -580,7 +580,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.check_constraint "phone_type >= 0 AND phone_type <= 5", name: "phones_phone_type_range"
     t.check_constraint "phoneable_type::text <> 'Company'::text OR phoneable_id = company_id", name: "phones_company_owner"
     t.check_constraint "phoneable_type::text <> 'UserProfile'::text OR NOT is_public", name: "private_profile_phones"
-    t.check_constraint "phoneable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text, 'Contact'::character varying::text, 'UserProfile'::character varying::text])", name: "phones_owner_types"
+    t.check_constraint "phoneable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying, 'UserProfile'::character varying]::text[])", name: "phones_owner_types"
     t.check_constraint "status >= 0 AND status <= 1", name: "phones_status_range"
   end
 
@@ -730,7 +730,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.index ["socialable_type", "socialable_id"], name: "index_social_profiles_on_socialable_type_and_socialable_id"
     t.check_constraint "\"position\" >= 0", name: "social_profiles_position"
     t.check_constraint "socialable_type::text <> 'Company'::text OR socialable_id = company_id", name: "social_profiles_company_owner"
-    t.check_constraint "socialable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text])", name: "social_profiles_owner_types"
+    t.check_constraint "socialable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying]::text[])", name: "social_profiles_owner_types"
     t.check_constraint "status >= 0 AND status <= 1", name: "social_profiles_status_range"
   end
 
@@ -858,7 +858,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.index ["time_zone_id"], name: "index_user_settings_on_time_zone_id"
     t.index ["user_id"], name: "index_user_settings_on_user_id", unique: true
     t.check_constraint "\nCASE\n    WHEN preferred_portal = 1 THEN preferred_branch_id IS NULL OR preferred_company_id IS NOT NULL\n    ELSE (preferred_portal IS NULL OR (preferred_portal = ANY (ARRAY[0, 2]))) AND preferred_company_id IS NULL AND preferred_branch_id IS NULL\nEND", name: "user_settings_context"
-    t.check_constraint "date_format::text = ANY (ARRAY['dd/mm/yyyy'::character varying::text, 'mm/dd/yyyy'::character varying::text, 'yyyy-mm-dd'::character varying::text])", name: "settings_date_format"
+    t.check_constraint "date_format::text = ANY (ARRAY['dd/mm/yyyy'::character varying, 'mm/dd/yyyy'::character varying, 'yyyy-mm-dd'::character varying]::text[])", name: "settings_date_format"
     t.check_constraint "density >= 0 AND density <= 2", name: "settings_density"
     t.check_constraint "first_day_of_week >= 1 AND first_day_of_week <= 7", name: "settings_week"
     t.check_constraint "font_size >= 0 AND font_size <= 3", name: "settings_font"
