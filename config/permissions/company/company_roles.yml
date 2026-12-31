@@ -1,0 +1,5 @@
+read: true
+create: false
+update: false
+assign: false
+revoke: false

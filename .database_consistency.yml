@@ -110,6 +110,12 @@ CompanyMembership:
     UniqueIndexChecker:
       enabled: false
 BranchMembership:
+  branch_assignment_target:
+    UniqueIndexChecker:
+      enabled: false
+  index_branch_memberships_on_company_id_and_branch_id:
+    RedundantIndexChecker:
+      enabled: false
   granted_by:
     MissingDependentDestroyChecker:
       enabled: false
@@ -126,5 +132,84 @@ BranchMembership:
     MissingDependentDestroyChecker:
       enabled: false
   suspended_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+# Preserve grant history and actor references. Composite FK targets duplicate primary keys by design.
+Role:
+  company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  created_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  updated_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  role_assignment_target:
+    UniqueIndexChecker:
+      enabled: false
+RolePermission:
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+PlatformMembershipRole:
+  platform_membership:
+    MissingDependentDestroyChecker:
+      enabled: false
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+CompanyMembershipRole:
+  company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  company_membership:
+    MissingDependentDestroyChecker:
+      enabled: false
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+BranchMembershipRole:
+  company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  branch:
+    MissingDependentDestroyChecker:
+      enabled: false
+  branch_membership:
+    MissingDependentDestroyChecker:
+      enabled: false
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+PermissionOverride:
+  company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  branch:
+    MissingDependentDestroyChecker:
+      enabled: false
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  platform_membership:
+    MissingDependentDestroyChecker:
+      enabled: false
+  company_membership:
+    MissingDependentDestroyChecker:
+      enabled: false
+  branch_membership:
     MissingDependentDestroyChecker:
       enabled: false

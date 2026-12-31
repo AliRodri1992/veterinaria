@@ -311,3 +311,5 @@ Usa etiquetas de texto en los controles. Los símbolos SVG de `app/assets/images
 ## Controles de integración
 
 Consulta las [convenciones de seguridad, arquitectura y autorización](docs/seguridad.md) y el [procedimiento de reporte privado](SECURITY.md).
+
+Consulta [Roles y creación del primer superadministrador](docs/autorizacion.md) para inicializar el acceso al SaaS.

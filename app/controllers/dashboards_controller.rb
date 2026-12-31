@@ -17,6 +17,6 @@ class DashboardsController < IdentityController
 
   def branch_access
     BranchAccess.new(user_id: current_user.id, company_id: Current.company.id, branch_id: Current.branch.id,
-                     role: :member)
+                     role: Current.authorization.roles.filter_map(&:system_code))
   end
 end

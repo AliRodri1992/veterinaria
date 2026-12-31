@@ -32,6 +32,7 @@ Rails.application.routes.draw do
   get 'select-portal', to: 'spaces#portals', as: :select_portal
   get 'select-company', to: 'spaces#companies', as: :select_company
   get 'select-branch', to: 'spaces#branches', as: :select_branch
+  resources :roles, only: %i[index create update]
   patch 'space', to: 'spaces#update', as: :space
   delete 'space/preference', to: 'spaces#forget', as: :space_preference
 

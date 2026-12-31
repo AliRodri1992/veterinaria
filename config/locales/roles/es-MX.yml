@@ -1,0 +1,13 @@
+---
+es-MX:
+  roles:
+    active: Rol activo
+    branch: Sucursal
+    code: Código interno
+    company: Veterinaria
+    create: Crear rol
+    invalid: Revisa los datos y la versión del rol antes de guardar.
+    name: Nombre del rol
+    save: Guardar permisos
+    scope: Ámbito
+    title: Roles y permisos

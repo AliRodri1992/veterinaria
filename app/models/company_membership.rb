@@ -1,5 +1,9 @@
 # A single ownership or employment relationship per clinic and user.
 class CompanyMembership < ApplicationRecord
+  has_many :company_membership_roles, dependent: nil
+  has_many :roles, through: :company_membership_roles
+  alias assignments company_membership_roles
+  has_many :permission_overrides, dependent: nil
   include OrganizationRecord
   include Membership
   include MembershipValidity

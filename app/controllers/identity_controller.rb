@@ -15,7 +15,5 @@ class IdentityController < ApplicationController
     authorize current_user, :manage?
   end
 
-  def current_user
-    pundit_user
-  end
+  delegate :user, to: :Current, prefix: :current
 end

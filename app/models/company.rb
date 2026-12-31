@@ -1,5 +1,6 @@
 # Tenant root. Activate after onboarding the first operational branch.
 class Company < ApplicationRecord
+  has_many :roles, dependent: nil
   has_many :company_memberships, dependent: nil
   has_many :users, through: :company_memberships
   has_many :branch_memberships, dependent: nil

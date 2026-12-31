@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_140008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -115,6 +115,66 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.check_constraint "parent_id <> id", name: "divisions_no_self_parent"
   end
 
+  create_table "audits", force: :cascade do |t|
+    t.string "auditable_type"
+    t.bigint "auditable_id"
+    t.string "associated_type"
+    t.bigint "associated_id"
+    t.string "user_type"
+    t.bigint "user_id"
+    t.string "username"
+    t.string "action"
+    t.string "remote_address"
+    t.string "request_uuid"
+    t.text "comment"
+    t.jsonb "audited_changes"
+    t.integer "version", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["associated_type", "associated_id"], name: "index_audits_on_associated_type_and_associated_id"
+    t.index ["auditable_type", "auditable_id", "version"], name: "index_audits_on_auditable_type_and_auditable_id_and_version"
+    t.index ["created_at"], name: "index_audits_on_created_at"
+    t.index ["request_uuid"], name: "index_audits_on_request_uuid"
+    t.index ["user_type", "user_id"], name: "index_audits_on_user_type_and_user_id"
+  end
+
+  create_table "branch_membership_roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "role_id", null: false
+    t.bigint "tenant_key", default: 0, null: false
+    t.integer "scope_type", default: 2, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "branch_id", null: false
+    t.bigint "branch_membership_id", null: false
+    t.bigint "company_id", null: false
+    t.datetime "granted_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.bigint "granted_by_id"
+    t.bigint "revoked_by_id"
+    t.datetime "revoked_at"
+    t.string "revocation_reason", limit: 500
+    t.datetime "deleted_at"
+    t.index ["branch_id", "status"], name: "index_branch_membership_roles_on_branch_id_and_status", where: "(deleted_at IS NULL)"
+    t.index ["branch_membership_id", "role_id"], name: "idx_on_branch_membership_id_role_id_0b11921288", unique: true
+    t.index ["branch_membership_id", "status"], name: "idx_on_branch_membership_id_status_d41484a7d1", where: "(deleted_at IS NULL)"
+    t.index ["company_id", "branch_id", "branch_membership_id"], name: "idx_on_company_id_branch_id_branch_membership_id_2f2fe86163"
+    t.index ["company_id", "role_id"], name: "index_branch_membership_roles_on_company_id_and_role_id"
+    t.index ["deleted_at"], name: "index_branch_membership_roles_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["ends_at"], name: "index_branch_membership_roles_on_ends_at", where: "((status = 1) AND (ends_at IS NOT NULL) AND (deleted_at IS NULL))"
+    t.index ["granted_by_id"], name: "index_branch_membership_roles_on_granted_by_id"
+    t.index ["public_id"], name: "index_branch_membership_roles_on_public_id", unique: true
+    t.index ["revoked_by_id"], name: "index_branch_membership_roles_on_revoked_by_id"
+    t.index ["role_id", "scope_type", "tenant_key"], name: "idx_on_role_id_scope_type_tenant_key_31f8cb10ef"
+    t.index ["role_id", "status"], name: "index_branch_membership_roles_on_role_id_and_status", where: "(deleted_at IS NULL)"
+    t.check_constraint "ends_at > starts_at", name: "branch_membership_roles_period"
+    t.check_constraint "revoked_at IS NULL AND revoked_by_id IS NULL AND revocation_reason IS NULL OR revoked_at >= granted_at AND revoked_at IS NOT NULL AND revoked_by_id IS NOT NULL AND NULLIF(btrim(revocation_reason::text), ''::text) IS NOT NULL", name: "branch_membership_roles_revocation"
+    t.check_constraint "scope_type = 2 AND (tenant_key = 0 OR tenant_key = company_id)", name: "branch_membership_roles_scope"
+    t.check_constraint "status >= 0 AND status <= 2 AND (status = 2) = (revoked_at IS NOT NULL)", name: "branch_membership_roles_status"
+  end
+
   create_table "branch_memberships", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -135,6 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.datetime "revoked_at"
     t.string "revocation_reason", limit: 500
     t.index ["branch_id", "status"], name: "index_branch_memberships_on_branch_id_and_status", where: "(deleted_at IS NULL)"
+    t.index ["company_id", "branch_id", "id"], name: "branch_assignment_target", unique: true
     t.index ["company_id", "branch_id"], name: "index_branch_memberships_on_company_id_and_branch_id"
     t.index ["company_id", "company_membership_id"], name: "idx_on_company_id_company_membership_id_0a137315e6"
     t.index ["company_membership_id", "branch_id"], name: "idx_on_company_membership_id_branch_id_f3192003d2", unique: true
@@ -296,6 +357,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.index ["public_id"], name: "index_companies_on_public_id", unique: true
     t.index ["status"], name: "index_companies_on_status", where: "(deleted_at IS NULL)"
     t.check_constraint "status >= 0 AND status <= 3", name: "companies_status_range"
+  end
+
+  create_table "company_membership_roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "role_id", null: false
+    t.bigint "tenant_key", default: 0, null: false
+    t.integer "scope_type", default: 1, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "company_membership_id", null: false
+    t.bigint "company_id", null: false
+    t.datetime "granted_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.bigint "granted_by_id"
+    t.bigint "revoked_by_id"
+    t.datetime "revoked_at"
+    t.string "revocation_reason", limit: 500
+    t.datetime "deleted_at"
+    t.index ["company_id", "company_membership_id"], name: "idx_on_company_id_company_membership_id_79c5b27e8b"
+    t.index ["company_id", "role_id"], name: "index_company_membership_roles_on_company_id_and_role_id"
+    t.index ["company_membership_id", "role_id"], name: "idx_on_company_membership_id_role_id_d66d2782b6", unique: true
+    t.index ["company_membership_id", "status"], name: "idx_on_company_membership_id_status_72b7162b40", where: "(deleted_at IS NULL)"
+    t.index ["deleted_at"], name: "index_company_membership_roles_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["ends_at"], name: "index_company_membership_roles_on_ends_at", where: "((status = 1) AND (ends_at IS NOT NULL) AND (deleted_at IS NULL))"
+    t.index ["granted_by_id"], name: "index_company_membership_roles_on_granted_by_id"
+    t.index ["public_id"], name: "index_company_membership_roles_on_public_id", unique: true
+    t.index ["revoked_by_id"], name: "index_company_membership_roles_on_revoked_by_id"
+    t.index ["role_id", "scope_type", "tenant_key"], name: "idx_on_role_id_scope_type_tenant_key_2ecb567d83"
+    t.index ["role_id", "status"], name: "index_company_membership_roles_on_role_id_and_status", where: "(deleted_at IS NULL)"
+    t.check_constraint "ends_at > starts_at", name: "company_membership_roles_period"
+    t.check_constraint "revoked_at IS NULL AND revoked_by_id IS NULL AND revocation_reason IS NULL OR revoked_at >= granted_at AND revoked_at IS NOT NULL AND revoked_by_id IS NOT NULL AND NULLIF(btrim(revocation_reason::text), ''::text) IS NOT NULL", name: "company_membership_roles_revocation"
+    t.check_constraint "scope_type = 1 AND (tenant_key = 0 OR tenant_key = company_id)", name: "company_membership_roles_scope"
+    t.check_constraint "status >= 0 AND status <= 2 AND (status = 2) = (revoked_at IS NOT NULL)", name: "company_membership_roles_status"
   end
 
   create_table "company_memberships", force: :cascade do |t|
@@ -543,6 +639,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.check_constraint "password_digest::text <> ''::text", name: "history_digest"
   end
 
+  create_table "permission_overrides", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id"
+    t.bigint "platform_membership_id"
+    t.bigint "branch_id"
+    t.bigint "company_membership_id"
+    t.bigint "branch_membership_id"
+    t.string "permission_key", limit: 150, null: false
+    t.string "reason", limit: 500, null: false
+    t.integer "effect", null: false
+    t.bigint "granted_by_id", null: false
+    t.datetime "granted_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.bigint "revoked_by_id"
+    t.datetime "revoked_at"
+    t.string "revocation_reason", limit: 500
+    t.datetime "deleted_at"
+    t.index ["branch_membership_id", "permission_key"], name: "unique_branch_override", unique: true, where: "((revoked_at IS NULL) AND (deleted_at IS NULL))"
+    t.index ["company_id", "branch_id", "branch_membership_id"], name: "idx_on_company_id_branch_id_branch_membership_id_17adc87961"
+    t.index ["company_id", "company_membership_id"], name: "idx_on_company_id_company_membership_id_cc6e16d8f3"
+    t.index ["company_membership_id", "permission_key"], name: "unique_company_override", unique: true, where: "((revoked_at IS NULL) AND (deleted_at IS NULL))"
+    t.index ["deleted_at"], name: "index_permission_overrides_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["ends_at"], name: "index_permission_overrides_on_ends_at", where: "(revoked_at IS NULL)"
+    t.index ["granted_by_id"], name: "index_permission_overrides_on_granted_by_id"
+    t.index ["permission_key"], name: "index_permission_overrides_on_permission_key"
+    t.index ["platform_membership_id", "permission_key"], name: "unique_platform_override", unique: true, where: "((revoked_at IS NULL) AND (deleted_at IS NULL))"
+    t.index ["platform_membership_id"], name: "index_permission_overrides_on_platform_membership_id"
+    t.index ["public_id"], name: "index_permission_overrides_on_public_id", unique: true
+    t.index ["revoked_by_id"], name: "index_permission_overrides_on_revoked_by_id"
+    t.check_constraint "(effect = ANY (ARRAY[0, 1])) AND btrim(reason::text) <> ''::text AND (effect = 0 OR ends_at IS NOT NULL)", name: "permission_overrides_effect"
+    t.check_constraint "ends_at > starts_at", name: "permission_overrides_period"
+    t.check_constraint "num_nonnulls(platform_membership_id, company_membership_id, branch_membership_id) = 1 AND (platform_membership_id IS NULL) = (company_id IS NOT NULL) AND (branch_membership_id IS NULL) = (branch_id IS NULL)", name: "permission_overrides_target"
+    t.check_constraint "permission_key::text ~ '^[a-z][a-z0-9_]*[.][a-z][a-z0-9_]*$'::text", name: "permission_overrides_key"
+    t.check_constraint "revoked_at IS NULL AND revoked_by_id IS NULL AND revocation_reason IS NULL OR revoked_at >= granted_at AND revoked_at IS NOT NULL AND revoked_by_id IS NOT NULL AND NULLIF(btrim(revocation_reason::text), ''::text) IS NOT NULL", name: "permission_overrides_revocation"
+  end
+
   create_table "phones", force: :cascade do |t|
     t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
     t.bigint "company_id"
@@ -584,6 +719,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.check_constraint "status >= 0 AND status <= 1", name: "phones_status_range"
   end
 
+  create_table "platform_membership_roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "role_id", null: false
+    t.bigint "tenant_key", default: 0, null: false
+    t.integer "scope_type", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "platform_membership_id", null: false
+    t.datetime "granted_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.bigint "granted_by_id"
+    t.bigint "revoked_by_id"
+    t.datetime "revoked_at"
+    t.string "revocation_reason", limit: 500
+    t.datetime "deleted_at"
+    t.index ["deleted_at"], name: "index_platform_membership_roles_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["ends_at"], name: "index_platform_membership_roles_on_ends_at", where: "((status = 1) AND (ends_at IS NOT NULL) AND (deleted_at IS NULL))"
+    t.index ["granted_by_id"], name: "index_platform_membership_roles_on_granted_by_id"
+    t.index ["platform_membership_id", "role_id"], name: "idx_on_platform_membership_id_role_id_324cb60c40", unique: true
+    t.index ["platform_membership_id", "status"], name: "idx_on_platform_membership_id_status_af16bab601", where: "(deleted_at IS NULL)"
+    t.index ["public_id"], name: "index_platform_membership_roles_on_public_id", unique: true
+    t.index ["revoked_by_id"], name: "index_platform_membership_roles_on_revoked_by_id"
+    t.index ["role_id", "scope_type", "tenant_key"], name: "idx_on_role_id_scope_type_tenant_key_431f6eeb6e"
+    t.index ["role_id", "status"], name: "index_platform_membership_roles_on_role_id_and_status", where: "(deleted_at IS NULL)"
+    t.check_constraint "ends_at > starts_at", name: "platform_membership_roles_period"
+    t.check_constraint "revoked_at IS NULL AND revoked_by_id IS NULL AND revocation_reason IS NULL OR revoked_at >= granted_at AND revoked_at IS NOT NULL AND revoked_by_id IS NOT NULL AND NULLIF(btrim(revocation_reason::text), ''::text) IS NOT NULL", name: "platform_membership_roles_revocation"
+    t.check_constraint "scope_type = 0 AND tenant_key = 0", name: "platform_membership_roles_scope"
+    t.check_constraint "status >= 0 AND status <= 2 AND (status = 2) = (revoked_at IS NOT NULL)", name: "platform_membership_roles_status"
+  end
+
   create_table "platform_memberships", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -618,6 +785,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["country_id", "code"], name: "index_postal_codes_on_country_id_and_code", unique: true
+  end
+
+  create_table "role_permissions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "role_id", null: false
+    t.bigint "granted_by_id"
+    t.string "permission_key", limit: 150, null: false
+    t.index ["granted_by_id"], name: "index_role_permissions_on_granted_by_id"
+    t.index ["permission_key", "role_id"], name: "index_role_permissions_on_permission_key_and_role_id"
+    t.index ["public_id"], name: "index_role_permissions_on_public_id", unique: true
+    t.index ["role_id", "permission_key"], name: "index_role_permissions_on_role_id_and_permission_key", unique: true
+    t.check_constraint "permission_key::text ~ '^[a-z][a-z0-9_]*[.][a-z][a-z0-9_]*$'::text", name: "role_permissions_key"
+  end
+
+  create_table "roles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.bigint "company_id"
+    t.string "code", limit: 80, null: false
+    t.string "name", limit: 100
+    t.string "description", limit: 500
+    t.integer "scope_type", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "position", default: 0, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.boolean "system_role", default: false, null: false
+    t.boolean "protected_role", default: false, null: false
+    t.datetime "deleted_at"
+    t.bigint "created_by_id"
+    t.bigint "updated_by_id"
+    t.virtual "tenant_key", type: :bigint, as: "COALESCE(company_id, (0)::bigint)", stored: true
+    t.index ["company_id", "scope_type", "code"], name: "index_roles_on_company_id_and_scope_type_and_code", unique: true, nulls_not_distinct: true
+    t.index ["company_id", "status"], name: "index_roles_on_company_id_and_status", where: "(deleted_at IS NULL)"
+    t.index ["created_by_id"], name: "index_roles_on_created_by_id"
+    t.index ["deleted_at"], name: "index_roles_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["id", "scope_type", "tenant_key"], name: "role_assignment_target", unique: true
+    t.index ["public_id"], name: "index_roles_on_public_id", unique: true
+    t.index ["scope_type", "status", "position"], name: "index_roles_on_scope_type_and_status_and_position", where: "(deleted_at IS NULL)"
+    t.index ["updated_by_id"], name: "index_roles_on_updated_by_id"
+    t.check_constraint "(status = ANY (ARRAY[0, 1])) AND scope_type >= 0 AND scope_type <= 2 AND \"position\" >= 0 AND lock_version >= 0", name: "roles_state"
+    t.check_constraint "NOT protected_role OR status = 1 AND deleted_at IS NULL", name: "roles_protected"
+    t.check_constraint "code::text ~ '^[a-z][a-z0-9]*(_[a-z0-9]+)*$'::text", name: "roles_code"
+    t.check_constraint "system_role AND company_id IS NULL OR NOT system_role AND NOT protected_role AND company_id IS NOT NULL AND company_id > 0 AND (scope_type = ANY (ARRAY[1, 2])) AND NULLIF(btrim(name::text), ''::text) IS NOT NULL", name: "roles_tenant"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -919,6 +1132,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
   add_foreign_key "addresses", "user_profiles", column: "owner_profile_id"
   add_foreign_key "administrative_divisions", "administrative_divisions", column: "parent_id"
   add_foreign_key "administrative_divisions", "countries"
+  add_foreign_key "branch_membership_roles", "branch_memberships", column: ["company_id", "branch_id", "branch_membership_id"], primary_key: ["company_id", "branch_id", "id"]
+  add_foreign_key "branch_membership_roles", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "branch_membership_roles", "companies"
+  add_foreign_key "branch_membership_roles", "roles", column: ["role_id", "scope_type", "tenant_key"], primary_key: ["id", "scope_type", "tenant_key"]
+  add_foreign_key "branch_membership_roles", "users", column: "granted_by_id"
+  add_foreign_key "branch_membership_roles", "users", column: "revoked_by_id"
   add_foreign_key "branch_memberships", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
   add_foreign_key "branch_memberships", "companies"
   add_foreign_key "branch_memberships", "company_memberships", column: ["company_id", "company_membership_id"], primary_key: ["company_id", "id"]
@@ -942,6 +1161,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
   add_foreign_key "cities", "administrative_divisions"
   add_foreign_key "cities", "time_zones"
   add_foreign_key "companies", "countries"
+  add_foreign_key "company_membership_roles", "companies"
+  add_foreign_key "company_membership_roles", "company_memberships", column: ["company_id", "company_membership_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "company_membership_roles", "roles", column: ["role_id", "scope_type", "tenant_key"], primary_key: ["id", "scope_type", "tenant_key"]
+  add_foreign_key "company_membership_roles", "users", column: "granted_by_id"
+  add_foreign_key "company_membership_roles", "users", column: "revoked_by_id"
   add_foreign_key "company_memberships", "companies"
   add_foreign_key "company_memberships", "users"
   add_foreign_key "company_memberships", "users", column: "granted_by_id"
@@ -966,16 +1190,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
   add_foreign_key "login_attempts", "sessions", on_delete: :nullify
   add_foreign_key "login_attempts", "users"
   add_foreign_key "password_histories", "users"
+  add_foreign_key "permission_overrides", "branch_memberships", column: ["company_id", "branch_id", "branch_membership_id"], primary_key: ["company_id", "branch_id", "id"]
+  add_foreign_key "permission_overrides", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "permission_overrides", "companies"
+  add_foreign_key "permission_overrides", "company_memberships", column: ["company_id", "company_membership_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "permission_overrides", "platform_memberships"
+  add_foreign_key "permission_overrides", "users", column: "granted_by_id"
+  add_foreign_key "permission_overrides", "users", column: "revoked_by_id"
   add_foreign_key "phones", "branches", column: ["company_id", "owner_branch_id"], primary_key: ["company_id", "id"]
   add_foreign_key "phones", "companies"
   add_foreign_key "phones", "contacts", column: ["company_id", "owner_contact_id"], primary_key: ["company_id", "id"]
   add_foreign_key "phones", "countries"
   add_foreign_key "phones", "user_profiles", column: "owner_profile_id"
+  add_foreign_key "platform_membership_roles", "platform_memberships"
+  add_foreign_key "platform_membership_roles", "roles", column: ["role_id", "scope_type", "tenant_key"], primary_key: ["id", "scope_type", "tenant_key"]
+  add_foreign_key "platform_membership_roles", "users", column: "granted_by_id"
+  add_foreign_key "platform_membership_roles", "users", column: "revoked_by_id"
   add_foreign_key "platform_memberships", "users"
   add_foreign_key "platform_memberships", "users", column: "granted_by_id"
   add_foreign_key "platform_memberships", "users", column: "revoked_by_id"
   add_foreign_key "platform_memberships", "users", column: "suspended_by_id"
   add_foreign_key "postal_codes", "countries"
+  add_foreign_key "role_permissions", "roles"
+  add_foreign_key "role_permissions", "users", column: "granted_by_id"
+  add_foreign_key "roles", "companies"
+  add_foreign_key "roles", "users", column: "created_by_id"
+  add_foreign_key "roles", "users", column: "updated_by_id"
   add_foreign_key "sessions", "branches", column: ["current_company_id", "current_branch_id"], primary_key: ["company_id", "id"]
   add_foreign_key "sessions", "companies", column: "current_company_id"
   add_foreign_key "sessions", "users"

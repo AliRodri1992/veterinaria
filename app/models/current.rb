@@ -7,6 +7,10 @@ class Current < ActiveSupport::CurrentAttributes
   alias company current_company
   alias branch current_branch
 
+  def authorization
+    Authorization::Context.new(session)
+  end
+
   def load_clinic
     self.branch_membership = session.directory.assignments.find_by!(branch_id: branch.id)
     self.company_membership = branch_membership.company_membership

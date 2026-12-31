@@ -1,5 +1,9 @@
 # Explicit access to one location within a company membership.
 class BranchMembership < ApplicationRecord
+  has_many :branch_membership_roles, dependent: nil
+  has_many :roles, through: :branch_membership_roles
+  alias assignments branch_membership_roles
+  has_many :permission_overrides, dependent: nil
   include BranchRecord
   include Membership
   include MembershipValidity

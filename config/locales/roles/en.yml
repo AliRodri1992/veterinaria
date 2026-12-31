@@ -1,0 +1,13 @@
+---
+en:
+  roles:
+    active: Active role
+    branch: Branch
+    code: Internal code
+    company: Clinic
+    create: Create role
+    invalid: Check the role details and version before saving.
+    name: Role name
+    save: Save permissions
+    scope: Scope
+    title: Roles and permissions

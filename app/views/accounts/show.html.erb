@@ -7,6 +7,9 @@
   <% if Current.session.user.user_setting.preferred_portal %>
     <%= button_to t('access.forget'), space_preference_path, method: :delete, class: 'btn btn-link' %>
   <% end %>
+  <% if RolePolicy.new(Current.authorization, Role).index? %>
+    <%= link_to t('roles.title'), roles_path, class: 'btn btn-outline-primary mb-3' %>
+  <% end %>
   <h2>Sesiones activas</h2>
   <% @sessions.each do |device| %>
     <div class="my-3">

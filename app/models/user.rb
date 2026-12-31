@@ -1,5 +1,7 @@
 # Global identity. No company, branch or role grants are stored on this model.
 class User < ApplicationRecord
+  include PlatformIdentity
+
   has_one :platform_membership, dependent: nil
   has_one :guardian, dependent: nil
   has_many :company_memberships, dependent: nil

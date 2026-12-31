@@ -1,0 +1,24 @@
+<details class="card p-3 mb-2">
+  <summary class="fw-semibold"><%= @role.name || @role.code.humanize %> · <%= @role.scope_type %></summary>
+  <% assigned = @role.keys %>
+  <%= form_with url: helpers.role_path(@role.public_id), method: :patch, data: { turbo: false } do |form| %>
+    <%= form.hidden_field :version, value: @version %>
+    <%= form.hidden_field :lock_version, value: @role.lock_version %>
+    <fieldset class="mt-3" <%= 'disabled' unless @editable %>>
+      <% @choices.each do |key, delegable| %>
+        <label class="form-check form-switch py-1">
+          <%= check_box_tag 'keys[]', key, assigned.include?(key), id: nil, role: 'switch',
+                            class: 'form-check-input', disabled: !delegable %>
+          <span class="form-check-label"><%= key %></span>
+        </label>
+      <% end %>
+      <label class="form-check form-switch border-top pt-2">
+        <%= form.check_box :status, { checked: @role.active?, class: 'form-check-input', role: 'switch', id: nil }, 'active', 'inactive' %>
+        <%= t('roles.active') %>
+      </label>
+      <% if @editable %>
+        <%= form.submit t('roles.save'), class: 'btn btn-primary mt-2' %>
+      <% end %>
+    </fieldset>
+  <% end %>
+</details>

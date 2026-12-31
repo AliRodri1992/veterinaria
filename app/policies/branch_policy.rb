@@ -32,7 +32,9 @@ class BranchPolicy < ApplicationPolicy
   private
 
   def permitted?(operation)
-    user.is_a?(BranchAccess) && self.class.permissions.fetch(user.role, []).include?(operation)
+    return false unless user.is_a?(BranchAccess)
+
+    Array(user.role).any? { |role| self.class.permissions.fetch(role, []).include?(operation) }
   end
 
   def same_branch?

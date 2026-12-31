@@ -1,0 +1,23 @@
+<section class="w-100 py-3">
+  <%= link_to t('access.account'), account_path %>
+  <h1 class="h3 mt-3"><%= t('roles.title') %></h1>
+  <% if policy(Role).create? %>
+    <details class="card p-3 mb-3">
+      <summary><%= t('roles.create') %></summary>
+      <%= form_with url: roles_path, data: { turbo: false } do |form| %>
+        <%= form.hidden_field :version, value: Current.session.context_version %>
+        <%= form.label :name, t('roles.name') %>
+        <%= form.text_field :name, required: true, maxlength: 100, class: 'form-control' %>
+        <%= form.label :code, t('roles.code') %>
+        <%= form.text_field :code, required: true, maxlength: 80, class: 'form-control' %>
+        <%= form.label :scope_type, t('roles.scope') %>
+        <%= form.select :scope_type, [[t('roles.company'), 'company'], [t('roles.branch'), 'branch']], {}, class: 'form-select' %>
+        <%= form.submit t('roles.create'), class: 'btn btn-primary mt-3' %>
+      <% end %>
+    </details>
+  <% end %>
+  <% roles.each do |role| %>
+    <%= render Ui::RolePermissionsComponent.new(role: role, choices: Authorization::Catalog.keys(role.scope_type).index_with { |key| Authorization::Catalog.delegable?(key) },
+                                               editable: policy(role).update?, version: Current.session.context_version) %>
+  <% end %>
+</section>
