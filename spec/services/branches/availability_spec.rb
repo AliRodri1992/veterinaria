@@ -5,14 +5,14 @@ RSpec.describe Branches::Availability do
   subject(:availability) { described_class.new(branch) }
 
   include_context 'with a clinic'
-
-  let(:monday) { Date.new(2026, 12, 28) }
-  let(:instant) { Time.utc(2026, 12, 28, 9) }
-
   before do
+    assign_owner
     branch
     company.active!
   end
+
+  let(:monday) { Date.new(2026, 12, 28) }
+  let(:instant) { Time.utc(2026, 12, 28, 9) }
 
   def hours(**options)
     branch.business_hours.build(company:, day_of_week: 1, opens_at: '09:00', closes_at: '12:00',

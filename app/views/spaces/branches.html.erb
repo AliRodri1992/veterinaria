@@ -1,0 +1,9 @@
+<section class="pc-sign-in">
+  <h1><%= t('access.branch') %></h1>
+  <p><%= company.name %></p>
+  <% branches.each do |branch| %>
+    <%= render Ui::SpaceChoiceComponent.new(label: branch.name, portal: 'app', company: company.public_id,
+                                           branch: branch.public_id, version: Current.session.context_version) %>
+  <% end %>
+  <%= link_to t('access.company'), select_company_path %>
+</section>

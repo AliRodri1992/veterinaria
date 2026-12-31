@@ -1,6 +1,9 @@
 require 'rails_helper'
+require_relative '../support/workspaces'
 
 RSpec.describe 'PawCare themes', :js, type: :system do
+  include_context 'with workspace grants'
+
   it 'persists the selected theme through navigation and reload' do
     visit root_path
     find('.pc-switch[aria-pressed]')
@@ -13,7 +16,7 @@ RSpec.describe 'PawCare themes', :js, type: :system do
   end
 
   it 'filters the entire demo by pet' do
-    visit portal_dashboard_path
+    enter_dashboard(portal_dashboard_path)
     select 'Milo', from: 'Filtrar por mascota'
     click_button 'Filtrar'
     expect(page).to have_no_css('#appointments', text: 'Luna')
@@ -21,7 +24,7 @@ RSpec.describe 'PawCare themes', :js, type: :system do
   end
 
   it 'marks the selected portal section' do
-    visit portal_dashboard_path
+    enter_dashboard(portal_dashboard_path)
     click_link 'Mis citas'
     expect(page).to have_css('a[aria-current="location"]', text: 'Mis citas')
   end

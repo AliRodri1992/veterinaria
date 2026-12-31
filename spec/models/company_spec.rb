@@ -3,6 +3,7 @@ require_relative '../support/clinic'
 
 RSpec.describe Company do
   include_context 'with a clinic'
+  before { assign_owner }
 
   it 'requires an operating branch before activation and records transitions', :aggregate_failures do
     expect(company.update(status: :active)).to be(false)

@@ -1,0 +1,7 @@
+<section class="pc-sign-in">
+  <h1><%= t('access.company') %></h1>
+  <% companies.each do |company| %>
+    <%= link_to company.name, select_branch_path(company: company.public_id), class: 'btn btn-primary w-100 mb-3' %>
+  <% end %>
+  <%= link_to t('access.switch'), select_portal_path %>
+</section>

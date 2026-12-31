@@ -1,0 +1,13 @@
+---
+en:
+  access:
+    account: My account
+    branch: Select a branch
+    clinic: My clinic
+    company: Select a clinic
+    forget: Forget preferred workspace
+    logout: Sign out
+    pets: My pets
+    platform: PawCare administration
+    remember: Remember my choice
+    switch: Switch workspace

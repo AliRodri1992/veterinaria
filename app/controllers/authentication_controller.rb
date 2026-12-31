@@ -33,7 +33,7 @@ class AuthenticationController < ApplicationController
 
     reset_session
     cookies.encrypted[:identity] = cookie_options(session, token)
-    redirect_to account_path
+    redirect_to Access::Resolver.new(session).destination
   end
 
   def confirm

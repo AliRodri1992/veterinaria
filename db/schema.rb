@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_131006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -93,7 +93,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.check_constraint "(latitude IS NULL) = (longitude IS NULL)", name: "addresses_coordinate_pair"
     t.check_constraint "address_type >= 0 AND address_type <= 5", name: "addresses_address_type_range"
     t.check_constraint "addressable_type::text <> 'Company'::text OR addressable_id = company_id", name: "addresses_company_owner"
-    t.check_constraint "addressable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying, 'UserProfile'::character varying]::text[])", name: "addresses_owner_types"
+    t.check_constraint "addressable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text, 'Contact'::character varying::text, 'UserProfile'::character varying::text])", name: "addresses_owner_types"
     t.check_constraint "administrative_division_id IS NULL OR division_text IS NULL", name: "addresses_division_source"
     t.check_constraint "city_id IS NULL OR city_text IS NULL", name: "addresses_city_source"
     t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric AND longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "addresses_coordinates"
@@ -113,6 +113,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.index ["country_id", "code"], name: "index_administrative_divisions_on_country_id_and_code", unique: true
     t.index ["parent_id"], name: "index_administrative_divisions_on_parent_id"
     t.check_constraint "parent_id <> id", name: "divisions_no_self_parent"
+  end
+
+  create_table "branch_memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "activated_at"
+    t.datetime "suspended_at"
+    t.datetime "deleted_at"
+    t.string "suspension_reason", limit: 500
+    t.bigint "company_id", null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.bigint "company_membership_id", null: false
+    t.bigint "branch_id", null: false
+    t.bigint "granted_by_id"
+    t.bigint "suspended_by_id"
+    t.bigint "revoked_by_id"
+    t.datetime "revoked_at"
+    t.string "revocation_reason", limit: 500
+    t.index ["branch_id", "status"], name: "index_branch_memberships_on_branch_id_and_status", where: "(deleted_at IS NULL)"
+    t.index ["company_id", "branch_id"], name: "index_branch_memberships_on_company_id_and_branch_id"
+    t.index ["company_id", "company_membership_id"], name: "idx_on_company_id_company_membership_id_0a137315e6"
+    t.index ["company_membership_id", "branch_id"], name: "idx_on_company_membership_id_branch_id_f3192003d2", unique: true
+    t.index ["company_membership_id", "status"], name: "index_branch_memberships_on_company_membership_id_and_status", where: "(deleted_at IS NULL)"
+    t.index ["deleted_at"], name: "index_branch_memberships_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["ends_at"], name: "index_branch_memberships_on_ends_at", where: "((deleted_at IS NULL) AND (status = 1) AND (ends_at IS NOT NULL))"
+    t.index ["granted_by_id"], name: "index_branch_memberships_on_granted_by_id"
+    t.index ["public_id"], name: "index_branch_memberships_on_public_id", unique: true
+    t.index ["revoked_by_id"], name: "index_branch_memberships_on_revoked_by_id"
+    t.index ["suspended_by_id"], name: "index_branch_memberships_on_suspended_by_id"
+    t.check_constraint "ends_at > starts_at", name: "branch_memberships_period"
+    t.check_constraint "status <> 1 OR activated_at IS NOT NULL", name: "branch_memberships_activation"
+    t.check_constraint "status <> 2 OR suspended_at IS NOT NULL AND btrim(COALESCE(suspension_reason, ''::character varying)::text) <> ''::text", name: "branch_memberships_suspension"
+    t.check_constraint "status <> 3 OR revoked_at IS NOT NULL AND btrim(COALESCE(revocation_reason, ''::character varying)::text) <> ''::text", name: "branch_memberships_revocation"
+    t.check_constraint "status >= 0 AND status <= 3", name: "branch_memberships_status"
   end
 
   create_table "branch_settings", force: :cascade do |t|
@@ -261,6 +298,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.check_constraint "status >= 0 AND status <= 3", name: "companies_status_range"
   end
 
+  create_table "company_memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "activated_at"
+    t.datetime "suspended_at"
+    t.datetime "deleted_at"
+    t.string "suspension_reason", limit: 500
+    t.bigint "user_id", null: false
+    t.bigint "company_id", null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.integer "membership_type", default: 1, null: false
+    t.bigint "granted_by_id"
+    t.bigint "suspended_by_id"
+    t.bigint "revoked_by_id"
+    t.datetime "revoked_at"
+    t.string "revocation_reason", limit: 500
+    t.index ["company_id", "id"], name: "index_company_memberships_on_company_id_and_id", unique: true
+    t.index ["company_id", "membership_type"], name: "index_company_memberships_on_company_id_and_membership_type", where: "(deleted_at IS NULL)"
+    t.index ["company_id", "status"], name: "index_company_memberships_on_company_id_and_status", where: "(deleted_at IS NULL)"
+    t.index ["company_id", "user_id"], name: "index_company_memberships_on_company_id_and_user_id", unique: true
+    t.index ["deleted_at"], name: "index_company_memberships_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["ends_at"], name: "index_company_memberships_on_ends_at", where: "((deleted_at IS NULL) AND (status = 1) AND (ends_at IS NOT NULL))"
+    t.index ["granted_by_id"], name: "index_company_memberships_on_granted_by_id"
+    t.index ["public_id"], name: "index_company_memberships_on_public_id", unique: true
+    t.index ["revoked_by_id"], name: "index_company_memberships_on_revoked_by_id"
+    t.index ["suspended_by_id"], name: "index_company_memberships_on_suspended_by_id"
+    t.index ["user_id", "status"], name: "index_company_memberships_on_user_id_and_status", where: "(deleted_at IS NULL)"
+    t.check_constraint "ends_at > starts_at", name: "company_memberships_period"
+    t.check_constraint "membership_type <> 0 OR ends_at IS NULL", name: "company_memberships_owner"
+    t.check_constraint "membership_type = ANY (ARRAY[0, 1])", name: "company_memberships_type"
+    t.check_constraint "status <> 1 OR activated_at IS NOT NULL", name: "company_memberships_activation"
+    t.check_constraint "status <> 2 OR suspended_at IS NOT NULL AND btrim(COALESCE(suspension_reason, ''::character varying)::text) <> ''::text", name: "company_memberships_suspension"
+    t.check_constraint "status <> 3 OR revoked_at IS NOT NULL AND btrim(COALESCE(revocation_reason, ''::character varying)::text) <> ''::text", name: "company_memberships_revocation"
+    t.check_constraint "status >= 0 AND status <= 3", name: "company_memberships_status"
+  end
+
   create_table "company_settings", force: :cascade do |t|
     t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
     t.bigint "company_id", null: false
@@ -333,7 +409,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.index ["public_id"], name: "index_contacts_on_public_id", unique: true
     t.check_constraint "contact_type >= 0 AND contact_type <= 8", name: "contacts_contact_type_range"
     t.check_constraint "contactable_type::text <> 'Company'::text OR contactable_id = company_id", name: "contacts_company_owner"
-    t.check_constraint "contactable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying]::text[])", name: "contacts_owner_types"
+    t.check_constraint "contactable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text])", name: "contacts_owner_types"
     t.check_constraint "status >= 0 AND status <= 1", name: "contacts_status_range"
   end
 
@@ -361,6 +437,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_currencies_on_code", unique: true
     t.check_constraint "decimal_places >= 0 AND decimal_places <= 6", name: "currencies_decimal_places_range"
+  end
+
+  create_table "guardians", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "activated_at"
+    t.datetime "suspended_at"
+    t.datetime "deleted_at"
+    t.string "suspension_reason", limit: 500
+    t.bigint "user_id", null: false
+    t.bigint "suspended_by_id"
+    t.datetime "deactivated_at"
+    t.index ["deleted_at"], name: "index_guardians_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["public_id"], name: "index_guardians_on_public_id", unique: true
+    t.index ["status"], name: "index_guardians_on_status", where: "(deleted_at IS NULL)"
+    t.index ["suspended_by_id"], name: "index_guardians_on_suspended_by_id"
+    t.index ["user_id"], name: "index_guardians_on_user_id", unique: true
+    t.check_constraint "status <> 1 OR activated_at IS NOT NULL", name: "guardians_activation"
+    t.check_constraint "status <> 2 OR suspended_at IS NOT NULL AND btrim(COALESCE(suspension_reason, ''::character varying)::text) <> ''::text", name: "guardians_suspension"
+    t.check_constraint "status <> 3 OR deactivated_at IS NOT NULL", name: "guardians_inactive"
+    t.check_constraint "status >= 0 AND status <= 3", name: "guardians_status"
   end
 
   create_table "holidays", force: :cascade do |t|
@@ -481,8 +580,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.check_constraint "phone_type >= 0 AND phone_type <= 5", name: "phones_phone_type_range"
     t.check_constraint "phoneable_type::text <> 'Company'::text OR phoneable_id = company_id", name: "phones_company_owner"
     t.check_constraint "phoneable_type::text <> 'UserProfile'::text OR NOT is_public", name: "private_profile_phones"
-    t.check_constraint "phoneable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying, 'Contact'::character varying, 'UserProfile'::character varying]::text[])", name: "phones_owner_types"
+    t.check_constraint "phoneable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text, 'Contact'::character varying::text, 'UserProfile'::character varying::text])", name: "phones_owner_types"
     t.check_constraint "status >= 0 AND status <= 1", name: "phones_status_range"
+  end
+
+  create_table "platform_memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "public_id", default: -> { "gen_random_uuid()" }, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "activated_at"
+    t.datetime "suspended_at"
+    t.datetime "deleted_at"
+    t.string "suspension_reason", limit: 500
+    t.bigint "user_id", null: false
+    t.bigint "granted_by_id"
+    t.bigint "suspended_by_id"
+    t.bigint "revoked_by_id"
+    t.datetime "revoked_at"
+    t.string "revocation_reason", limit: 500
+    t.index ["deleted_at"], name: "index_platform_memberships_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["granted_by_id"], name: "index_platform_memberships_on_granted_by_id"
+    t.index ["public_id"], name: "index_platform_memberships_on_public_id", unique: true
+    t.index ["revoked_by_id"], name: "index_platform_memberships_on_revoked_by_id"
+    t.index ["status"], name: "index_platform_memberships_on_status", where: "(deleted_at IS NULL)"
+    t.index ["suspended_by_id"], name: "index_platform_memberships_on_suspended_by_id"
+    t.index ["user_id"], name: "index_platform_memberships_on_user_id", unique: true
+    t.check_constraint "status <> 1 OR activated_at IS NOT NULL", name: "platform_memberships_activation"
+    t.check_constraint "status <> 2 OR suspended_at IS NOT NULL AND btrim(COALESCE(suspension_reason, ''::character varying)::text) <> ''::text", name: "platform_memberships_suspension"
+    t.check_constraint "status <> 3 OR revoked_at IS NOT NULL AND btrim(COALESCE(revocation_reason, ''::character varying)::text) <> ''::text", name: "platform_memberships_revocation"
+    t.check_constraint "status >= 0 AND status <= 3", name: "platform_memberships_status"
   end
 
   create_table "postal_codes", force: :cascade do |t|
@@ -513,15 +640,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.datetime "revoked_at"
     t.integer "revocation_reason"
     t.bigint "revoked_by_id"
+    t.integer "current_portal"
+    t.bigint "current_company_id"
+    t.bigint "current_branch_id"
+    t.datetime "context_changed_at"
+    t.index ["current_branch_id", "user_id"], name: "index_sessions_on_current_branch_id_and_user_id", where: "(revoked_at IS NULL)"
+    t.index ["current_branch_id"], name: "index_sessions_on_current_branch_id"
+    t.index ["current_company_id", "current_branch_id"], name: "index_sessions_on_current_company_id_and_current_branch_id"
+    t.index ["current_company_id", "user_id"], name: "index_sessions_on_current_company_id_and_user_id", where: "(revoked_at IS NULL)"
     t.index ["expires_at"], name: "index_sessions_on_expires_at", where: "(revoked_at IS NULL)"
     t.index ["idle_expires_at"], name: "index_sessions_on_idle_expires_at", where: "(revoked_at IS NULL)"
     t.index ["public_id"], name: "index_sessions_on_public_id", unique: true
     t.index ["revoked_at"], name: "index_sessions_on_revoked_at", where: "(revoked_at IS NOT NULL)"
     t.index ["revoked_by_id"], name: "index_sessions_on_revoked_by_id"
     t.index ["token_digest"], name: "index_sessions_on_token_digest", unique: true
+    t.index ["user_id", "current_portal"], name: "index_sessions_on_user_id_and_current_portal", where: "(revoked_at IS NULL)"
     t.index ["user_id", "last_activity_at"], name: "index_sessions_on_user_id_and_last_activity_at", where: "(revoked_at IS NULL)"
     t.index ["user_id"], name: "index_sessions_on_user_id"
     t.check_constraint "(revoked_at IS NULL) = (revocation_reason IS NULL)", name: "sessions_revocation"
+    t.check_constraint "\nCASE\n    WHEN current_portal = 1 THEN current_company_id IS NOT NULL AND current_branch_id IS NOT NULL\n    ELSE (current_portal IS NULL OR (current_portal = ANY (ARRAY[0, 2]))) AND current_company_id IS NULL AND current_branch_id IS NULL\nEND", name: "sessions_context"
     t.check_constraint "authenticated_at <= last_activity_at AND last_activity_at < idle_expires_at", name: "sessions_activity"
     t.check_constraint "device_type >= 0 AND device_type <= 4", name: "sessions_device"
     t.check_constraint "idle_expires_at <= expires_at", name: "sessions_expiration"
@@ -593,7 +730,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.index ["socialable_type", "socialable_id"], name: "index_social_profiles_on_socialable_type_and_socialable_id"
     t.check_constraint "\"position\" >= 0", name: "social_profiles_position"
     t.check_constraint "socialable_type::text <> 'Company'::text OR socialable_id = company_id", name: "social_profiles_company_owner"
-    t.check_constraint "socialable_type::text = ANY (ARRAY['Company'::character varying, 'Branch'::character varying]::text[])", name: "social_profiles_owner_types"
+    t.check_constraint "socialable_type::text = ANY (ARRAY['Company'::character varying::text, 'Branch'::character varying::text])", name: "social_profiles_owner_types"
     t.check_constraint "status >= 0 AND status <= 1", name: "social_profiles_status_range"
   end
 
@@ -711,11 +848,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
     t.boolean "enable_sms_notifications", default: false, null: false
     t.boolean "enable_whatsapp_notifications", default: false, null: false
     t.boolean "enable_sound_notifications", default: false, null: false
+    t.integer "preferred_portal"
+    t.bigint "preferred_company_id"
+    t.bigint "preferred_branch_id"
     t.index ["language_id"], name: "index_user_settings_on_language_id"
+    t.index ["preferred_branch_id"], name: "index_user_settings_on_preferred_branch_id"
+    t.index ["preferred_company_id", "preferred_branch_id"], name: "idx_on_preferred_company_id_preferred_branch_id_cb7a5cb5b1"
     t.index ["public_id"], name: "index_user_settings_on_public_id", unique: true
     t.index ["time_zone_id"], name: "index_user_settings_on_time_zone_id"
     t.index ["user_id"], name: "index_user_settings_on_user_id", unique: true
-    t.check_constraint "date_format::text = ANY (ARRAY['dd/mm/yyyy'::character varying, 'mm/dd/yyyy'::character varying, 'yyyy-mm-dd'::character varying]::text[])", name: "settings_date_format"
+    t.check_constraint "\nCASE\n    WHEN preferred_portal = 1 THEN preferred_branch_id IS NULL OR preferred_company_id IS NOT NULL\n    ELSE (preferred_portal IS NULL OR (preferred_portal = ANY (ARRAY[0, 2]))) AND preferred_company_id IS NULL AND preferred_branch_id IS NULL\nEND", name: "user_settings_context"
+    t.check_constraint "date_format::text = ANY (ARRAY['dd/mm/yyyy'::character varying::text, 'mm/dd/yyyy'::character varying::text, 'yyyy-mm-dd'::character varying::text])", name: "settings_date_format"
     t.check_constraint "density >= 0 AND density <= 2", name: "settings_density"
     t.check_constraint "first_day_of_week >= 1 AND first_day_of_week <= 7", name: "settings_week"
     t.check_constraint "font_size >= 0 AND font_size <= 3", name: "settings_font"
@@ -776,6 +919,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
   add_foreign_key "addresses", "user_profiles", column: "owner_profile_id"
   add_foreign_key "administrative_divisions", "administrative_divisions", column: "parent_id"
   add_foreign_key "administrative_divisions", "countries"
+  add_foreign_key "branch_memberships", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "branch_memberships", "companies"
+  add_foreign_key "branch_memberships", "company_memberships", column: ["company_id", "company_membership_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "branch_memberships", "users", column: "granted_by_id"
+  add_foreign_key "branch_memberships", "users", column: "revoked_by_id"
+  add_foreign_key "branch_memberships", "users", column: "suspended_by_id"
   add_foreign_key "branch_settings", "branches"
   add_foreign_key "branch_settings", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
   add_foreign_key "branch_settings", "companies"
@@ -793,6 +942,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
   add_foreign_key "cities", "administrative_divisions"
   add_foreign_key "cities", "time_zones"
   add_foreign_key "companies", "countries"
+  add_foreign_key "company_memberships", "companies"
+  add_foreign_key "company_memberships", "users"
+  add_foreign_key "company_memberships", "users", column: "granted_by_id"
+  add_foreign_key "company_memberships", "users", column: "revoked_by_id"
+  add_foreign_key "company_memberships", "users", column: "suspended_by_id"
   add_foreign_key "company_settings", "companies"
   add_foreign_key "company_settings", "currencies"
   add_foreign_key "company_settings", "languages"
@@ -804,6 +958,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
   add_foreign_key "contacts", "companies"
   add_foreign_key "countries", "currencies"
   add_foreign_key "countries", "languages"
+  add_foreign_key "guardians", "users"
+  add_foreign_key "guardians", "users", column: "suspended_by_id"
   add_foreign_key "holidays", "branches"
   add_foreign_key "holidays", "branches", column: ["company_id", "branch_id"], primary_key: ["company_id", "id"]
   add_foreign_key "holidays", "companies"
@@ -815,7 +971,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
   add_foreign_key "phones", "contacts", column: ["company_id", "owner_contact_id"], primary_key: ["company_id", "id"]
   add_foreign_key "phones", "countries"
   add_foreign_key "phones", "user_profiles", column: "owner_profile_id"
+  add_foreign_key "platform_memberships", "users"
+  add_foreign_key "platform_memberships", "users", column: "granted_by_id"
+  add_foreign_key "platform_memberships", "users", column: "revoked_by_id"
+  add_foreign_key "platform_memberships", "users", column: "suspended_by_id"
   add_foreign_key "postal_codes", "countries"
+  add_foreign_key "sessions", "branches", column: ["current_company_id", "current_branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "sessions", "companies", column: "current_company_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "sessions", "users", column: "revoked_by_id"
   add_foreign_key "settlements", "cities"
@@ -832,6 +994,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_121008) do
   add_foreign_key "units_of_measure", "measurement_categories"
   add_foreign_key "user_profiles", "countries"
   add_foreign_key "user_profiles", "users"
+  add_foreign_key "user_settings", "branches", column: ["preferred_company_id", "preferred_branch_id"], primary_key: ["company_id", "id"]
+  add_foreign_key "user_settings", "companies", column: "preferred_company_id"
   add_foreign_key "user_settings", "languages"
   add_foreign_key "user_settings", "time_zones"
   add_foreign_key "user_settings", "users"

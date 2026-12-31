@@ -1,0 +1,10 @@
+<section class="pc-sign-in">
+  <h1><%= { 'app' => t('access.clinic'), 'portal' => t('access.pets'), 'admin' => t('access.platform') }.fetch(Current.portal) %></h1>
+  <p><%= Current.user.user_profile.preferred_name %></p>
+  <% if Current.branch %>
+    <p><%= Current.company.name %> · <%= Current.branch.name %></p>
+  <% end %>
+  <%= link_to t('access.switch'), select_portal_path, class: 'btn btn-primary' %>
+  <%= link_to t('access.account'), account_path, class: 'btn btn-link' %>
+  <%= button_to t('access.logout'), logout_path, method: :delete, class: 'btn btn-outline-secondary' %>
+</section>

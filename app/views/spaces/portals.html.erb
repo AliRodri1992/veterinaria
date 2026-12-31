@@ -1,0 +1,12 @@
+<section class="pc-sign-in">
+  <h1><%= t('access.switch') %></h1>
+  <% portals.each do |portal| %>
+    <% if portal == 'app' %>
+      <%= link_to t('access.clinic'), select_company_path, class: 'btn btn-primary w-100 mb-3' %>
+    <% else %>
+      <% label = portal == 'admin' ? t('access.platform') : t('access.pets') %>
+      <%= render Ui::SpaceChoiceComponent.new(label: label, portal: portal, version: Current.session.context_version) %>
+    <% end %>
+  <% end %>
+  <%= link_to t('access.account'), account_path %>
+</section>

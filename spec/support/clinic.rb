@@ -10,6 +10,14 @@ RSpec.shared_context 'with a clinic' do
   let(:company) { create_company('ACME') }
   let(:branch) { create_branch('HQ') }
 
+  def assign_owner
+    password = 'A temporary owner phrase!'
+    user = User.create!(email: 'owner@example.org', password:, password_confirmation: password,
+                        user_profile: UserProfile.new(first_name: 'Owner', last_name: 'Test'),
+                        status: :active, email_verified_at: Time.current)
+    company.company_memberships.create!(user:, membership_type: :owner, status: :active)
+  end
+
   def create_company(code)
     Company.create!(country:, code:, name: code, email: 'clinic@example.com')
   end

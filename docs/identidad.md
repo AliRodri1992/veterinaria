@@ -19,7 +19,7 @@ En desarrollo, abrir /register, crear una cuenta personal y consultar /letter_op
 - UserSetting permite preferencias de presentación. Las unidades clínicas, la moneda y la hora de operación no dependen del usuario.
 - Session persiste el digest del secreto. La cookie cifrada contiene el secreto aleatorio y se limita al host. El UUID público únicamente identifica un dispositivo en /account.
 - LoginAttempt registra el resultado interno y una huella HMAC del identificador. No incluir el correo recibido ni tokens en logs. PasswordHistory conserva hasta cinco verificadores anteriores. Ambos registros son de solo lectura en Active Record.
-- Las cuentas no otorgan membresías. Los paneles de ejemplo siguen limitados a desarrollo y pruebas. El acceso a Mission Control conserva su protección independiente hasta disponer de la autorización administrativa.
+- Las cuentas no otorgan membresías. La [fase 10.3](accesos.md) comprueba el acceso antes de mostrar cada panel. El acceso a Mission Control conserva su protección independiente hasta disponer de la autorización administrativa.
 
 ## Operación
 

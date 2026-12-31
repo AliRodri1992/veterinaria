@@ -1,6 +1,12 @@
 <section class="pc-sign-in">
   <h1>Mi cuenta</h1>
   <p><%= Current.session.user.user_profile.preferred_name %> · <%= Current.session.user.email %></p>
+  <% if Current.session.directory.portals.any? %>
+    <%= link_to t('access.switch'), select_portal_path, class: 'btn btn-primary mb-3' %>
+  <% end %>
+  <% if Current.session.user.user_setting.preferred_portal %>
+    <%= button_to t('access.forget'), space_preference_path, method: :delete, class: 'btn btn-link' %>
+  <% end %>
   <h2>Sesiones activas</h2>
   <% @sessions.each do |device| %>
     <div class="my-3">

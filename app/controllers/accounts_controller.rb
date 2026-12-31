@@ -1,7 +1,5 @@
 # Personal account management is scoped to the authenticated session, not BranchAccess.
-class AccountsController < ApplicationController
-  skip_before_action :require_membership
-  before_action :no_store, :authenticate_identity
+class AccountsController < IdentityController
   before_action :reauthenticate, only: %i[change_email change_password]
   layout 'authentication'
   rescue_from ActiveRecord::RecordInvalid, with: :invalid_change
@@ -37,20 +35,6 @@ class AccountsController < ApplicationController
   end
 
   private
-
-  def authenticate_identity
-    identity = Authentication::Sessions.resume(cookies.encrypted[:identity])
-    return redirect_to login_path unless identity
-
-    Current.session = identity
-
-    @pundit_user = identity.user
-    authorize current_user, :manage?
-  end
-
-  def current_user
-    pundit_user
-  end
 
   def reauthenticate
     invalid_change unless current_user.valid_password?(params.expect(:current_password))

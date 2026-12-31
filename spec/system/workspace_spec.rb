@@ -1,7 +1,10 @@
 require 'rails_helper'
+require_relative '../support/workspaces'
 
 RSpec.describe 'Workspace interactions', :js, type: :system do
-  before { visit app_dashboard_path }
+  include_context 'with workspace grants'
+
+  before { enter_dashboard(app_dashboard_path) }
 
   it 'filters appointments and opens the patient details' do
     find('select[aria-label="Filtrar por estado"]').select 'Pendiente'

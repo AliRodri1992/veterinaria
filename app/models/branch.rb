@@ -1,5 +1,11 @@
 # A physical or mobile facility in a single company.
 class Branch < ApplicationRecord
+  has_many :branch_memberships, dependent: nil
+  has_many :company_memberships, through: :branch_memberships
+  has_many :users, through: :company_memberships
+  after_update -> { Access::Invalidator.company(company_id) }, if: :saved_change_to_status?
+  after_destroy -> { Access::Invalidator.company(company_id) }
+
   include OrganizationRecord
   include Establishment
 

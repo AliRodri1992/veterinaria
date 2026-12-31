@@ -3,6 +3,7 @@ require_relative '../support/clinic'
 
 RSpec.describe Contact do
   include_context 'with a clinic'
+  before { assign_owner }
 
   let(:contact) { branch.contacts.build(company:, first_name: 'Ana', last_name: 'Gil') }
 

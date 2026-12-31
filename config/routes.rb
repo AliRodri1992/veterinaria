@@ -29,11 +29,14 @@ Rails.application.routes.draw do
   end
   delete 'logout', to: 'accounts#logout'
 
-  # Synthetic workspaces only. Never expose these previews as authenticated routes.
-  if Rails.env.local?
-    %w[app portal admin].each do |area|
-      get "#{area}/dashboard", to: 'dashboards#show', as: "#{area}_dashboard", defaults: { area: area }
-    end
+  get 'select-portal', to: 'spaces#portals', as: :select_portal
+  get 'select-company', to: 'spaces#companies', as: :select_company
+  get 'select-branch', to: 'spaces#branches', as: :select_branch
+  patch 'space', to: 'spaces#update', as: :space
+  delete 'space/preference', to: 'spaces#forget', as: :space_preference
+
+  %w[app portal admin].each do |area|
+    get "#{area}/dashboard", to: 'dashboards#show', as: "#{area}_dashboard", defaults: { area: area }
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

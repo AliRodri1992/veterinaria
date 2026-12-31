@@ -30,7 +30,8 @@ RSpec.configure do |config|
 
   config.around do |example|
     cleaner = DatabaseCleaner[:active_record]
-    cleaner.strategy = example.metadata[:js] ? :deletion : :transaction
+    external = example.metadata[:js] || example.metadata[:multiple_connections]
+    cleaner.strategy = external ? :deletion : :transaction
     cleaner.cleaning { example.run }
   end
 

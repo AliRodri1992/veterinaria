@@ -1,5 +1,18 @@
 # Tenant root. Activate after onboarding the first operational branch.
 class Company < ApplicationRecord
+  has_many :company_memberships, dependent: nil
+  has_many :users, through: :company_memberships
+  has_many :branch_memberships, dependent: nil
+  validate :operational_owner, if: :active?
+  before_validation :ensure_settings, on: :create
+  before_save :stamp_transition, if: :will_save_change_to_status?
+  after_update -> { Access::Invalidator.company(id) }, if: :saved_change_to_status?
+  after_destroy -> { Access::Invalidator.company(id) }
+
+  def operational_owner
+    errors.add(:company_memberships, :blank) unless company_memberships.owners.exists?
+  end
+
   has_many :business_hours, dependent: :restrict_with_error
   has_many :special_closures, dependent: :restrict_with_error
   has_many :branch_settings, dependent: :restrict_with_error
@@ -21,8 +34,6 @@ class Company < ApplicationRecord
   validates :tax_identifier, uniqueness: { scope: :country_id, conditions: -> { kept } }, allow_nil: true
   validates :legal_name, :tax_identifier, presence: true, on: :billing
   validate :operational_branch, if: :active?
-  before_validation :ensure_settings, on: :create
-  before_save :stamp_transition, if: :will_save_change_to_status?
 
   def company
     self

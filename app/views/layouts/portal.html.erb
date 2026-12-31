@@ -1,5 +1,5 @@
 <% content_for :shell do %>
-  <%= render Ui::WorkspaceComponent.new(title: 'Portal de tutores', group: 'Ana López', sections: dashboard_sections) do %>
+  <%= render Ui::WorkspaceComponent.new(name: Current.user.user_profile.preferred_name, title: 'Portal de tutores', group: Current.user.user_profile.preferred_name, sections: dashboard_sections) do %>
     <%= form_with url: portal_dashboard_path, method: :get, class: 'pc-filter d-flex gap-2 align-items-end flex-wrap mb-4' do |form| %>
       <div>
         <%= form.label :pet, 'Filtrar por mascota', class: 'form-label' %>

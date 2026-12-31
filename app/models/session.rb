@@ -1,5 +1,40 @@
 # The random bearer secret is returned once. Only its digest is persisted.
 class Session < ApplicationRecord
+  include PortalContext
+
+  belongs_to :current_company, class_name: 'Company', optional: true
+  belongs_to :current_branch, class_name: 'Branch', optional: true
+  enum :current_portal, Access::Directory::PORTALS, prefix: true, validate: { allow_nil: true }
+  validate :check_context, if: :changing_context?
+
+  def permits_dashboard?(area)
+    current_portal.eql?(area) && authorized_context?
+  end
+
+  def context_version
+    "#{public_id}:#{context_changed_at&.iso8601(6)}"
+  end
+
+  def access_context
+    Access::Context.new(current_portal, current_company_id, current_branch_id)
+  end
+
+  def changing_context?
+    will_save_change_to_current_portal? || will_save_change_to_current_company_id? ||
+      will_save_change_to_current_branch_id?
+  end
+
+  def clear_context
+    update!(current_portal: nil, current_company_id: nil, current_branch_id: nil)
+  end
+
+  before_validation :stamp_context, if: :changing_context?
+
+  def stamp_context
+    errors.add(:base, :invalid) unless persisted? && state == :active
+    self.context_changed_at = Time.current
+  end
+
   include PublicRecord
 
   belongs_to :user

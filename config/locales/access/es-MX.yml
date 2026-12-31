@@ -1,0 +1,13 @@
+---
+es-MX:
+  access:
+    account: Mi cuenta
+    branch: Selecciona una sucursal
+    clinic: Mi veterinaria
+    company: Selecciona una veterinaria
+    forget: Olvidar espacio preferido
+    logout: Cerrar sesión
+    pets: Mis mascotas
+    platform: Administración de PawCare
+    remember: Recordar mi elección
+    switch: Cambiar de espacio

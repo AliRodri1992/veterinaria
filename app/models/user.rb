@@ -1,5 +1,18 @@
 # Global identity. No company, branch or role grants are stored on this model.
 class User < ApplicationRecord
+  has_one :platform_membership, dependent: nil
+  has_one :guardian, dependent: nil
+  has_many :company_memberships, dependent: nil
+  has_many :companies, through: :company_memberships
+  has_many :branch_memberships, through: :company_memberships
+  has_many :branches, through: :branch_memberships
+
+  validate :preserve_ownership, on: :update, if: :will_save_change_to_status?
+
+  def preserve_ownership
+    errors.add(:status, :invalid) if !active? && Access::Ownership.required?(self)
+  end
+
   include PublicRecord
   include SoftDeletable
   include AccountPassword

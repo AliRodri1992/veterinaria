@@ -1,5 +1,30 @@
 # Only presentation preferences can override organization defaults.
 class UserSetting < ApplicationRecord
+  include PortalContext
+
+  belongs_to :preferred_company, class_name: 'Company', optional: true
+  belongs_to :preferred_branch, class_name: 'Branch', optional: true
+  enum :preferred_portal, Access::Directory::PORTALS, prefix: true, validate: { allow_nil: true }
+  validate :check_context, if: :changing_context?
+
+  def login_preference
+    clear_context unless authorized_context?
+    access_context
+  end
+
+  def access_context
+    Access::Context.new(preferred_portal, preferred_company_id, preferred_branch_id)
+  end
+
+  def changing_context?
+    will_save_change_to_preferred_portal? || will_save_change_to_preferred_company_id? ||
+      will_save_change_to_preferred_branch_id?
+  end
+
+  def clear_context
+    update!(preferred_portal: nil, preferred_company_id: nil, preferred_branch_id: nil)
+  end
+
   include PersonalRecord
 
   REGIONAL = %i[language_id time_zone_id date_format time_format first_day_of_week].freeze

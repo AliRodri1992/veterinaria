@@ -296,7 +296,7 @@ Los layouts usan una plantilla HTML común y el selector de tema de Stimulus. La
 
 El resumen clínico usa `Ui::ClinicOverviewComponent`, `Ui::MetricsComponent` y `Ui::WorkspaceToolsComponent`. La agenda alimenta los detalles, las próximas citas y los avisos. El selector guarda la preferencia de idioma en el navegador. El chat y el asistente son demostraciones locales con datos ficticios, sin envío a terceros ni persistencia de mensajes. La impresión respeta el filtro de la agenda.
 
-Las tres rutas de paneles son demostraciones de desarrollo y pruebas. La [identidad personal](docs/identidad.md) utiliza una cuenta global, correo verificado y sesiones revocables. El registro no crea veterinarias ni concede permisos empresariales.
+Los tres paneles requieren una sesión y un [espacio autorizado](docs/accesos.md). Los datos de demostración se limitan a desarrollo y pruebas. La [identidad personal](docs/identidad.md) utiliza una cuenta global, correo verificado y sesiones revocables. El registro no crea veterinarias ni concede permisos empresariales.
 
 En [Lookbook](http://localhost:3000/lookbook) abre **PawCare Vet** para probar los botones, iconos, etiquetas, gráfica semanal y navegación. Actualiza las propiedades CSS en `app/assets/stylesheets/pawcare/_tokens.scss` con el servicio `css` activo. El modo oscuro hereda las propiedades comunes. Las fuentes locales son subconjuntos latinos de Inter y Manrope con sus licencias en `app/assets/fonts`.
 

@@ -1,0 +1,8 @@
+<%= form_with url: helpers.space_path, method: :patch, class: 'card p-3 mb-3', data: { turbo: false } do |form| %>
+  <%= form.hidden_field :version, value: @version %>
+  <% @selection.each do |key, value| %>
+    <%= form.hidden_field key, value: value %>
+  <% end %>
+  <%= form.button @label, class: 'btn btn-primary w-100' %>
+  <label class="mt-2"><%= form.check_box :remember, id: nil %> <%= t('access.remember') %></label>
+<% end %>

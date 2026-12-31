@@ -2,12 +2,12 @@
 module Ui
   # Navigation and workspace chrome shared by the three dashboard layouts.
   class WorkspaceComponent < ViewComponent::Base
-    def initialize(title:, group:, sections:, clinic: nil)
+    def initialize(title:, group:, sections:, clinic: nil, name: nil)
       super()
       @title = title
       @group = group
       @sections = sections
-      @clinic = clinic
+      @clinic = clinic&.merge(profile: name.presence || group)
     end
 
     private

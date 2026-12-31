@@ -35,6 +35,12 @@ BranchSetting:
       enabled: false
 # Account deletion is logical. PostgreSQL restricts physical deletion until explicit retention cleanup.
 UserSetting:
+  preferred_company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  preferred_branch:
+    MissingDependentDestroyChecker:
+      enabled: false
   user:
     MissingDependentDestroyChecker:
       enabled: false
@@ -43,6 +49,12 @@ UserProfile:
     MissingDependentDestroyChecker:
       enabled: false
 Session:
+  current_company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  current_branch:
+    MissingDependentDestroyChecker:
+      enabled: false
   user:
     MissingDependentDestroyChecker:
       enabled: false
@@ -55,5 +67,64 @@ LoginAttempt:
       enabled: false
 PasswordHistory:
   user:
+    MissingDependentDestroyChecker:
+      enabled: false
+# Preserve actor and tenant references on logical deletion. Physical deletion is restricted by foreign keys.
+PlatformMembership:
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
+  suspended_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+Guardian:
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
+  suspended_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+CompanyMembership:
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  user:
+    MissingDependentDestroyChecker:
+      enabled: false
+  company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  suspended_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  index_company_memberships_on_company_id_and_id:
+    UniqueIndexChecker:
+      enabled: false
+BranchMembership:
+  granted_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  revoked_by:
+    MissingDependentDestroyChecker:
+      enabled: false
+  branch:
+    MissingDependentDestroyChecker:
+      enabled: false
+  company:
+    MissingDependentDestroyChecker:
+      enabled: false
+  company_membership:
+    MissingDependentDestroyChecker:
+      enabled: false
+  suspended_by:
     MissingDependentDestroyChecker:
       enabled: false
