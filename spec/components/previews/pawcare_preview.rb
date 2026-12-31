@@ -17,6 +17,11 @@ class PawcarePreview < ViewComponent::Preview
     render Marketing::TourComponent.new(**DashboardsHelper.tour_samples)
   end
 
+  # @label Beneficios
+  def benefits
+    render Marketing::BenefitsComponent.new
+  end
+
   # @label Planes
   def plans
     render Marketing::PlansComponent.new

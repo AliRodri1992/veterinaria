@@ -1,53 +1,45 @@
-<section id="funciones" class="pc-tour" aria-labelledby="tour-title" data-controller="showcase">
-  <div>
-    <p class="pc-kicker">Funcionalidades</p>
-    <h2 id="tour-title">Un día en tu clínica</h2>
-    <div class="pc-topics" role="group" aria-label="Explorar funcionalidades">
-      <% self.class::TOPICS.each do |key, (icon, label, description)| %>
-        <button type="button" aria-controls="sample-<%= key %>" aria-pressed="<%= key == :agenda %>" data-showcase-target="choice" data-action="showcase#select">
-          <span class="pc-market-icon"><%= helpers.ui_icon(icon) %></span>
-          <span><strong><%= label %></strong><small><%= description %></small></span>
-          <%= helpers.ui_icon(:chevron) %>
-        </button>
-      <% end %>
-    </div>
+<section class="pc-demo" aria-label="Demostración interactiva" data-controller="showcase">
+  <div class="pc-demo-head">
+    <strong><%= helpers.ui_icon(:building) %> Clínica Centro</strong>
+    <%= render Ui::StatusComponent.new('Datos ficticios', tone: :brand) %>
   </div>
-  <div class="pc-demo" aria-live="polite">
-    <div class="pc-panel">
-      <div class="pc-demo-head">
-        <strong><%= helpers.ui_icon(:building) %> Clínica Centro</strong>
-        <%= render Ui::StatusComponent.new('Ejemplo', tone: :brand) %>
-      </div>
-      <section id="sample-agenda" data-showcase-target="panel">
-        <h3>Agenda de hoy</h3>
-        <% @visits.each do |time, pet, service, state, tone, _, avatar| %>
-          <div class="pc-visit">
-            <time><%= time %></time>
-            <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 42, height: 42 %>
-            <div><strong><%= pet %></strong><small><%= service %></small></div>
-            <%= render Ui::StatusComponent.new(state, tone: tone) %>
-          </div>
-        <% end %>
-      </section>
-      <section id="sample-patients" data-showcase-target="panel" hidden>
-        <h3>Ficha de paciente</h3>
-        <% patient, (avatar, description, time, service) = @pets.first %>
+  <div class="pc-topics" role="group" aria-label="Explorar funcionalidades">
+    <% self.class::TOPICS.each do |key, (icon, label)| %>
+      <button type="button" aria-controls="sample-<%= key %>" aria-pressed="<%= key == :agenda %>" data-showcase-target="choice" data-action="showcase#select">
+        <%= helpers.ui_icon(icon) %> <%= label %>
+      </button>
+    <% end %>
+  </div>
+  <div aria-live="polite">
+    <section id="sample-agenda" data-showcase-target="panel">
+      <h2>Agenda de hoy</h2>
+      <% @visits.each do |time, pet, service, state, tone, _, avatar| %>
         <div class="pc-visit">
-          <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 56, height: 56 %>
-          <div><strong><%= patient %></strong><small><%= description %></small></div>
+          <time><%= time %></time>
+          <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 42, height: 42 %>
+          <div><strong><%= pet %></strong><small><%= service %></small></div>
+          <%= render Ui::StatusComponent.new(state, tone: tone) %>
         </div>
-        <div class="pc-visit">Tutora <strong class="ms-auto">Ana López</strong></div>
-        <div class="pc-visit">Próxima visita <strong class="ms-auto"><%= service %> · <%= time %></strong></div>
-      </section>
-      <section id="sample-families" data-showcase-target="panel" hidden>
-        <h3>Mis mascotas</h3>
-        <% @pets.each do |name, (avatar, _, time, service, document)| %>
-          <div class="pc-visit">
-            <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 48, height: 48 %>
-            <div><strong><%= name %> · <%= service %> a las <%= time %></strong><small><%= document %></small></div>
-          </div>
-        <% end %>
-      </section>
-    </div>
+      <% end %>
+    </section>
+    <section id="sample-patients" data-showcase-target="panel" hidden>
+      <h2>Ficha de paciente</h2>
+      <% patient, (avatar, description, time, service) = @pets.first %>
+      <div class="pc-visit">
+        <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 56, height: 56 %>
+        <div><strong><%= patient %></strong><small><%= description %></small></div>
+      </div>
+      <div class="pc-visit">Tutora <strong class="ms-auto">Ana López</strong></div>
+      <div class="pc-visit">Próxima visita <strong class="ms-auto"><%= service %> · <%= time %></strong></div>
+    </section>
+    <section id="sample-families" data-showcase-target="panel" hidden>
+      <h2>Mis mascotas</h2>
+      <% @pets.each do |name, (avatar, _, time, service, document)| %>
+        <div class="pc-visit">
+          <%= image_tag "pawcare/#{avatar}.svg", alt: '', width: 48, height: 48 %>
+          <div><strong><%= name %> · <%= service %> a las <%= time %></strong><small><%= document %></small></div>
+        </div>
+      <% end %>
+    </section>
   </div>
 </section>

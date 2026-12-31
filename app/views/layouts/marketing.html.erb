@@ -10,9 +10,8 @@
         <%= ui_action_link 'Iniciar sesión', login_path %>
       </nav>
     </header>
-    <main class="pc-container">
+    <main>
       <%= yield %>
-      <%= render Marketing::QuestionsComponent.new %>
     </main>
     <%= render Marketing::FooterComponent.new %>
   </div>

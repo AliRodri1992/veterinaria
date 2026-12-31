@@ -5,7 +5,7 @@ RSpec.describe 'PawCare layouts', type: :request do
   include_context 'with workspace grants'
 
   {
-    '/' => 'Tu veterinaria', '/pricing' => 'Planes', '/login' => 'Iniciar sesión',
+    '/' => 'Tu veterinaria', '/login' => 'Iniciar sesión',
     '/register' => 'Registrar', '/portal/dashboard' => 'Portal de tutores',
     '/app/dashboard' => 'Panel veterinario', '/admin/dashboard' => 'Administración SaaS'
   }.each do |path, heading|
@@ -18,6 +18,11 @@ RSpec.describe 'PawCare layouts', type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(heading, 'data-controller="theme"')
     end
+  end
+
+  it 'redirects legacy pricing links to the plan comparison' do
+    get pricing_path
+    expect(response).to redirect_to(root_url(anchor: 'planes'))
   end
 
   it 'cannot switch workspace with a query string' do

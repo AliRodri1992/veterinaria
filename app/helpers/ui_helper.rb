@@ -4,6 +4,10 @@ module UiHelper
     render Ui::IconComponent.new(name)
   end
 
+  def market_icon(name)
+    tag.span(ui_icon(name), class: 'pc-market-icon')
+  end
+
   def ui_button(label, **)
     render Ui::ButtonComponent.new(label, **)
   end

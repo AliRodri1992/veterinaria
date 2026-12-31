@@ -1,8 +1,8 @@
-<section class="pc-plans" data-controller="plan-guide" aria-labelledby="plans-title">
+<section id="planes" class="pc-plans" data-controller="plan-guide" aria-labelledby="plans-title">
   <div class="pc-pricing-head">
-    <p class="pc-kicker"><%= helpers.ui_icon(:paw) %> PawCare Vet</p>
-    <h1 id="plans-title">Planes para tu veterinaria</h1>
-    <p>Selecciona cómo trabajas para ver qué plan se adapta a tu equipo.</p>
+    <p class="pc-kicker">Planes previstos</p>
+    <h2 id="plans-title">¿Cómo trabajas en tu veterinaria?</h2>
+    <p>Selecciona una opción para comparar los planes y ver nuestra recomendación.</p>
     <fieldset class="pc-audience">
       <legend class="visually-hidden">Tipo de veterinaria</legend>
       <% self.class::PLANS.each_with_index do |plan, index| %>
@@ -18,10 +18,10 @@
     <% self.class::PLANS.each_with_index do |plan, index| %>
       <article class="<%= class_names('pc-panel', 'is-suggested' => index == self.class::DEFAULT_INDEX) %>" data-plan-guide-target="card">
         <div class="pc-plan-head">
-          <span class="pc-market-icon"><%= helpers.ui_icon(plan.icon) %></span>
+          <%= helpers.market_icon(plan.icon) %>
           <span class="pc-pick">Recomendado</span>
         </div>
-        <h2><%= plan.name %></h2>
+        <h3 data-plan-name><%= plan.name %></h3>
         <p><%= plan.description %></p>
         <ul>
           <% self.class.features(index).each do |feature| %>
@@ -35,12 +35,8 @@
       </article>
     <% end %>
   </div>
-  <p class="pc-suggestion" aria-live="polite">Plan recomendado para tu equipo
+  <p class="visually-hidden" aria-live="polite">Plan recomendado para tu equipo
     <strong data-plan-guide-target="result"><%= self.class::PLANS[self.class::DEFAULT_INDEX].name %></strong>
   </p>
-  <p class="text-center text-body-secondary">Propuesta de planes. Los precios y la contratación aún no están disponibles.</p>
-  <div class="pc-market-actions justify-content-center">
-    <%= helpers.ui_action_link 'Registrar mi veterinaria', helpers.register_path, size: :lg %>
-    <%= helpers.ui_action_link 'Explorar funciones', helpers.root_path(anchor: 'funciones'), variant: :outline, size: :lg %>
-  </div>
+  <p class="pc-availability">PawCare Vet está en prelanzamiento. Los precios y la contratación aún no están disponibles.</p>
 </section>

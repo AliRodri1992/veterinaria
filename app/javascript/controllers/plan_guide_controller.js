@@ -11,7 +11,8 @@ export default class extends Controller {
     const selected = this.optionTargets.findIndex((option) => option.checked)
     this.cardTargets.forEach((card, index) => {
       card.classList.toggle("is-suggested", index === selected)
-      if (index === selected) this.resultTarget.textContent = card.querySelector("h2").textContent
+      if (index === selected)
+        this.resultTarget.textContent = card.querySelector("[data-plan-name]").textContent
     })
   }
 }

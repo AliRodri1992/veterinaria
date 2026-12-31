@@ -1,21 +1,23 @@
 <% content_for :title, "Gestión veterinaria · #{t('application.name')}" %>
-<section class="pc-market-hero">
-  <div class="pc-intro">
-    <p class="pc-kicker"><%= ui_icon(:paw) %> Gestión veterinaria</p>
-    <h1>Tu veterinaria,<br><span>mejor organizada.</span></h1>
-    <p>Coordina la agenda de cada sucursal, consulta las fichas de tus pacientes y comparte el seguimiento con sus familias.</p>
-    <div class="pc-market-actions">
-      <%= ui_action_link 'Ver planes', pricing_path, size: :lg %>
-      <%= link_to 'Explorar funciones', '#funciones', class: 'pc-tour-link' %>
+<% content_for :head do %>
+  <meta name="description" content="Explora la demostración de PawCare Vet y compara los planes previstos para consultorios, clínicas y redes veterinarias.">
+<% end %>
+<section class="pc-market-hero" aria-labelledby="intro-title">
+  <div class="pc-container pc-hero-grid">
+    <div class="pc-intro">
+      <p class="pc-kicker"><%= ui_icon(:sparkles) %> Prelanzamiento</p>
+      <h1 id="intro-title">Tu veterinaria,<br><span>en un solo lugar.</span></h1>
+      <p>De la primera cita al seguimiento en casa. Explora cómo PawCare Vet conecta a tu equipo con las familias de tus pacientes.</p>
+      <div class="pc-market-actions">
+        <%= ui_action_link 'Conocer planes', '#planes', size: :lg %>
+        <%= link_to 'Ver funciones', '#funciones', class: 'pc-tour-link' %>
+      </div>
     </div>
+    <%= render Marketing::TourComponent.new(**DashboardsHelper.tour_samples) %>
   </div>
-  <div class="pc-companions"><%= companions_image %></div>
 </section>
-<%= render Marketing::TourComponent.new(**DashboardsHelper.tour_samples) %>
-<section class="pc-market-cta">
-  <div>
-    <h2>¿Qué plan necesita tu veterinaria?</h2>
-    <p>Compara las opciones para consultorios, equipos y redes de sucursales.</p>
-  </div>
-  <%= ui_action_link 'Comparar planes', pricing_path, size: :lg %>
-</section>
+<div class="pc-container">
+  <%= render Marketing::BenefitsComponent.new %>
+  <%= render Marketing::PlansComponent.new %>
+  <%= render Marketing::QuestionsComponent.new %>
+</div>

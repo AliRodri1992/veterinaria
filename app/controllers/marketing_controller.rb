@@ -6,5 +6,7 @@ class MarketingController < ApplicationController
 
   def home; end
 
-  def pricing; end
+  def pricing
+    redirect_to root_path(anchor: 'planes')
+  end
 end
