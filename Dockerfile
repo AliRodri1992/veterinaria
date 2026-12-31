@@ -71,6 +71,10 @@ RUN rm -rf node_modules
 # Final stage for app image
 FROM base
 
+# Ruby ships a debugger outside the application bundle. Keep it out of the runtime.
+RUN gem uninstall debug --all --executables --install-dir "$(ruby -e 'print Gem.default_dir')" --bindir /usr/local/bin && \
+    ruby -e 'abort "Unexpected runtime debugger" unless Gem::Specification.find_all_by_name("debug").empty?'
+
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
