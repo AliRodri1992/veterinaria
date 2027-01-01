@@ -1,10 +1,21 @@
 <%= helpers.account_form(helpers.register_path) do %>
-  <h1>Registrar mi cuenta</h1>
-  <p>Crea tu cuenta personal. La vinculación con una veterinaria es un paso independiente.</p>
-  <%= helpers.auth_field(:register, :first_name) %>
-  <%= helpers.auth_field(:register, :last_name) %>
-  <%= helpers.auth_field(:register, :email) %>
-  <%= render 'authentication/new_password' %>
-  <%= helpers.auth_action('Crear mi cuenta') %>
-  <p class="pc-register">¿Ya tienes cuenta? <%= helpers.link_to 'Iniciar sesión', helpers.login_path %></p>
+  <div class="pc-registration">
+    <div>
+      <h1><%= t('identity.registration.title') %></h1>
+      <p><%= t('identity.registration.description') %></p>
+    </div>
+    <div class="pc-registration-names">
+      <%= helpers.auth_field(:register, :first_name) %>
+      <%= helpers.auth_field(:register, :last_name) %>
+    </div>
+    <%= helpers.auth_field(:register, :email) %>
+    <div class="pc-registration-passwords">
+      <%= render 'authentication/new_password' %>
+    </div>
+    <%= helpers.auth_action(t('identity.registration.create')) %>
+    <p class="pc-register">
+      <%= t('identity.registration.account') %>
+      <%= helpers.link_to t('identity.registration.login'), helpers.login_path %>
+    </p>
+  </div>
 <% end %>

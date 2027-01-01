@@ -32,4 +32,10 @@ en:
     email_change: Confirm the link sent to your new email address.
     expired: Invalid or expired request. Request another link.
     invalid: Unable to sign in.
+    registration:
+      account: Already have an account?
+      create: Create my account
+      description: You can link your account to a veterinary practice later.
+      login: Sign in
+      title: Register my account
     sent: If your account is eligible, you will receive an email with the next steps.

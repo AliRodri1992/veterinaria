@@ -1,6 +1,18 @@
 require 'rails_helper'
 
 RSpec.describe 'Personal registration', type: :system do
+  [[390, 840], [1366, 840]].each do |width, height|
+    it "fits the registration form at #{width}px without scrolling", :js do
+      page.current_window.resize_to(width, height)
+      visit register_path
+      expect(page).to have_button('Crear mi cuenta')
+      expect(page.evaluate_script(<<~JS)).to be(true)
+        document.documentElement.scrollHeight <= window.innerHeight &&
+          document.documentElement.scrollWidth <= window.innerWidth
+      JS
+    end
+  end
+
   it 'collects identity separately from the veterinary practice' do
     visit register_path
     expect(page).to have_field('Apellido')

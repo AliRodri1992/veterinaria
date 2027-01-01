@@ -327,3 +327,139 @@
 .pc-sign-in .pc-button {
   white-space: normal;
 }
+
+.pc-auth:has(.pc-registration) {
+  --registration-gap: clamp(8px, 2svh - 4px, 20px);
+
+  padding-block: var(--registration-gap);
+
+  main {
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .pc-entry {
+    grid-template-columns: minmax(0, 1fr);
+    padding: calc(2 * var(--registration-gap)) clamp(18px, 3vw, 44px);
+  }
+
+  .pc-entry-header {
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--registration-gap);
+  }
+
+  .pc-switch {
+    position: static;
+  }
+
+  .pc-sign-in {
+    max-width: 560px;
+  }
+
+  @media (width < 960px) {
+    width: min(94%, 610px);
+
+    main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pc-welcome {
+      display: none;
+    }
+  }
+
+  @media (width < 560px), (height < 660px) {
+    --registration-gap: clamp(6px, 3svh - 12px, 14px);
+
+    .pc-entry {
+      padding: var(--registration-gap) clamp(12px, 4vw, 24px);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+.pc-registration,
+.pc-registration-names,
+.pc-registration-passwords {
+  display: grid;
+  gap: var(--registration-gap) 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pc-registration-names,
+.pc-registration-passwords {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pc-registration-passwords {
+  p {
+    grid-column: 1 / -1;
+  }
+
+  @media (width < 960px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pc-registration {
+  h1 {
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--vet-muted);
+  }
+
+  .pc-auth-field {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .form-label {
+    font-size: 0.875rem;
+    margin-bottom: 4px;
+  }
+
+  .pc-credential {
+    padding-inline: 12px;
+    gap: 8px;
+
+    .form-control {
+      padding-block: 9px;
+    }
+  }
+
+  .pc-register {
+    padding-top: var(--registration-gap);
+
+    a {
+      display: inline;
+    }
+  }
+
+  @media (height < 610px) {
+    .form-label {
+      margin-bottom: 0;
+    }
+
+    .pc-button {
+      min-height: 44px;
+    }
+  }
+
+  @media (width < 420px) {
+    .pc-registration-names {
+      column-gap: 10px;
+
+      svg {
+        display: none;
+      }
+    }
+  }
+}
