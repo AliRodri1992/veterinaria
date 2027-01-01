@@ -11,6 +11,15 @@ RSpec.describe 'Personal registration', type: :system do
           document.documentElement.scrollWidth <= window.innerWidth
       JS
     end
+
+    it "keeps controls in place during registration errors at #{width}px", :js do
+      page.current_window.resize_to(width, height)
+      visit register_path
+      positions = registration_positions
+      click_button 'Crear mi cuenta'
+      expect(page).to have_css('.invalid-feedback', count: 5)
+      expect(registration_positions).to eq(positions)
+    end
   end
 
   it 'collects identity separately from the veterinary practice' do
@@ -30,5 +39,9 @@ RSpec.describe 'Personal registration', type: :system do
     fill_in 'Correo electrónico', with: 'unknown@example.org'
     click_button 'Enviar enlace de recuperación'
     expect(page).to have_text('Si la cuenta es elegible')
+  end
+
+  def registration_positions
+    all('.pc-registration input, .pc-registration .pc-button', count: 6).map { |control| control.native.rect.y }
   end
 end

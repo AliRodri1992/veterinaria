@@ -379,13 +379,19 @@
       font-size: 1.5rem;
     }
   }
+
+  @media (height < 645px) {
+    --registration-gap: 2px;
+
+    padding-block: 0;
+  }
 }
 
 .pc-registration,
 .pc-registration-names,
 .pc-registration-passwords {
   display: grid;
-  gap: var(--registration-gap) 16px;
+  column-gap: 16px;
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -416,9 +422,26 @@
     color: var(--vet-muted);
   }
 
+  > :first-child,
+  .pc-registration-passwords p,
+  .pc-button {
+    margin-bottom: var(--registration-gap);
+  }
+
   .pc-auth-field {
+    // Keep room for two lines even when Stimulus clears the error.
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(calc(2.4em + 3px), auto);
+    font-size: 0.8125rem;
     margin: 0;
     min-width: 0;
+  }
+
+  .invalid-feedback {
+    margin-top: 2px;
+    font-size: inherit;
+    line-height: 1.2;
   }
 
   .form-label {
@@ -443,7 +466,21 @@
     }
   }
 
-  @media (height < 610px) {
+  @media (width < 960px) and (height < 740px) {
+    > :first-child p {
+      display: none;
+    }
+
+    .pc-auth-field {
+      font-size: 0.75rem;
+    }
+
+    > .pc-auth-field {
+      grid-template-rows: auto auto minmax(calc(1.2em + 3px), auto);
+    }
+  }
+
+  @media (height < 645px) {
     .form-label {
       margin-bottom: 0;
     }
