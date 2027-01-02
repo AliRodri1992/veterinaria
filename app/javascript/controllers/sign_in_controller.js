@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["field", "toggle", "remember", "guide"]
+  static targets = ["field", "toggle", "remember", "guide", "strength", "rating", "match"]
 
   connect() {
     this.update()
@@ -27,13 +27,27 @@ export default class extends Controller {
 
   update() {
     if (!this.hasGuideTarget) return
-    const guide = this.guideTarget
     const { password, password_confirmation: confirmation } = this.element.elements
-    const value = password.value
+    this.updateStrength(password.value)
+    const match = this.matchTarget
+    const same = confirmation.value === password.value
+    match.dataset.matches = String(same)
+    match.textContent = confirmation.value
+      ? same
+        ? match.dataset.match
+        : match.dataset.mismatch
+      : ""
+  }
+
+  updateStrength(value) {
+    const guide = this.guideTarget
+    const progress = this.strengthTarget
+    guide.querySelector("#password-hint").classList.toggle("visually-hidden", Boolean(value))
+    progress.hidden = !value
     const length = Array.from(value).length
-    const labels = guide.dataset
-    const tooLong = new TextEncoder().encode(value).length > Number(labels.maximum)
-    const short = length < Number(labels.minimum)
+    const labels = progress.dataset
+    const tooLong = new TextEncoder().encode(value).length > Number(guide.dataset.maximum)
+    const short = length < Number(guide.dataset.minimum)
     const varied = new Set(value.toLowerCase()).size
     const score = short || tooLong ? 0 : varied < 7 ? 1 : length < 20 || varied < 10 ? 2 : 3
     const strength = [
@@ -42,12 +56,10 @@ export default class extends Controller {
       labels.medium,
       labels.strong,
     ]
-    const match =
-      confirmation.value && (confirmation.value === value ? labels.match : labels.mismatch)
-    guide.querySelector("meter").value = score
-    guide.querySelector("span").textContent = [value && strength[score], match]
-      .filter(Boolean)
-      .join(" · ")
+    const meter = progress.querySelector('[role="meter"]')
+    meter.setAttribute("aria-valuenow", score)
+    meter.setAttribute("aria-valuetext", strength[score])
+    this.ratingTarget.textContent = value ? strength[score] : ""
   }
 
   submit(event) {

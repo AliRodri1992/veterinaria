@@ -24,10 +24,21 @@ RSpec.describe 'Account form interaction', :js, type: :system do
     expect(page).to have_css('.pc-password-progress', text: 'Muy corta')
     fill_in 'Contraseña', with: 'Una frase de ejemplo larga'
     fill_in 'Confirmación de contraseña', with: 'Una frase de ejemplo larga'
-    expect(page).to have_css('.pc-password-progress', text: 'Coinciden')
+    expect(page).to have_css('.pc-password-match', text: 'Coinciden')
     fill_in 'Contraseña', with: 'á' * 37
     expect(page).to have_css('.pc-password-progress', text: 'Acorta la frase')
-    expect(page).to have_css('.pc-password-progress', text: 'No coinciden')
+    expect(page).to have_css('.pc-password-match', text: 'No coinciden')
+  end
+
+  it 'reserves feedback for guidance and reveals three segments only while typing', :aggregate_failures do
+    visit register_path
+    expect(page).to have_no_css('[role=meter]')
+    position = find_button('Crear mi cuenta').native.rect.y
+    fill_in 'Contraseña', with: 'Una frase de ejemplo larga'
+    expect(page).to have_css('[role=meter][aria-valuenow="3"] span', count: 3)
+    fill_in 'Contraseña', with: ''
+    expect(page).to have_no_css('[role=meter]')
+    expect(find_button('Crear mi cuenta').native.rect.y).to eq(position)
   end
 
   it 'reveals only the selected confirmation field by keyboard' do

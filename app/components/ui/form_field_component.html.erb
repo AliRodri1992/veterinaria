@@ -4,4 +4,5 @@
   <% if @error %>
     <div id="<%= @id %>-error" class="invalid-feedback d-block" role="alert"><%= @error %></div>
   <% end %>
+  <%= guidance if guidance? %>
 </div>

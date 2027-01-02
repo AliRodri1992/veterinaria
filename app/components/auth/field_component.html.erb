@@ -1,5 +1,6 @@
 <div class="pc-auth-field">
   <%= render Ui::FormFieldComponent.new(id: @id, label: @feedback.label, error: @feedback.error, required: true) do |field| %>
+    <% field.with_guidance { content } if content? %>
     <div class="<%= class_names('pc-credential', 'is-invalid': @feedback.error) %>">
       <%= helpers.ui_icon(@field.icon) %>
       <%= tag.input type: @field.type, placeholder: t('identity.placeholder').fetch(@field.placeholder), autocomplete: @autocomplete,

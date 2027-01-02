@@ -36,6 +36,31 @@ RSpec.describe 'Authentication layout', :js, type: :system do
   context 'with registration' do
     let(:form_path) { register_path }
 
+    [390, 1366].each do |width|
+      it "keeps icons and separates two-line feedback from the action at #{width}px", :aggregate_failures do
+        open_form(width)
+        expect(page).to have_css('.pc-registration-names svg', count: 2)
+        fill_in 'Contraseña', with: 'abc'
+        fill_in 'Confirmación de contraseña', with: 'xyz'
+        click_button 'Crear mi cuenta'
+        error = find('#new-password_confirmation-error').native.rect
+        expect(find_button('Crear mi cuenta').native.rect.y - error.y - error.height).to be >= 12
+        expect(page).to have_no_css('.pc-password-guide')
+      end
+    end
+
+    it 'fits both actions beside each other on a short landscape screen', :aggregate_failures do
+      visit form_path
+      chrome = page.evaluate_script('window.outerHeight - window.innerHeight')
+      page.current_window.resize_to(844, 390 + chrome)
+      click_button 'Crear mi cuenta'
+      expect(page).to have_css('.invalid-feedback', count: 5)
+      button = find_button('Crear mi cuenta').native.rect
+      link = find_link('Iniciar sesión').native.rect
+      expect(link.y).to be_between(button.y, button.y + button.height)
+      expect(page.evaluate_script('document.documentElement.scrollHeight <= window.innerHeight')).to be(true)
+    end
+
     it_behaves_like 'a stable account form', 5
   end
 

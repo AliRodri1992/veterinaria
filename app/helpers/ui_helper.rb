@@ -35,12 +35,12 @@ module UiHelper
 
   attr_reader :identity_form
 
-  def auth_field(scope, kind)
+  def auth_field(scope, kind, &)
     label = Authentication::Form.human_attribute_name(kind)
     value = identity_form&.value_for(kind)
     error = identity_form&.message_for(scope, kind)
     feedback = Auth::FieldComponent::Feedback.new(kind, label, value, error, Authentication::Form::MAXIMUM_LENGTHS[kind])
-    render Auth::FieldComponent.new(scope, feedback)
+    render(Auth::FieldComponent.new(scope, feedback), &)
   end
 
   def auth_action(label)

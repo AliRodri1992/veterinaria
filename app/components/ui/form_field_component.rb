@@ -1,6 +1,8 @@
 module Ui
   # One label, control and accessible Bootstrap message per field.
   class FormFieldComponent < ViewComponent::Base
+    renders_one :guidance
+
     def self.for_record(record, attribute, **)
       label = record.class.human_attribute_name(attribute)
       error = record.errors.full_messages_for(attribute).first
