@@ -8,17 +8,30 @@ RSpec.describe 'Responsive layouts', :js, type: :system do
     page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')
   end
 
+  sections = %w[.pc-benefits .pc-offers]
   [390, 820, 1366].each do |width|
-    context "at #{width}px" do
+    context "with a viewport of #{width}px" do
       before { page.current_window.resize_to(width, 840) }
 
       it 'arranges the plans and benefits in matching columns', :aggregate_failures do
         visit root_path
         expected_rows = width < 992 ? 3 : 1
-        %w[.pc-benefits .pc-offers].each do |section|
+        sections.each do |section|
           cards = all("#{section} > .row > .col", count: 3)
           expect(cards.map { |card| card.native.rect.y }.uniq.size).to eq(expected_rows)
         end
+        expect(fits_viewport?).to be(true)
+      end
+
+      it 'keeps the pet filter and records inside the guardian portal' do
+        enter_dashboard(portal_dashboard_path)
+        expect(page).to have_select('Filtrar por mascota')
+        expect(fits_viewport?).to be(true)
+      end
+
+      it 'keeps the clinic directory inside the administration portal' do
+        enter_dashboard(admin_dashboard_path)
+        expect(page).to have_css('#clinics .table-responsive')
         expect(fits_viewport?).to be(true)
       end
 

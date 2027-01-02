@@ -115,6 +115,9 @@
   --vet-section-gap: var(--vet-space-6);
   --vet-content-width: 1180px;
   --vet-workspace-width: 1600px;
+  --vet-workspace-padding: clamp(18px, 2.25vw, 38px);
+  --vet-panel-padding: 22px;
+  --vet-clinic-width: 1540px;
   --vet-auth-width: 1080px;
   --vet-bg: #f4f7fc;
   --vet-surface: #fff;

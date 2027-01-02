@@ -1,6 +1,4 @@
 .pc-workspace {
-  --space: clamp(18px, 2.25vw, 38px);
-
   h1 {
     font-size: clamp(26px, 2.2vw, 36px);
     margin: 0;
@@ -19,7 +17,7 @@
   }
 
   .pc-panel {
-    padding: 22px;
+    padding: var(--vet-panel-padding);
     box-shadow: 0 3px 10px rgb(16 43 78 / 3%);
   }
 
@@ -189,7 +187,7 @@
   gap: 11px;
   align-items: center;
   height: var(--vet-navbar-height);
-  padding: 0 var(--space);
+  padding: 0 var(--vet-workspace-padding);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -293,7 +291,7 @@
 }
 
 .pc-main {
-  padding: var(--space);
+  padding: var(--vet-workspace-padding);
   max-width: var(--vet-workspace-width);
   margin: auto;
 }
@@ -378,7 +376,7 @@
   }
 
   .table-responsive {
-    margin-inline: -22px;
+    margin-inline: calc(-1 * var(--vet-panel-padding));
   }
 
   .table {
@@ -491,8 +489,9 @@
   article {
     display: flex;
     align-items: center;
-    gap: 20px;
-    padding: 24px;
+    gap: var(--vet-space-5);
+    padding: var(--vet-section-gap);
+    overflow-wrap: anywhere;
     border: 1px solid var(--vet-border);
     border-radius: 16px;
     background: linear-gradient(120deg, var(--vet-selected-bg), var(--vet-surface));
@@ -584,7 +583,7 @@
   }
 
   .pc-pets article {
-    gap: 12px;
+    gap: var(--vet-space-3);
     padding: 18px;
   }
 

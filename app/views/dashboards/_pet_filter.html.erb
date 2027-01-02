@@ -1,0 +1,9 @@
+<%= ui_form url: portal_dashboard_path, method: :get, class: 'pc-filter row g-2 align-items-end mb-4' do |form| %>
+  <div class="col-12 col-sm-auto">
+    <%= form.label :pet, 'Filtrar por mascota', class: 'form-label' %>
+    <%= form.select :pet, DashboardsHelper::PET_NAMES, { include_blank: 'Todas las mascotas', selected: selected_pet }, class: 'form-select' %>
+  </div>
+  <div class="col-12 col-sm-auto d-grid">
+    <%= ui_button('Filtrar', type: :submit, icon: :search) %>
+  </div>
+<% end %>
