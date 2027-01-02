@@ -10,6 +10,9 @@
       <% current = code == I18n.locale.to_s %>
       <%= helpers.link_to language_path(code), lang: code, hreflang: code, data: { turbo: false },
                           class: class_names('dropdown-item', active: current), aria: { current: current } do %>
+        <% if (flag = FLAGS[code]) %>
+          <%= helpers.image_tag "pawcare/flags/#{flag}.svg", alt: '', width: 24, height: 18 %>
+        <% end %>
         <%= name %>
         <%= helpers.ui_icon(:check) if current %>
       <% end %>

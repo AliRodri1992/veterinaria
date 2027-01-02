@@ -8,8 +8,8 @@ RSpec.describe 'Single account entry', type: :system do
     expect(page).to have_button('Iniciar sesión', disabled: false, count: 1)
   end
 
-  it 'centres the brand and keeps the language control in the account panel' do
-    expect(page).to have_css('.pc-entry-header .pc-brand + .pc-language')
+  it 'keeps the language selector outside the centered account panel' do
+    expect(page).to have_css('.pc-language + .pc-auth .pc-entry-header .pc-brand')
     expect(page).to have_no_link('Volver al inicio')
   end
 

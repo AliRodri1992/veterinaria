@@ -14,6 +14,14 @@ RSpec.describe 'Authentication layout', :js, type: :system do
         expect(find('.pc-auth-form h1').native.css_value('text-align')).to eq('center')
       end
 
+      it "positions the language button in the screen corner at #{width}px" do
+        open_form(width)
+        button = find('.pc-language button').native.rect
+        right = page.evaluate_script('window.innerWidth') - button.x - button.width
+        expect(button.y).to be_between(12, 24)
+        expect(right).to be_between(19, 25)
+      end
+
       it "fits the form without scrolling at #{width}px" do
         open_form(width)
         expect(page).to have_css('.pc-sign-in .pc-button')

@@ -1,6 +1,8 @@
 module Auth
   # Use only the route and explicit parameters supplied by the current form.
   class LanguageSelectorComponent < ViewComponent::Base
+    FLAGS = { 'es-MX' => 'mx', 'en' => 'us' }.freeze
+
     def initialize(languages, destination)
       super()
       @languages = languages
