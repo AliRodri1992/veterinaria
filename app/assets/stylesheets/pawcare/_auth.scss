@@ -367,6 +367,10 @@
 
   .pc-switch {
     position: static;
+  }
+
+  .pc-switch,
+  .pc-language {
     justify-self: end;
   }
 
@@ -396,6 +400,27 @@
     h1 {
       font-size: 1.5rem;
     }
+  }
+}
+
+.pc-entry-header .pc-language {
+  position: relative;
+
+  .pc-switch {
+    display: grid;
+    place-items: center;
+
+    &[aria-expanded="true"] {
+      background: var(--vet-selected-bg);
+      color: var(--vet-selected-text);
+    }
+  }
+
+  .dropdown-menu.pc-menu {
+    width: min(17rem, 100vw - 4rem);
+    max-height: min(18rem, 62svh);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -627,7 +652,7 @@
       font-size: 1rem;
     }
 
-    .pc-switch {
+    .pc-language {
       grid-column: 3;
     }
 

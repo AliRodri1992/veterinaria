@@ -1,0 +1,18 @@
+<div class="dropdown pc-language">
+  <%= tag.button type: 'button', class: 'pc-switch', disabled: @languages.empty?,
+                 aria: { label: t('identity.language'), expanded: false, controls: 'auth-languages' },
+                 data: { bs_toggle: 'dropdown', bs_offset: '0,8' } do %>
+    <%= helpers.ui_icon(:globe) %>
+  <% end %>
+  <div class="dropdown-menu dropdown-menu-end pc-menu" id="auth-languages">
+    <span class="dropdown-header"><%= t('identity.language') %></span>
+    <% @languages.each do |code, name| %>
+      <% current = code == I18n.locale.to_s %>
+      <%= helpers.link_to language_path(code), lang: code, hreflang: code, data: { turbo: false },
+                          class: class_names('dropdown-item', active: current), aria: { current: current } do %>
+        <%= name %>
+        <%= helpers.ui_icon(:check) if current %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

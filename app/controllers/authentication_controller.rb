@@ -1,6 +1,7 @@
 # Identity endpoints never create or select a clinic membership.
 class AuthenticationController < ApplicationController
   include AccountConfirmations
+  include AuthenticationLocale
   include IdentityForms
   include RecoveryRequests
 

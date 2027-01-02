@@ -213,69 +213,6 @@
     color: var(--vet-selected-text);
   }
 
-  .dropdown-menu.pc-menu {
-    --bs-dropdown-border-color: var(--vet-border);
-    --bs-dropdown-border-radius: var(--vet-radius-xl);
-    --bs-dropdown-padding-x: 0.625rem;
-    --bs-dropdown-padding-y: 0.625rem;
-
-    width: min(18rem, 100vw - 1.5rem);
-    min-width: 0;
-    color: var(--vet-text);
-
-    .dropdown-header {
-      color: var(--vet-text);
-      font-size: 1rem;
-      font-weight: 700;
-      padding: 0.75rem;
-      margin-bottom: 0.5rem;
-      border-bottom: 1px solid var(--vet-border);
-      white-space: normal;
-      overflow-wrap: anywhere;
-
-      small {
-        display: block;
-        color: var(--vet-muted);
-        font-weight: 500;
-        margin-top: 0.25rem;
-      }
-    }
-
-    .dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      min-height: 3rem;
-      padding: 0.625rem 0.75rem;
-      border-radius: var(--vet-radius-md);
-      font-size: 1rem;
-      font-weight: 500;
-      color: var(--vet-text);
-      white-space: normal;
-
-      &:hover,
-      &:focus {
-        background: var(--vet-hover);
-        color: var(--vet-link);
-      }
-
-      &.active,
-      &:active {
-        background: var(--vet-selected-bg);
-        color: var(--vet-selected-text);
-        font-weight: 600;
-      }
-    }
-
-    button .pc-icon {
-      margin-left: auto;
-    }
-
-    button:not(.active) .pc-icon {
-      visibility: hidden;
-    }
-  }
-
   .pc-switch {
     border: none;
   }

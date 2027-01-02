@@ -36,6 +36,7 @@ en:
       new link.
     invalid: Unable to sign in.
     invalid_link: Link unavailable
+    language: Language
     limited:
       home: Go to home page
       title: Too many requests

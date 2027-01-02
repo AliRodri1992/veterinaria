@@ -5,7 +5,8 @@ languages = [
   ['en', 'English', 'English'],
   ['pt-BR', 'Brazilian Portuguese', 'Português (Brasil)']
 ].to_h do |code, name, native_name|
-  [code, Language.create_with(name:, native_name:).find_or_create_by!(code:)]
+  active = I18n.available_locales.map(&:to_s).include?(code)
+  [code, Language.create_with(name:, native_name:, active:).find_or_create_by!(code:)]
 end
 
 SeedProgress.log('Cargando espacios de nombres de traducción')

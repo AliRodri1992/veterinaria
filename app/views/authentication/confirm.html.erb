@@ -1,4 +1,5 @@
 <% if @purpose == :recovery %>
+  <% auth_languages(:confirm, purpose: @purpose, token: @token) %>
   <% content_for :title, "#{t('identity.reset')} · #{t('application.name')}" %>
   <%= render Auth::ResetPasswordComponent.new(token: @token) %>
 <% else %>

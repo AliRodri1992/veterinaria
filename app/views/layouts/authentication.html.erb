@@ -9,7 +9,10 @@
         <%= companions_image %>
       </aside>
       <div class="pc-entry">
-        <header class="pc-entry-header"><%= brand_link %><%= theme_switch %></header>
+        <header class="pc-entry-header">
+          <%= brand_link %>
+          <%= content_for?(:auth_tools) ? yield(:auth_tools) : theme_switch %>
+        </header>
         <% flash.each do |type, message| %>
           <p class="alert <%= type == 'alert' ? 'alert-danger' : 'alert-info' %>" role="status"><%= message %></p>
         <% end %>

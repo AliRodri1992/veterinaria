@@ -35,6 +35,7 @@ es-MX:
     expired: El enlace venció, ya se usó o no es válido. Solicita uno nuevo.
     invalid: No fue posible iniciar sesión.
     invalid_link: Enlace no disponible
+    language: Idioma
     limited:
       home: Ir al inicio
       title: Demasiadas solicitudes

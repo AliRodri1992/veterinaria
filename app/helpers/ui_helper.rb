@@ -33,7 +33,7 @@ module UiHelper
     ui_form(url:, method: :post, class: 'pc-sign-in', data:, &)
   end
 
-  attr_reader :identity_form
+  attr_reader :identity_form, :languages
 
   def auth_field(scope, kind, &)
     label = Authentication::Form.human_attribute_name(kind)
@@ -45,6 +45,11 @@ module UiHelper
 
   def auth_action(label)
     ui_button(label, type: :submit, size: :lg, class: 'w-100', data: { busy: t('identity.submitting') })
+  end
+
+  def auth_languages(action, **options)
+    destination = options.merge(action:, only_path: true)
+    content_for :auth_tools, render(Auth::LanguageSelectorComponent.new(languages, destination))
   end
 
   def theme_switch
