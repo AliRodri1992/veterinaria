@@ -57,6 +57,20 @@ RSpec.describe 'Authentication layout', :js, type: :system do
       end
     end
 
+    it 'stacks full-width name fields on phones', :aggregate_failures do
+      open_form(390)
+      first, last = all('.pc-registration-names .pc-credential', count: 2).map { |field| field.native.rect }
+      email = find('.pc-registration > .pc-auth-field .pc-credential').native.rect
+      expect(last.y).to be >= first.y + first.height
+      expect([first.width, last.width]).to eq([email.width, email.width])
+    end
+
+    it 'keeps both name fields on the same row from the small breakpoint' do
+      open_form(576)
+      names = all('.pc-registration-names input', count: 2)
+      expect(names.map { |field| field.native.rect.y }.uniq.size).to eq(1)
+    end
+
     it 'fits both actions beside each other on a short landscape screen', :aggregate_failures do
       visit form_path
       chrome = page.evaluate_script('window.outerHeight - window.innerHeight')

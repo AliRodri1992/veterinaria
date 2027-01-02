@@ -1,6 +1,6 @@
 <%= render Auth::FormComponent.new(url: helpers.register_path, title: t('identity.registration.title'),
                                    description: t('identity.registration.description'), variant: :registration) do %>
-  <div class="pc-registration-names row row-cols-2 gx-3">
+  <div class="pc-registration-names row row-cols-1 row-cols-sm-2 gx-3">
     <%= helpers.auth_field(:register, :first_name) %>
     <%= helpers.auth_field(:register, :last_name) %>
   </div>

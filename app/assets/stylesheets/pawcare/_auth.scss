@@ -339,6 +339,19 @@
       }
     }
 
+    @media (width < 576px) and (height < 710px) {
+      --auth-gap: var(--vet-space-1);
+
+      .pc-entry {
+        padding-block: var(--auth-gap);
+      }
+
+      .pc-register {
+        border: 0;
+        padding-top: 0;
+      }
+    }
+
     @media (height < 645px) {
       --auth-gap: 2px;
 
@@ -535,19 +548,23 @@
     }
   }
 
-  @media (width < 420px) {
+  @media (width < 576px) and (height < 645px) {
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    .pc-credential .form-control {
+      padding-block: var(--vet-space-1);
+    }
+
+    .pc-reveal {
+      height: var(--vet-space-8);
+    }
+  }
+
+  @media (width < 576px) {
     .pc-registration-names {
-      --bs-gutter-x: 10px;
-
-      .pc-credential {
-        padding-inline: 8px;
-        gap: 5px;
-      }
-
-      svg {
-        width: 16px;
-        flex: none;
-      }
+      --pc-feedback-lines: 1;
     }
   }
 }
