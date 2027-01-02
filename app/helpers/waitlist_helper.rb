@@ -8,7 +8,7 @@ module WaitlistHelper
   end
 
   def waitlist_column(field)
-    class_names('col-12', 'col-sm-5' => field == :branches, 'col-sm-7' => field == :plan)
+    class_names('col-12', { branches: 'col-sm-5', plan: 'col-sm-7' }[field])
   end
 
   def waitlist_form
