@@ -401,7 +401,7 @@
 }
 
 .pc-registration-passwords {
-  p {
+  .pc-password-guide {
     grid-column: 1 / -1;
   }
 
@@ -429,7 +429,7 @@
 
   > :first-child,
   > p:not(.pc-register),
-  .pc-registration-passwords p,
+  .pc-password-guide,
   .pc-button {
     margin-bottom: var(--auth-gap);
   }
@@ -488,5 +488,77 @@
         display: none;
       }
     }
+  }
+}
+
+.pc-auth-form .pc-login-feedback {
+  min-block-size: 3rem;
+
+  .alert {
+    padding: 0.375rem;
+    color: var(--bs-alert-color);
+    text-align: center;
+  }
+}
+
+.pc-caps {
+  color: var(--vet-text);
+  font-weight: 700;
+  flex: none;
+}
+
+.pc-password-guide {
+  text-align: center;
+  margin-bottom: 0.75rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.pc-password-progress {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--vet-text);
+
+  meter {
+    width: 4rem;
+    flex: none;
+  }
+}
+
+.pc-auth-result {
+  text-align: center;
+  row-gap: 12px;
+
+  form p {
+    min-height: 1.5rem;
+  }
+}
+
+.pc-limit {
+  --auth-gap: 12px;
+
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 100svh;
+  padding: 24px;
+  gap: 24px;
+  background: var(--vet-bg);
+  color: var(--vet-text);
+}
+
+@media (width < 420px) {
+  .pc-password-progress {
+    font-size: 0.75rem;
+  }
+
+  .pc-registration .pc-password-guide p {
+    font-size: 0.8125rem;
   }
 }

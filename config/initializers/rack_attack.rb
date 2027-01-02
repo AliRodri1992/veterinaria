@@ -21,5 +21,12 @@ Rack::Attack.throttled_responder = lambda do |request|
   period = data.fetch(:period).to_i
   remaining = period - (Time.now.to_i % period)
   headers = { 'content-type' => 'application/json', 'retry-after' => remaining.to_s, 'cache-control' => 'no-store' }
-  [429, headers, [JSON.generate(error: 'too_many_requests')]]
+  if request.get_header('HTTP_ACCEPT').to_s.include?('text/html') && !request.path.start_with?('/api/')
+    headers['content-type'] = 'text/html; charset=utf-8'
+    headers['referrer-policy'] = 'no-referrer'
+    body = ApplicationController.render(template: 'authentication/limited', layout: false, locals: { remaining: })
+  else
+    body = JSON.generate(error: 'too_many_requests')
+  end
+  [429, headers, [body]]
 end

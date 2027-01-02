@@ -1,15 +1,13 @@
-<%= account_form(consume_account_path) do %>
-  <%= hidden_field_tag :token, @token %>
-  <%= hidden_field_tag :purpose, @purpose %>
-  <% if @purpose == :recovery %>
-    <div class="pc-auth-form">
-      <h1>Restablecer contraseña</h1>
-      <%= render 'new_password' %>
-    </div>
-  <% else %>
-    <h1>Verificar correo</h1>
+<% if @purpose == :recovery %>
+  <% content_for :title, "#{t('identity.reset')} · #{t('application.name')}" %>
+  <%= render Auth::ResetPasswordComponent.new(token: @token) %>
+<% else %>
+  <% content_for :title, "#{t('identity.verify.title')} · #{t('application.name')}" %>
+  <%= render Auth::FormComponent.new(url: consume_account_path, title: t('identity.verify.title'),
+                                     description: t('identity.verify.description')) do %>
+    <%= hidden_field_tag :token, @token %>
+    <%= hidden_field_tag :purpose, @purpose %>
     <%= auth_field(:verification, :current_password) if @purpose == :verification %>
-    <p>Confirma únicamente si tú solicitaste este cambio.</p>
+    <%= auth_action(t('identity.verify.action')) %>
   <% end %>
-  <%= auth_action('Confirmar') %>
 <% end %>

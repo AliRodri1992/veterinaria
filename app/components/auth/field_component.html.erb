@@ -2,13 +2,19 @@
   <%= render Ui::FormFieldComponent.new(id: @id, label: @feedback.label, error: @feedback.error, required: true) do |field| %>
     <div class="<%= class_names('pc-credential', 'is-invalid': @feedback.error) %>">
       <%= helpers.ui_icon(@field.icon) %>
-      <%= tag.input type: @field.type, placeholder: @field.placeholder, autocomplete: @autocomplete,
+      <%= tag.input type: @field.type, placeholder: t('identity.placeholder').fetch(@field.placeholder), autocomplete: @autocomplete,
+                    'aria-details': (@autocomplete == 'new-password' ? 'password-hint' : nil),
+                    maxlength: @feedback.maxlength,
                     name: @feedback.kind, value: @feedback.value, data: { sign_in_target: 'field' },
                     **field.input_options %>
-      <% if @field.type == :password && @feedback.kind != :password_confirmation %>
+      <% if @field.type == :password %>
+        <% show, hide = visibility_labels %>
+        <span class="pc-caps" title="<%= t('identity.password.caps') %>" role="status" hidden>
+          <span aria-hidden="true">⇪</span><span class="visually-hidden"><%= t('identity.password.caps') %></span>
+        </span>
         <%= tag.button type: 'button', class: 'pc-reveal',
-                       aria: { label: 'Mostrar contraseña', controls: @id },
-                       data: { sign_in_target: 'toggle', action: 'sign-in#toggleVisibility' } do %>
+                       aria: { label: show, controls: @id },
+                       data: { show:, hide:, sign_in_target: 'toggle', action: 'sign-in#toggleVisibility' } do %>
           <%= helpers.ui_icon(:eye) %><%= helpers.ui_icon(:eye_off) %>
         <% end %>
       <% end %>

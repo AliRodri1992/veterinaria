@@ -26,6 +26,8 @@ Rails.application.routes.draw do
 
   post 'register', to: 'authentication#create'
   post 'login', to: 'authentication#sign_in'
+  get 'passwords/sent', to: 'authentication#recovery_sent', as: :recovery_sent
+  post 'passwords/resend', to: 'authentication#resend', as: :resend_recovery
   post 'passwords', to: 'authentication#request_link'
   get 'account/confirm', to: 'authentication#confirm', as: :confirm_account
   post 'passwords/confirm', to: 'authentication#consume', as: :consume_account

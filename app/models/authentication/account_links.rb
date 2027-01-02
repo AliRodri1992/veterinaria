@@ -16,6 +16,11 @@ module Authentication
       end
     end
 
+    def usable?(token)
+      @user = User.find_by_token_for(@purpose, token)
+      @user && eligible?
+    end
+
     def consume(token, **credentials)
       User.transaction do
         @user = User.lock.find_by_token_for(@purpose, token)

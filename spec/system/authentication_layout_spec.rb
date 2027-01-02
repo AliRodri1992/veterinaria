@@ -1,6 +1,9 @@
 require 'rails_helper'
+require_relative '../support/identity'
 
 RSpec.describe 'Authentication layout', :js, type: :system do
+  before { Rack::Attack.reset! }
+
   shared_examples 'a stable account form' do |errors|
     [390, 1366].each do |width|
       it "centers the header over the fields at #{width}px" do
@@ -49,7 +52,10 @@ RSpec.describe 'Authentication layout', :js, type: :system do
   end
 
   context 'with password reset' do
-    let(:form_path) { confirm_account_path(purpose: 'recovery', token: 'layout-test') }
+    include_context 'with an identity'
+
+    let(:token) { Authentication::AccountLinks.new(:recovery).issue(activate_identity) }
+    let(:form_path) { confirm_account_path(purpose: 'recovery', token:) }
 
     it_behaves_like 'a stable account form', 2
   end

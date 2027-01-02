@@ -1,0 +1,13 @@
+<% content_for :title, "#{t('identity.recovery.sent_title')} · #{t('application.name')}" %>
+<%= render Auth::ResultComponent.new(title: t('identity.recovery.sent_title'), message: t('identity.sent')) do %>
+  <%= ui_form url: resend_recovery_path, data: { turbo: false, controller: 'retry',
+                                                 retry_seconds_value: @retry_seconds } do %>
+    <%= ui_button t('identity.recovery.resend'), type: :submit, class: 'w-100',
+                  data: { retry_target: 'button' } %>
+    <p data-retry-target="status" data-template="<%= t('identity.recovery.wait', seconds: 'SECONDS') %>">
+      <%= t('identity.recovery.wait', seconds: @retry_seconds) if @retry_seconds.positive? %>
+    </p>
+  <% end %>
+  <%= link_to t('identity.recovery.change'), forgot_password_path %>
+  <%= link_to t('identity.back'), login_path %>
+<% end %>

@@ -28,7 +28,7 @@ RSpec.describe 'Personal identity', type: :request do
     post consume_account_path, params: delivered_link.merge(current_password: secret)
     expect(User.find_by!(email: details[:email])).to be_active
     post consume_account_path, params: delivered_link.merge(current_password: secret)
-    expect(response).to redirect_to(forgot_password_path)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 
   it 'returns invalid profiles to registration' do
@@ -47,11 +47,11 @@ RSpec.describe 'Personal identity', type: :request do
 
   it 'never authenticates an unknown account or a missing cookie', :aggregate_failures do
     post login_path, params: { email: 'test@example.net', password: secret }
-    expect(response).to redirect_to(login_path)
+    expect(response).to have_http_status(:unprocessable_content)
     get account_path
     expect(response).to redirect_to(login_path)
     post passwords_path, params: { email: 'missing@example.org' }
-    expect(response).to redirect_to(login_path)
+    expect(response).to redirect_to(recovery_sent_path)
   end
 
   it 'uses a persistent protected cookie and revokes the session on logout', :aggregate_failures do

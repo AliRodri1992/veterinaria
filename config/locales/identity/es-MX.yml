@@ -24,18 +24,68 @@ es-MX:
           incorrect: es incorrecta.
           invalid: no tiene un formato válido.
           too_long: no puede tener más de %{count} caracteres.
-          too_many_bytes: no puede superar los 72 bytes.
+          too_many_bytes: es demasiado larga. Usa una frase más corta.
           too_short: debe tener al menos %{count} caracteres.
           unsafe: debe ser segura y diferente de las anteriores.
   identity:
+    back: Volver a iniciar sesión
+    companions: de quienes más quieres.
     confirmed: Cuenta actualizada. Inicia sesión para continuar.
     email_change: Confirma el enlace enviado a tu nuevo correo.
-    expired: Solicitud inválida o vencida. Solicita otro enlace.
+    expired: El enlace venció, ya se usó o no es válido. Solicita uno nuevo.
     invalid: No fue posible iniciar sesión.
+    invalid_link: Enlace no disponible
+    limited:
+      home: Ir al inicio
+      title: Demasiadas solicitudes
+      wait: Inténtalo de nuevo en %{seconds} segundos.
+    login:
+      forgot: "¿Olvidaste tu contraseña?"
+      legend: Datos de acceso
+      no_account: "¿Aún no tienes cuenta?"
+      remember: Recordar sesión
+      title: Iniciar sesión
+    password:
+      caps: Bloq Mayús activado
+      changed: Contraseña actualizada. Inicia sesión con tu nueva contraseña.
+      hide: Ocultar contraseña
+      hide_confirmation: Ocultar confirmación de contraseña
+      hint: Frase única de %{minimum} caracteres o más.
+      long: Acorta la frase
+      match: Coinciden
+      medium: Media
+      mismatch: No coinciden
+      short: Muy corta
+      show: Mostrar contraseña
+      show_confirmation: Mostrar confirmación de contraseña
+      strength: Fortaleza estimada
+      strong: Alta
+      weak: Débil
+    placeholder:
+      confirmation: Repite la contraseña
+      email: nombre@ejemplo.com
+      first_name: Ana
+      last_name: López
+      password: Tu contraseña
+    recovery:
+      again: Solicitar otro enlace
+      change: Usar otro correo
+      description: Escribe tu correo para recibir un enlace de recuperación o verificación.
+      resend: Reenviar enlace
+      send_link: Enviar enlace de recuperación
+      sent_title: Revisa tu correo
+      title: Recuperar contraseña
+      wait: Podrás reenviar el enlace en %{seconds} s.
     registration:
       account: "¿Ya tienes cuenta?"
       create: Crear mi cuenta
       description: Podrás vincular tu cuenta con una veterinaria después.
-      login: Iniciar sesión
       title: Registrar mi cuenta
+    reset: Restablecer contraseña
     sent: Si la cuenta es elegible, recibirás un correo con los siguientes pasos.
+    submitting: Enviando…
+    verify:
+      action: Confirmar
+      description: Confirma únicamente si tú solicitaste este cambio.
+      title: Verificar correo
+    welcome: Cuidamos juntos

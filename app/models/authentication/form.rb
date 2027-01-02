@@ -3,6 +3,8 @@ module Authentication
   class Form
     include ActiveModel::Model
 
+    MAXIMUM_LENGTHS = { first_name: 100, last_name: 100, email: 254 }.freeze
+    MAXIMUM_BYTES = 72
     FIELDS = {
       login: %i[email password], forgot_password: %i[email],
       register: %i[first_name last_name email password password_confirmation],
@@ -14,8 +16,8 @@ module Authentication
     attr_accessor(*FIELDS.values.flatten.uniq)
 
     validate :required_fields
-    validates :email, 'valid_email_2/email': true, length: { maximum: 254 }, allow_blank: true
-    validates :first_name, :last_name, length: { maximum: 100 }, allow_blank: true
+    validates :email, 'valid_email_2/email': true, length: { maximum: MAXIMUM_LENGTHS.fetch(:email) }, allow_blank: true
+    validates :first_name, :last_name, length: { maximum: MAXIMUM_LENGTHS.fetch(:first_name) }, allow_blank: true
     validates :password, length: { minimum: IdentityPolicy.limit(:minimum_length) }, confirmation: true,
                          on: %i[register recovery change_password], allow_blank: true
     validate :password_size, on: %i[register recovery change_password]
@@ -57,7 +59,7 @@ module Authentication
     end
 
     def password_size
-      errors.add(:password, :too_many_bytes) if password.to_s.bytesize > 72
+      errors.add(:password, :too_many_bytes) if password.to_s.bytesize > MAXIMUM_BYTES
     end
   end
 end

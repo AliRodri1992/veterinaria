@@ -1,0 +1,11 @@
+<%= helpers.account_form(@url) do %>
+  <div class="<%= class_names('pc-auth-form', 'pc-registration': @variant == :registration) %>">
+    <header>
+      <h1><%= @title %></h1>
+      <% if @description %>
+        <p><%= @description %></p>
+      <% end %>
+    </header>
+    <%= content %>
+  </div>
+<% end %>

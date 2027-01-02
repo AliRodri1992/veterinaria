@@ -28,6 +28,7 @@ module UiHelper
 
   def account_form(url, &)
     actions = 'pagehide@window->sign-in#reset turbo:before-cache@document->sign-in#reset'
+    actions += ' submit->sign-in#submit input->sign-in#update keyup->sign-in#caps keydown->sign-in#caps'
     data = { controller: 'sign-in', action: actions, turbo: false }
     ui_form(url:, method: :post, class: 'pc-sign-in', data:, &)
   end
@@ -38,11 +39,12 @@ module UiHelper
     label = Authentication::Form.human_attribute_name(kind)
     value = identity_form&.value_for(kind)
     error = identity_form&.message_for(scope, kind)
-    render Auth::FieldComponent.new(scope, kind, label:, value:, error:)
+    feedback = Auth::FieldComponent::Feedback.new(kind, label, value, error, Authentication::Form::MAXIMUM_LENGTHS[kind])
+    render Auth::FieldComponent.new(scope, feedback)
   end
 
   def auth_action(label)
-    ui_button(label, type: :submit, size: :lg, class: 'w-100')
+    ui_button(label, type: :submit, size: :lg, class: 'w-100', data: { busy: t('identity.submitting') })
   end
 
   def theme_switch

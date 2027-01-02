@@ -1,9 +1,6 @@
-<%= helpers.account_form(helpers.passwords_path) do %>
-  <div class="pc-auth-form">
-    <h1>Recuperar contraseña</h1>
-    <p>Escribe tu correo para recibir un enlace de recuperación. Si falta verificar la cuenta, te enviaremos la confirmación.</p>
-    <%= helpers.auth_field(:recovery, :email) %>
-    <%= helpers.auth_action('Enviar enlace de recuperación') %>
-    <p class="pc-register"><%= helpers.link_to 'Volver a iniciar sesión', helpers.login_path %></p>
-  </div>
+<%= render Auth::FormComponent.new(url: helpers.passwords_path, title: t('identity.recovery.title'),
+                                   description: t('identity.recovery.description')) do %>
+  <%= helpers.auth_field(:recovery, :email) %>
+  <%= helpers.auth_action(t('identity.recovery.send_link')) %>
+  <p class="pc-register"><%= helpers.link_to t('identity.back'), helpers.login_path %></p>
 <% end %>

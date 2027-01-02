@@ -20,14 +20,13 @@ RSpec.describe 'Identity form feedback', type: :request do
   end
 
   it 'links Bootstrap feedback to empty login fields without native browser validation', :aggregate_failures do
-    post login_path, params: { email: '', password: '' }
+    expect { post login_path, params: { email: '', password: '' } }.not_to change(LoginAttempt, :count)
     expect(response).to have_http_status(:unprocessable_content)
     expect(page_body).to have_css('form[novalidate] input.form-control.is-invalid[aria-invalid=true]', count: 2)
     expect(page_body).to have_css('#login-email[aria-describedby="login-email-error"]')
     expect(page_body).to have_css('#login-email-error.invalid-feedback',
                                   exact_text: 'Correo electrónico no puede estar vacío.')
     expect(page_body).to have_css('#login-password-error', exact_text: 'Contraseña no puede estar vacía.')
-    expect(LoginAttempt.count).to eq(0)
   end
 
   it 'retains invalid addresses without sending a recovery request' do
@@ -64,7 +63,7 @@ RSpec.describe 'Identity form feedback', type: :request do
   it 'allows safe retries after a failed password reset', :aggregate_failures do
     token = Authentication::AccountLinks.new(:recovery).issue(activate_identity)
     submit_recovery(token, 'á' * 37)
-    expect(page_body).to have_text('Contraseña no puede superar los 72 bytes.')
+    expect(page_body).to have_text('Contraseña es demasiado larga. Usa una frase más corta.')
     submit_recovery(token, 'passwordpassword')
     expect(page_body).to have_css('#new-password-error', text: 'Contraseña debe ser segura')
     submit_recovery(token, 'A different password phrase')

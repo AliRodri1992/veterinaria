@@ -1,21 +1,16 @@
-<%= helpers.account_form(helpers.register_path) do %>
-  <div class="pc-auth-form pc-registration">
-    <div>
-      <h1><%= t('identity.registration.title') %></h1>
-      <p><%= t('identity.registration.description') %></p>
-    </div>
-    <div class="pc-registration-names">
-      <%= helpers.auth_field(:register, :first_name) %>
-      <%= helpers.auth_field(:register, :last_name) %>
-    </div>
-    <%= helpers.auth_field(:register, :email) %>
-    <div class="pc-registration-passwords">
-      <%= render 'authentication/new_password' %>
-    </div>
-    <%= helpers.auth_action(t('identity.registration.create')) %>
-    <p class="pc-register">
-      <%= t('identity.registration.account') %>
-      <%= helpers.link_to t('identity.registration.login'), helpers.login_path %>
-    </p>
+<%= render Auth::FormComponent.new(url: helpers.register_path, title: t('identity.registration.title'),
+                                   description: t('identity.registration.description'), variant: :registration) do %>
+  <div class="pc-registration-names">
+    <%= helpers.auth_field(:register, :first_name) %>
+    <%= helpers.auth_field(:register, :last_name) %>
   </div>
+  <%= helpers.auth_field(:register, :email) %>
+  <div class="pc-registration-passwords">
+    <%= render 'authentication/new_password' %>
+  </div>
+  <%= helpers.auth_action(t('identity.registration.create')) %>
+  <p class="pc-register">
+    <%= t('identity.registration.account') %>
+    <%= helpers.link_to t('identity.login.title'), helpers.login_path %>
+  </p>
 <% end %>

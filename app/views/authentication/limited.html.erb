@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= t('identity.limited.title') %> · <%= t('application.name') %></title>
+    <%= stylesheet_link_tag :app %>
+  </head>
+  <body>
+    <main class="pc-limit">
+      <%= brand_link %>
+      <%= render Auth::ResultComponent.new(title: t('identity.limited.title'),
+                                           message: t('identity.limited.wait', seconds: remaining)) do %>
+        <%= ui_action_link t('identity.back'), login_path %>
+        <%= link_to t('identity.limited.home'), root_path %>
+      <% end %>
+    </main>
+  </body>
+</html>

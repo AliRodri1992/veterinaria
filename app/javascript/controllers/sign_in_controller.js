@@ -1,7 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["field", "toggle", "remember"]
+  static targets = ["field", "toggle", "remember", "guide"]
+
+  connect() {
+    this.update()
+  }
 
   toggleVisibility({ currentTarget }) {
     this.setVisible(currentTarget, !currentTarget.classList.contains("is-visible"))
@@ -12,8 +16,48 @@ export default class extends Controller {
       (field) => field.id === button.getAttribute("aria-controls"),
     )
     password.type = visible ? "text" : "password"
-    button.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña")
+    button.setAttribute("aria-label", visible ? button.dataset.hide : button.dataset.show)
     button.classList.toggle("is-visible", visible)
+  }
+
+  caps(event) {
+    const indicator = event.target.closest(".pc-credential")?.querySelector(".pc-caps")
+    if (indicator) indicator.hidden = !event.getModifierState("CapsLock")
+  }
+
+  update() {
+    if (!this.hasGuideTarget) return
+    const guide = this.guideTarget
+    const { password, password_confirmation: confirmation } = this.element.elements
+    const value = password.value
+    const length = Array.from(value).length
+    const labels = guide.dataset
+    const tooLong = new TextEncoder().encode(value).length > Number(labels.maximum)
+    const short = length < Number(labels.minimum)
+    const varied = new Set(value.toLowerCase()).size
+    const score = short || tooLong ? 0 : varied < 7 ? 1 : length < 20 || varied < 10 ? 2 : 3
+    const strength = [
+      tooLong ? labels.long : labels.short,
+      labels.weak,
+      labels.medium,
+      labels.strong,
+    ]
+    const match =
+      confirmation.value && (confirmation.value === value ? labels.match : labels.mismatch)
+    guide.querySelector("meter").value = score
+    guide.querySelector("span").textContent = [value && strength[score], match]
+      .filter(Boolean)
+      .join(" · ")
+  }
+
+  submit(event) {
+    const button = this.element.querySelector("[data-busy]")
+    if (!button || event.defaultPrevented) return
+    if (button.disabled) return event.preventDefault()
+    button.dataset.label = button.textContent
+    button.textContent = button.dataset.busy
+    button.setAttribute("aria-busy", "true")
+    button.disabled = true
   }
 
   reset() {
@@ -22,5 +66,13 @@ export default class extends Controller {
       field.value = ""
     })
     if (this.hasRememberTarget) this.rememberTarget.checked = false
+    this.element.querySelectorAll(".pc-caps").forEach((indicator) => (indicator.hidden = true))
+    const button = this.element.querySelector("[data-busy][disabled]")
+    if (button) {
+      button.textContent = button.dataset.label
+      button.setAttribute("aria-busy", "false")
+      button.disabled = false
+    }
+    this.update()
   }
 }

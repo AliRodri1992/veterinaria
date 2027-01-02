@@ -1,0 +1,5 @@
+<% content_for :title, "#{t('identity.invalid_link')} · #{t('application.name')}" %>
+<%= render Auth::ResultComponent.new(title: t('identity.invalid_link'), message: t('identity.expired')) do %>
+  <%= ui_action_link t('identity.recovery.again'), forgot_password_path %>
+  <%= link_to t('identity.back'), login_path %>
+<% end %>

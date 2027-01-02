@@ -24,18 +24,69 @@ en:
           incorrect: is incorrect.
           invalid: has an invalid format.
           too_long: cannot exceed %{count} characters.
-          too_many_bytes: cannot exceed 72 bytes.
+          too_many_bytes: is too long. Use a shorter phrase.
           too_short: must be at least %{count} characters.
           unsafe: must be secure and different from previous passwords.
   identity:
+    back: Back to sign in
+    companions: for those you love.
     confirmed: Account updated. Sign in to continue.
     email_change: Confirm the link sent to your new email address.
-    expired: Invalid or expired request. Request another link.
+    expired: The link has expired, has already been used or is invalid. Request a
+      new link.
     invalid: Unable to sign in.
+    invalid_link: Link unavailable
+    limited:
+      home: Go to home page
+      title: Too many requests
+      wait: Try again in %{seconds} seconds.
+    login:
+      forgot: Forgot your password?
+      legend: Sign-in details
+      no_account: Don't have an account?
+      remember: Remember me
+      title: Sign in
+    password:
+      caps: Caps Lock is on
+      changed: Password updated. Sign in with your new password.
+      hide: Hide password
+      hide_confirmation: Hide password confirmation
+      hint: Unique phrase of %{minimum}+ characters.
+      long: Shorten the phrase
+      match: Match
+      medium: Fair
+      mismatch: No match
+      short: Too short
+      show: Show password
+      show_confirmation: Show password confirmation
+      strength: Estimated strength
+      strong: Strong
+      weak: Weak
+    placeholder:
+      confirmation: Repeat password
+      email: name@example.com
+      first_name: Alex
+      last_name: Smith
+      password: Your password
+    recovery:
+      again: Request a new link
+      change: Use another email
+      description: Enter your email to receive a recovery or verification link.
+      resend: Resend link
+      send_link: Send recovery link
+      sent_title: Check your email
+      title: Recover password
+      wait: You can resend the link in %{seconds} s.
     registration:
       account: Already have an account?
       create: Create my account
       description: You can link your account to a veterinary practice later.
-      login: Sign in
       title: Register my account
+    reset: Reset password
     sent: If your account is eligible, you will receive an email with the next steps.
+    submitting: Submitting…
+    verify:
+      action: Confirm
+      description: Confirm only if you requested this change.
+      title: Verify email
+    welcome: Together we care
