@@ -22,7 +22,7 @@ RSpec.describe 'Responsive layouts', :js, type: :system do
   it 'gives the message its own row before the send action on phones' do
     page.current_window.resize_to(390, 840)
     enter_dashboard(app_dashboard_path)
-    click_button 'Asistente IA'
+    find('button[aria-label="Asistente IA"]').click
     dialog = find('dialog[open]')
     message = dialog.find('input[aria-label="Mensaje"]').native.rect
     send_button = dialog.find_button('Enviar').native.rect
