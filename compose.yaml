@@ -44,7 +44,7 @@ services:
       <<: *infra
       css:
         condition: service_healthy
-    environment: &web_environment
+    environment:
       REDIS_URL: redis://redis:6379/0
       KREDIS_URL: redis://redis:6379/1
       RAILS_ENV: development
@@ -81,19 +81,6 @@ services:
       timeout: 3s
       retries: 20
       start_period: 30s
-
-  sidekiq:
-    <<: *rails
-    profiles: [sidekiq]
-    env_file: *development_env
-    environment:
-      <<: *web_environment
-      SOLID_QUEUE_IN_PUMA: ""
-    volumes:
-      - .:/rails
-      - /rails/node_modules
-      - /rails/tmp
-    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
 
   test: &test
     <<: *rails

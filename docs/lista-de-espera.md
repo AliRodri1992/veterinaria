@@ -32,7 +32,7 @@ La captura está cerrada por defecto fuera de desarrollo y pruebas. Para habilit
 
 La aplicación registra la versión y la fecha de consentimiento. Cambia la versión cuando actualices el aviso. Desactivar la captura cierra los formularios y el endpoint de registro. Las invitaciones emitidas se administran por separado.
 
-Antes de habilitar la captura pública configura un remitente real en `MAIL_FROM`, el transporte de correo, el dominio HTTPS, Redis y el trabajador de Solid Queue. Define la política de conservación de los datos. Los reportes CSV y XLSX contienen información personal y deben compartirse solo con personal autorizado.
+Antes de habilitar la captura pública configura un remitente real en `MAIL_FROM`, el transporte de correo, el dominio HTTPS, Redis y el [trabajador de Solid Queue](trabajos.md). Define la política de conservación de los datos. Los reportes CSV y XLSX contienen información personal y deben compartirse solo con personal autorizado.
 
 ## Pruebas
 

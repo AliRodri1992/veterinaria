@@ -3,7 +3,7 @@
 # Migrations run separately with the schema owner's credentials.
 if [[ "${RAILS_ENV:-}" == production || "${RAILS_ENV:-}" == staging ]]; then
   case " $* " in
-    *" server "*|*" puma "*|*" bin/jobs "*|*" ./bin/jobs "*|*" sidekiq "*)
+    *" server "*|*" puma "*|*" bin/jobs "*|*" ./bin/jobs "*)
       ./bin/rails runner 'DatabaseRole.verify_all!'
       ;;
   esac

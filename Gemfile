@@ -41,7 +41,6 @@ gem 'roo', require: false
 gem 'roo-xls', require: false
 gem 'ruby-vips', '~> 2.0', require: false
 gem 'secure_headers'
-gem 'sidekiq'
 gem 'solid_cable'
 gem 'solid_cache'
 gem 'solid_queue'

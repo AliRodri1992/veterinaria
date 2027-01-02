@@ -1,7 +1,13 @@
+require 'net/smtp'
+
 # Pass only account IDs and versions to the worker, never bearer tokens.
 class AccountLinkJob < ApplicationJob
-  self.queue_adapter = :sidekiq unless Rails.env.local?
+  queue_as :identity
+  self.enqueue_after_transaction_commit = true
   self.log_arguments = false
+
+  # Limit retries to connection failures and explicit temporary SMTP refusals.
+  retry_on Net::OpenTimeout, Errno::ECONNREFUSED, Net::SMTPServerBusy, wait: 15.seconds, attempts: 3
 
   VERSIONS = { verification: :verification_version, email_change: :verification_version,
                recovery: :password_reset_version }.freeze

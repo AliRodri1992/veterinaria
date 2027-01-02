@@ -65,7 +65,7 @@ Las conexiones Rails tienen un máximo de 15 segundos por sentencia, 3 segundos 
    ```sh
    psql -X -1 -d "$DB_NAME" -v runtime_role="$RUNTIME_ROLE" -f db/security/runtime.sql
    ```
-4. Configura `POSTGRES_HOST`, `POSTGRES_USER` y `POSTGRES_PASSWORD` con el login restringido. Revisa también cualquier URL de conexión que sustituya estos valores. Kamal requiere estos secretos, `ALLOWED_HOSTS`, `REDIS_URL` y `RAILS_MASTER_KEY`.
+4. Configura `POSTGRES_HOST`, `POSTGRES_USER` y `POSTGRES_PASSWORD` con el login restringido. Revisa también cualquier URL de conexión que sustituya estos valores. Kamal requiere estos secretos, `ALLOWED_HOSTS`, `REDIS_URL`, `KREDIS_URL` y `RAILS_MASTER_KEY`.
 5. Con las credenciales de ejecución verifica `bin/rails runner 'DatabaseRole.verify_all!'`. El punto de entrada de Docker ejecuta el control para el servidor y trabajadores habituales. Repite el control si usas otro lanzador. La comprobación rechaza privilegios excesivos comunes. Confirma además el acceso de lectura y escritura necesario en cada base.
 
 ## 6. Verificación automática

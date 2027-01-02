@@ -220,7 +220,7 @@ Para habilitarlo en desarrollo, define `MISSION_CONTROL_JOBS_USER` y `MISSION_CO
 
 En staging y producción configura ambos secretos en el entorno del servicio o usa las credenciales cifradas de Rails bajo `mission_control.http_basic_auth_user` y `mission_control.http_basic_auth_password`. Las variables de entorno tienen prioridad. Sin credenciales el panel rechaza el acceso. Publica `/jobs` únicamente mediante HTTPS y limita el acceso al personal de operaciones. Si usas un proxy, configura el protocolo reenviado para que Rails reconozca HTTPS.
 
-En cada despliegue prepara las bases con `bin/rails db:prepare` en un proceso separado con el rol de migración. Ejecuta `bin/jobs` como proceso separado o activa `SOLID_QUEUE_IN_PUMA=true` en el servidor web. Evita enviar secretos como argumentos de los trabajos. El filtro del panel solo cubre las claves configuradas.
+En cada despliegue prepara las bases con `bin/rails db:prepare` en un proceso separado con el rol de migración. En Kamal el rol `job` ejecuta `bin/jobs` y el servidor web tiene `SOLID_QUEUE_IN_PUMA=false`. Evita enviar secretos como argumentos de los trabajos. El filtro del panel solo cubre las claves configuradas.
 
 ## Servicios y bibliotecas
 
@@ -228,10 +228,11 @@ En cada despliegue prepara las bases con `bin/rails db:prepare` en un proceso se
 
 El servicio web de desarrollo arranca Redis dentro de la red de Compose. Redis usa un volumen persistente y no publica puertos en el equipo. Después de actualizar las dependencias ejecuta `docker compose up --build --wait web`.
 
-- Active Job sigue usando Solid Queue. El panel `/jobs` muestra esos trabajos.
-- Sidekiq procesa trabajos que incluyen `Sidekiq::Job` en la cola `default`. Inicia el proceso opcional con `docker compose --profile sidekiq up -d sidekiq` y consulta su salida con `docker compose logs -f sidekiq`. La concurrencia predeterminada es 5 y se ajusta mediante `SIDEKIQ_CONCURRENCY`. Dimensiona también el pool de PostgreSQL.
-- Fuera de Compose ejecuta `bundle exec sidekiq -C config/sidekiq.yml` con el mismo `REDIS_URL` que el servidor web. Asigna instancias o bases independientes a cada ambiente. Usa una política de memoria `noeviction` para las colas.
-- Kredis usa `KREDIS_URL` y el prefijo `veterinaria:<entorno>`. En desarrollo Compose asigna la base 0 a Sidekiq y la 1 a Kredis. Para pruebas con Redis reserva una base exclusiva mediante `KREDIS_TEST_URL`.
+Antes de actualizar una instalación anterior, consulta el [procedimiento de transición a Solid Queue](docs/trabajos.md). Incluye la revisión de trabajos pendientes y el plan de reversión.
+
+- Active Job usa Solid Queue en desarrollo, staging y producción. La base PostgreSQL de colas es independiente. Las pruebas de Rails conservan el adaptador de prueba.
+- En desarrollo, `docker compose up -d --wait web` inicia web, CSS, PostgreSQL y Redis. Puma ejecuta Solid Queue. Reconstruye la imagen una vez al cambiar de dependencias.
+- Rack::Attack usa `REDIS_URL` para sus contadores. Kredis usa `KREDIS_URL` y el prefijo `veterinaria:<entorno>`. Compose usa las bases Redis 0 y 1 respectivamente. Reserva una base exclusiva para `KREDIS_TEST_URL`.
 
 ### HTTP y archivos
 

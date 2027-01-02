@@ -25,7 +25,7 @@ En desarrollo, abrir /register, crear una cuenta personal y consultar /letter_op
 
 Los límites se encuentran en config/security.yml. Las contraseñas deben tener al menos 15 caracteres y ocupar hasta 72 bytes en UTF-8. El control local de patrones comunes se complementa con COMPROMISED_PASSWORDS_FILE, una ruta a un archivo privado de huellas SHA-256 hexadecimales, una por línea. Sin ese archivo solo se aplica la lista incluida y la detección de repeticiones. No enviar contraseñas a servicios externos.
 
-En producción y staging configurar MAIL_FROM, la entrega SMTP y la dirección pública HTTPS como primer nombre de ALLOWED_HOSTS. Ejecutar Sidekiq para la cola default con REDIS_URL. Los enlaces se generan en el worker a partir del ID, propósito y versión. No se encolan contraseñas ni enlaces. Los enlaces caducan a los 15 minutos para recuperación, 30 minutos para cambio de correo y 24 horas para verificación desde su generación. Mantener el planificador de Solid Queue para la limpieza diaria de sesiones e intentos tras 90 días.
+En producción y staging configurar MAIL_FROM, la entrega SMTP y la dirección pública HTTPS como primer nombre de ALLOWED_HOSTS. Ejecutar [Solid Queue](trabajos.md) con `bin/jobs` para consumir la cola `identity`. Los enlaces se generan en el worker a partir del ID, propósito y versión. No se encolan contraseñas ni enlaces. Los enlaces caducan a los 15 minutos para recuperación, 30 minutos para cambio de correo y 24 horas para verificación desde su generación. Mantener el planificador de Solid Queue para la limpieza diaria de sesiones e intentos tras 90 días.
 
 ## Actualización y reversión
 

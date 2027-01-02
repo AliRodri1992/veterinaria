@@ -13,3 +13,9 @@ options = Rails.application.config.session_options
 abort 'Unsafe session cookies' unless options[:secure] && options[:httponly] && options[:same_site] == :lax
 
 puts 'Production host, HTTPS and HSTS checks passed'
+
+# Test uses an in-memory adapter. Check the actual deployment adapters at production boot.
+[AccountLinkJob, IdentityRetentionJob, WaitlistMailer.delivery_job].each do |job|
+  abort "Unexpected queue adapter for #{job}" unless job.queue_adapter_name == 'solid_queue'
+end
+puts 'Production jobs use Solid Queue'
