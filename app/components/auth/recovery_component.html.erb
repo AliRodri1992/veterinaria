@@ -1,7 +1,9 @@
 <%= helpers.account_form(helpers.passwords_path) do %>
-  <h1>Recuperar contraseña</h1>
-  <p>Escribe tu correo para recibir un enlace de recuperación. Si falta verificar la cuenta, te enviaremos la confirmación.</p>
-  <%= helpers.auth_field(:recovery, :email) %>
-  <%= helpers.auth_action('Enviar enlace de recuperación') %>
-  <p class="pc-register"><%= helpers.link_to 'Volver a iniciar sesión', helpers.login_path %></p>
+  <div class="pc-auth-form">
+    <h1>Recuperar contraseña</h1>
+    <p>Escribe tu correo para recibir un enlace de recuperación. Si falta verificar la cuenta, te enviaremos la confirmación.</p>
+    <%= helpers.auth_field(:recovery, :email) %>
+    <%= helpers.auth_action('Enviar enlace de recuperación') %>
+    <p class="pc-register"><%= helpers.link_to 'Volver a iniciar sesión', helpers.login_path %></p>
+  </div>
 <% end %>

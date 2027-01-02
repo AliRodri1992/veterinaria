@@ -1,14 +1,16 @@
 <%= helpers.account_form(helpers.login_path) do %>
-  <h1 id="login-title">Iniciar sesión</h1>
-  <fieldset>
-    <legend class="visually-hidden">Datos de acceso</legend>
-    <%= helpers.auth_field(:login, :email) %>
-    <%= helpers.auth_field(:login, :password) %>
-    <div class="pc-access-options">
-      <label><%= tag.input type: 'checkbox', name: 'remember', value: '1', autocomplete: 'off', data: { sign_in_target: 'remember' } %> Recordar sesión</label>
-      <%= helpers.link_to '¿Olvidaste tu contraseña?', helpers.forgot_password_path %>
-    </div>
-    <%= helpers.auth_action('Iniciar sesión') %>
-  </fieldset>
-  <p class="pc-register">¿Aún no tienes cuenta? <%= helpers.link_to 'Crear mi cuenta', helpers.register_path %></p>
+  <div class="pc-auth-form">
+    <h1 id="login-title">Iniciar sesión</h1>
+    <fieldset>
+      <legend class="visually-hidden">Datos de acceso</legend>
+      <%= helpers.auth_field(:login, :email) %>
+      <%= helpers.auth_field(:login, :password) %>
+      <div class="pc-access-options">
+        <label><%= tag.input type: 'checkbox', name: 'remember', value: '1', autocomplete: 'off', data: { sign_in_target: 'remember' } %> Recordar sesión</label>
+        <%= helpers.link_to '¿Olvidaste tu contraseña?', helpers.forgot_password_path %>
+      </div>
+      <%= helpers.auth_action('Iniciar sesión') %>
+    </fieldset>
+    <p class="pc-register">¿Aún no tienes cuenta? <%= helpers.link_to 'Crear mi cuenta', helpers.register_path %></p>
+  </div>
 <% end %>

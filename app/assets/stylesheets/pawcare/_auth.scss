@@ -154,7 +154,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px 12px;
-  margin: -8px 0 20px;
+  margin-bottom: var(--auth-gap);
   font-size: 0.84rem;
 
   label {
@@ -179,15 +179,12 @@
 
 .pc-register {
   text-align: center;
-  margin: 28px 0 0;
-  padding-top: 22px;
+  padding-top: var(--auth-gap);
   border-top: 1px solid var(--vet-border);
   color: var(--vet-muted);
 
   a {
-    display: block;
     font-weight: 600;
-    margin-top: 4px;
   }
 }
 
@@ -328,26 +325,39 @@
   white-space: normal;
 }
 
-.pc-auth:has(.pc-registration) {
-  --registration-gap: clamp(8px, 2svh - 4px, 20px);
+.pc-auth:has(.pc-auth-form) {
+  --auth-width: 410px;
+  --auth-gap: clamp(8px, 2svh - 4px, 20px);
 
-  padding-block: var(--registration-gap);
+  padding-block: var(--auth-gap);
 
-  main {
-    grid-template-columns: 2fr 3fr;
+  &:has(.pc-registration) {
+    --auth-width: 560px;
+
+    @media (width >= 960px) {
+      main {
+        grid-template-columns: 2fr 3fr;
+      }
+    }
+
+    @media (height < 645px) {
+      --auth-gap: 2px;
+
+      padding-block: 0;
+    }
   }
 
   .pc-entry {
-    grid-template-columns: minmax(0, 560px);
+    grid-template-columns: minmax(0, var(--auth-width));
     justify-content: center;
-    padding: calc(2 * var(--registration-gap)) clamp(18px, 3vw, 44px);
+    padding: calc(2 * var(--auth-gap)) clamp(18px, 3vw, 44px);
   }
 
   .pc-entry-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    margin-bottom: var(--registration-gap);
+    margin-bottom: var(--auth-gap);
   }
 
   .pc-brand {
@@ -364,7 +374,7 @@
   }
 
   @media (width < 960px) {
-    width: min(94%, 610px);
+    width: min(94%, calc(var(--auth-width) + 50px));
 
     main {
       grid-template-columns: minmax(0, 1fr);
@@ -376,25 +386,19 @@
   }
 
   @media (width < 560px), (height < 660px) {
-    --registration-gap: clamp(6px, 3svh - 12px, 14px);
+    --auth-gap: clamp(6px, 3svh - 12px, 14px);
 
     .pc-entry {
-      padding: var(--registration-gap) clamp(12px, 4vw, 24px);
+      padding: var(--auth-gap) clamp(12px, 4vw, 24px);
     }
 
     h1 {
       font-size: 1.5rem;
     }
   }
-
-  @media (height < 645px) {
-    --registration-gap: 2px;
-
-    padding-block: 0;
-  }
 }
 
-.pc-registration,
+.pc-auth-form,
 .pc-registration-names,
 .pc-registration-passwords {
   display: grid;
@@ -417,7 +421,7 @@
   }
 }
 
-.pc-registration {
+.pc-auth-form {
   h1 {
     margin-bottom: 4px;
   }
@@ -429,14 +433,16 @@
     color: var(--vet-muted);
   }
 
-  > :first-child {
+  > :first-child,
+  > p {
     text-align: center;
   }
 
   > :first-child,
+  > p:not(.pc-register),
   .pc-registration-passwords p,
   .pc-button {
-    margin-bottom: var(--registration-gap);
+    margin-bottom: var(--auth-gap);
   }
 
   .pc-auth-field {
@@ -468,15 +474,9 @@
       padding-block: 9px;
     }
   }
+}
 
-  .pc-register {
-    padding-top: var(--registration-gap);
-
-    a {
-      display: inline;
-    }
-  }
-
+.pc-registration {
   @media (width < 960px) and (height < 740px) {
     > :first-child p {
       display: none;
