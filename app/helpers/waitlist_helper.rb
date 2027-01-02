@@ -7,8 +7,8 @@ module WaitlistHelper
     ui_button(label, data:, aria: { haspopup: 'dialog' }, **)
   end
 
-  def self.waitlist_column(field)
-    { branches: 'col-12 col-sm-5', plan: 'col-12 col-sm-7' }.fetch(field, 'col-12')
+  def waitlist_column(field)
+    class_names('col-12', 'col-sm-5' => field == :branches, 'col-sm-7' => field == :plan)
   end
 
   def waitlist_form
