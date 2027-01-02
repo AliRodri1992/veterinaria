@@ -16,6 +16,13 @@ RSpec.describe UiHelper, type: :request do
     expect(files).to be_empty, "Use ui_form as documented in docs/formularios.md: #{files.join(', ')}"
   end
 
+  it 'keeps Bootstrap field feedback in the shared component' do
+    component = Rails.root.join('app/components/ui/form_field_component.html.erb')
+    templates = Rails.root.glob('app/{views,components}/**/*.erb')
+    overrides = templates.reject { |file| file == component }.select { |file| file.read.include?('invalid-feedback') }
+    expect(overrides).to be_empty
+  end
+
   it 'disables native validation and keeps existing Stimulus actions on account forms' do
     get login_path
     form = Capybara.string(response.body).find('form[novalidate]')

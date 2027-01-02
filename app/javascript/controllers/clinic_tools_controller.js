@@ -54,13 +54,13 @@ export default class extends Controller {
 
     const message = document.createElement("div")
     message.id = `${input.id}-error`
-    message.className = "invalid-feedback"
+    message.className = "invalid-feedback d-block"
     message.setAttribute("role", "alert")
     message.textContent = input.dataset.blank
     input.classList.add("is-invalid")
     input.setAttribute("aria-invalid", "true")
     input.setAttribute("aria-describedby", message.id)
-    input.after(message)
+    input.parentElement.querySelector(".pc-field-feedback").append(message)
   }
 
   send(event) {

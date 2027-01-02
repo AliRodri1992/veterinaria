@@ -3,13 +3,23 @@ require 'rails_helper'
 RSpec.describe 'Early access dialog', :js, type: :system do
   before { Rack::Attack.reset! }
 
-  it 'focuses the first invalid control without leaving the modal' do
+  def control_offsets
+    page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll('.pc-wait-fields :is(.form-control, .form-check-input, .form-select, button)'),
+        control => control.getBoundingClientRect().top - control.form.getBoundingClientRect().top)
+    JS
+  end
+
+  it 'focuses the first invalid control without moving the other controls', :aggregate_failures do
     visit root_path
     click_button 'Solicitar acceso anticipado'
+    positions = control_offsets
     within('dialog[open]') { click_button 'Unirme a la lista de espera' }
     expect(page).to have_css('#waitlist-full_name.is-invalid:focus')
+    expect(control_offsets).to eq(positions)
     fill_in 'Nombre completo', with: 'Ana'
     expect(page).to have_no_css('#waitlist-full_name-error')
+    expect(control_offsets).to eq(positions)
   end
 
   def submit_request

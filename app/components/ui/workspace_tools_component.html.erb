@@ -41,6 +41,7 @@
             <div class="flex-grow-1">
               <%= tag.input id: "#{icon}-message", class: 'form-control', maxlength: 500, autocomplete: 'off',
                             aria: { label: t('forms.message'), required: true }, data: { blank: t('forms.message_blank') } %>
+              <div class="pc-field-feedback"></div>
             </div>
             <%= helpers.ui_button(t('forms.send'), type: :submit) %>
           <% end %>

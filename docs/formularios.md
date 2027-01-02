@@ -1,6 +1,6 @@
 # Convención de formularios y validaciones
 
-Aplica a todos los formularios nuevos y a los que se modifiquen en la aplicación. Usa como ejemplos el alta de roles en `app/views/roles/index.html.erb` y la vista previa **PawCare Vet → Validaciones de formularios** en [Lookbook](http://localhost:3000/lookbook).
+Aplica a todos los formularios de la aplicación. Usa como ejemplos el alta de roles en `app/views/roles/index.html.erb` y la vista previa **PawCare Vet → Validaciones de formularios** en [Lookbook](http://localhost:3000/lookbook).
 
 ## Responsabilidades
 
@@ -9,6 +9,15 @@ Aplica a todos los formularios nuevos y a los que se modifiquen en la aplicació
 - **I18n.** Define los nombres de los atributos y las validaciones en `config/locales/<módulo>/es-MX.yml` y `en.yml`. Usa `activerecord` o `activemodel` según el objeto. Cada traducción de error aporta el motivo, con concordancia y puntuación. Rails agrega el nombre traducido mediante `errors.full_messages_for`. El resultado debe leerse como «Correo electrónico no puede estar vacío.». Evita concatenar textos o repetir el atributo.
 - **Vista y ViewComponents.** Usa `ui_form` para abrir el formulario y `ui_field` para cada campo con validaciones. El segundo renderiza `Ui::FormFieldComponent`. En un ViewComponent llama a los helpers mediante `helpers`. Si el control necesita iconos u otra composición especial, reutiliza el componente dentro de su plantilla, como hace `Auth::FieldComponent`.
 - **Stimulus.** El controlador `validation` enfoca el primer campo inválido y limpia únicamente el aviso del campo editado. El servidor vuelve a validar en cada envío. Evita duplicar las reglas de negocio en JavaScript.
+
+## Espacio reservado para las validaciones
+
+Todos los formularios deben reservar desde el primer render el espacio que ocuparán sus mensajes de validación. Los campos, las etiquetas y los botones deben conservar su posición al aparecer, cambiar o desaparecer los errores, incluso cuando varios campos fallan a la vez.
+
+- Usa `ui_field` o `Ui::FormFieldComponent`. El componente conserva un contenedor `.pc-field-feedback` debajo de cada control y reserva dos líneas por defecto. El espacio ya forma parte de la separación entre campos.
+- Ajusta `--pc-feedback-lines` en el contenedor del campo si sus traducciones necesitan más espacio. Por ejemplo, el consentimiento de la lista de espera reserva hasta cuatro líneas en móviles. Comprueba el mensaje más largo admitido en cada idioma y ancho. Usa altura mínima y permite que el texto crezca con el zoom. Evita alturas fijas, recortes y mensajes superpuestos.
+- Solo el mensaje real lleva `role="alert"`, el identificador de error y la clase `invalid-feedback`. Al corregir el campo, elimina el mensaje y su referencia `aria-describedby` y conserva el contenedor vacío. Las validaciones locales de Stimulus siguen la misma regla.
+- Si el formulario presenta errores generales de validación, reserva también su espacio desde el inicio. Los campos ocultos y las acciones sin validación individual no necesitan un contenedor por control.
 
 ## Ejemplo de un formulario con errores
 
@@ -40,8 +49,11 @@ El controlador suministra `draft`, la instancia de `Role` que se está creando. 
 
 Agrega pruebas de solicitud para envíos válidos e inválidos, estado 422, texto traducido, campos conservados y ausencia de secretos. Cubre en pruebas de sistema el foco, la corrección de errores y el envío posterior. Verifica en ambos temas que los mensajes sean legibles y no se superpongan.
 
+En RSpec, compara la posición de los controles y del botón de envío antes del envío inválido, con los errores visibles y después de corregirlos. Prueba en móvil y escritorio. En diálogos con desplazamiento, mide las posiciones respecto al formulario para distinguir el movimiento del contenido del desplazamiento al primer error. Consulta `spec/system/authentication_layout_spec.rb` y `spec/system/waitlist_spec.rb`.
+
 ```sh
-docker compose run --rm test-local spec/conventions/ui_helper_spec.rb spec/components/ui/form_field_component_spec.rb
+docker compose run --rm test-local spec/conventions/ui_helper_spec.rb spec/components/ui/form_field_component_spec.rb \
+  spec/system/authentication_layout_spec.rb spec/system/waitlist_spec.rb spec/system/workspace_spec.rb
 ```
 
 La suite de RSpec que ejecutan Overcommit antes del push y GitHub Actions detecta formularios que omiten el helper en vistas, componentes y helpers. El control de estructura complementa las pruebas de comportamiento de cada pantalla. Valida las traducciones con `bundle exec i18n-tasks health`. Para claves que Rails resuelve dinámicamente, limita cualquier excepción de detección al modelo correspondiente.

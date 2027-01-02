@@ -82,8 +82,18 @@ body:has(.pc-wait-dialog[open]) {
 .pc-wait-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 12px;
+  gap: 0 12px;
   font-size: 0.875rem;
+
+  .form-check {
+    --pc-feedback-lines: 3;
+  }
+
+  @media (width < 420px) {
+    .form-check {
+      --pc-feedback-lines: 4;
+    }
+  }
 
   label {
     font-weight: 600;
@@ -168,8 +178,7 @@ body:has(.pc-wait-dialog[open]) {
   }
 
   .pc-wait-fields {
-    grid-template-columns: 1fr;
-    gap: 7px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pc-intro .pc-market-actions > * {
