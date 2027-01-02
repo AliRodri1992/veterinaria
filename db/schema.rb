@@ -586,12 +586,12 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_02_000001) do
   end
 
   create_table "languages", force: :cascade do |t|
-    t.boolean "active", default: false, null: false
     t.string "code", null: false
     t.string "name", null: false
     t.string "native_name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "active", default: false, null: false
     t.index ["code"], name: "index_languages_on_code", unique: true
   end
 
