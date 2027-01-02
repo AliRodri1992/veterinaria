@@ -1,7 +1,7 @@
 <section class="pc-panel pc-ledger" id="<%= table %>" data-search="<%= dashboard_sections[table].last %>">
-  <div class="pc-heading">
-    <h2><%= dashboard_area == 'app' ? 'Agenda de hoy' : 'Veterinarias' %></h2>
-    <select class="form-select" aria-label="Filtrar por estado" data-action="ledger#filter">
+  <div class="pc-heading row g-0">
+    <h2 class="col-12 col-sm-auto"><%= dashboard_area == 'app' ? 'Agenda de hoy' : 'Veterinarias' %></h2>
+    <select class="form-select col-12 col-sm-auto" aria-label="Filtrar por estado" data-action="ledger#filter">
       <option value="">Todos los estados</option>
       <%= options_for_select(data[:rows].map { |row| row[3] }.uniq) %>
     </select>

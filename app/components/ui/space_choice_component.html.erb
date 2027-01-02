@@ -4,5 +4,5 @@
     <%= form.hidden_field key, value: value %>
   <% end %>
   <%= form.button @label, class: 'btn btn-primary w-100' %>
-  <label class="mt-2"><%= form.check_box :remember, id: nil %> <%= t('access.remember') %></label>
+  <label class="col-12 mt-2"><%= form.check_box :remember, id: nil %> <%= t('access.remember') %></label>
 <% end %>

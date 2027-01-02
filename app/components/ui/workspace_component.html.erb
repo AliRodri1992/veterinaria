@@ -36,7 +36,7 @@
   <div class="pc-content" data-workspace-target="content">
     <header class="pc-bar pc-toolbar">
       <button class="pc-tool" aria-label="Menú principal" aria-controls="workspace-menu" data-workspace-target="menu" data-action="workspace#toggle"><%= helpers.ui_icon(:menu) %></button>
-      <div class="pc-search">
+      <div class="pc-search col-12 flex-sm-shrink-1 order-last order-sm-0">
         <%= helpers.ui_icon(:search) %>
         <input type="search" placeholder="Buscar" aria-label="Buscar en el panel" data-action="focus->workspace#search input->workspace#search" data-workspace-target="query" autocomplete="off">
         <div data-turbo="false" class="pc-results" data-workspace-target="results" hidden></div>

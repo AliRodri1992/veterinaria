@@ -371,8 +371,10 @@
 .pc-ledger {
   min-width: 0;
 
-  .form-select {
-    width: auto;
+  @media (width >= 576px) {
+    .form-select {
+      width: auto;
+    }
   }
 
   .table-responsive {
@@ -589,6 +591,22 @@
 
   .pc-search input {
     font-size: 16px;
+  }
+}
+
+@media (width < 576px) {
+  .pc-workspace .pc-toolbar {
+    flex-wrap: wrap;
+    height: auto;
+
+    .pc-search {
+      flex: 0 0 100%;
+      max-width: none;
+    }
+
+    .pc-tools {
+      margin-left: auto;
+    }
   }
 }
 

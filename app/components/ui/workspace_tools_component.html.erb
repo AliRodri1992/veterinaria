@@ -36,14 +36,16 @@
           <div role="log" aria-label="Conversación">
             <p><%= icon == :chat ? 'Recepción · La agenda de hoy está lista.' : 'Puedo mostrarte las citas pendientes o la próxima cita de ejemplo.' %></p>
           </div>
-          <%= helpers.ui_form url: '#', method: :get, class: 'd-flex align-items-start gap-2',
+          <%= helpers.ui_form url: '#', method: :get, class: 'gx-2 align-items-start',
                               data: { action: 'submit->clinic-tools#send', turbo: false } do %>
-            <div class="flex-grow-1">
+            <div class="col-12 col-sm">
               <%= tag.input id: "#{icon}-message", class: 'form-control', maxlength: 500, autocomplete: 'off',
                             aria: { label: t('forms.message'), required: true }, data: { blank: t('forms.message_blank') } %>
               <div class="pc-field-feedback"></div>
             </div>
-            <%= helpers.ui_button(t('forms.send'), type: :submit) %>
+            <div class="col-12 col-sm-auto d-grid">
+              <%= helpers.ui_button(t('forms.send'), type: :submit) %>
+            </div>
           <% end %>
         <% end %>
       </dialog>

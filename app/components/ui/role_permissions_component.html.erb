@@ -16,7 +16,7 @@
           </div>
         <% end %>
       </div>
-      <label class="form-check form-switch border-top pt-2">
+      <label class="form-check form-switch border-top pt-2 w-100">
         <%= form.check_box :status, { checked: @role.active?, class: 'form-check-input', role: 'switch', id: nil }, 'active', 'inactive' %>
         <%= t('roles.active') %>
       </label>

@@ -4,17 +4,17 @@
       <p role="alert" tabindex="-1" class="alert alert-danger" data-validation-alert><%= message %></p>
     <% end %>
   </div>
-  <fieldset>
+  <fieldset class="row row-cols-1 g-0">
     <legend class="visually-hidden"><%= t('identity.login.legend') %></legend>
     <%= helpers.auth_field(:login, :email) %>
     <%= helpers.auth_field(:login, :password) %>
-    <div class="pc-access-options">
-      <label>
+    <div class="pc-access-options row g-0">
+      <label class="col-12 col-sm-auto">
         <%= tag.input type: 'checkbox', name: 'remember', value: '1', autocomplete: 'off',
                       checked: helpers.request.post? && helpers.params[:remember] == '1', data: { sign_in_target: 'remember' } %>
         <%= t('identity.login.remember') %>
       </label>
-      <%= helpers.link_to t('identity.login.forgot'), helpers.forgot_password_path %>
+      <%= helpers.link_to t('identity.login.forgot'), helpers.forgot_password_path, class: 'col-12 col-sm-auto' %>
     </div>
     <%= helpers.auth_action(t('identity.login.title')) %>
   </fieldset>

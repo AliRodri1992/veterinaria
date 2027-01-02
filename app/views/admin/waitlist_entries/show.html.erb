@@ -12,12 +12,18 @@
         <%= ui_form url: admin_waitlist_entry_path(entry.public_id), method: :patch do |form| %>
           <%= hidden_field_tag :version, entry.lock_version %>
           <%= hidden_field_tag :context, Current.session.context_version %>
-          <%= form.label :status, 'Estado de la solicitud' %>
-          <%= form.select :status, WaitlistHelper.waitlist_states(Waitlist::FollowUp.options(entry)), { selected: entry.status }, class: 'form-select mb-3' %>
-          <%= form.label :note, 'Nota de seguimiento' %>
-          <%= form.text_area :note, maxlength: 1000, rows: 3, class: 'form-control mb-2' %>
+          <div class="col-12">
+            <%= form.label :status, 'Estado de la solicitud' %>
+            <%= form.select :status, WaitlistHelper.waitlist_states(Waitlist::FollowUp.options(entry)), { selected: entry.status }, class: 'form-select mb-3' %>
+          </div>
+          <div class="col-12">
+            <%= form.label :note, 'Nota de seguimiento' %>
+            <%= form.text_area :note, maxlength: 1000, rows: 3, class: 'form-control mb-2' %>
+          </div>
           <p class="small">Guardar como Invitado envía una invitación por correo e invalida la anterior. Cancelado es definitivo. La conversión se registra manualmente y no genera cobros.</p>
-          <%= ui_button 'Guardar seguimiento', type: :submit %>
+          <div class="col-12">
+            <%= ui_button 'Guardar seguimiento', type: :submit %>
+          </div>
         <% end %>
       <% end %>
     </div>

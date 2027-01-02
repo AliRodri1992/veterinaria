@@ -2,6 +2,7 @@
 
 Bootstrap 5.3.9 se carga desde la hoja de entrada de la aplicación. La versión instalada queda registrada en yarn.lock.
 
+- En móvil cada campo ocupa una fila completa de Bootstrap. Sigue la [convención de formularios](formularios.md#un-campo-por-fila-en-móviles).
 - Parte de la pantalla más estrecha. Usa filas y columnas de Bootstrap para distribuir campos, filtros y paneles. Coloca el contenido de las tarjetas dentro de cada columna para conservar los márgenes.
 - Usa Flexbox para alinear acciones en un eje. Permite que pasen a otra línea cuando se alargue una traducción.
 - Reserva CSS Grid para las proporciones de autenticación, la barra lateral, los indicadores alineados y las tarjetas que se ajustan al ancho disponible.

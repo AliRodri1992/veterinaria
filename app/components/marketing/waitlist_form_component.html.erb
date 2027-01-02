@@ -10,7 +10,7 @@
     <p class="pc-kicker"><%= helpers.ui_icon(:paw) %> PawCare Vet</p>
     <h2>Solicita acceso anticipado</h2>
     <p>Te avisaremos por correo. No se creará una cuenta.</p>
-    <%= helpers.ui_form model: @entry, url: helpers.waitlist_path, class: 'pc-wait-fields row' do |form| %>
+    <%= helpers.ui_form model: @entry, url: helpers.waitlist_path, class: 'pc-wait-fields' do |form| %>
       <% self.class::FIELDS.each do |field| %>
         <div class="<%= helpers.waitlist_column(field) %>">
           <%= helpers.ui_field @entry, field, id: "waitlist-#{field}", required: self.class::REQUIRED.include?(field) do |control| %>

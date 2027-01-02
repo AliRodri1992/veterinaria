@@ -10,6 +10,26 @@ RSpec.describe 'Responsive layouts', :js, type: :system do
     page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')
   end
 
+  it 'stacks the waitlist controls including the plan selector on phones' do
+    page.current_window.resize_to(390, 840)
+    visit root_path
+    click_button 'Solicitar acceso anticipado'
+    fields = all('.pc-wait-fields :is(.form-control, .form-select)', count: 6)
+    expect(fields.map { |field| field.native.rect.width }.uniq.size).to eq(1)
+    expect(fields.map { |field| field.native.rect.y }.uniq.size).to eq(6)
+  end
+
+  it 'gives the message its own row before the send action on phones' do
+    page.current_window.resize_to(390, 840)
+    enter_dashboard(app_dashboard_path)
+    click_button 'Asistente IA'
+    dialog = find('dialog[open]')
+    message = dialog.find('input[aria-label="Mensaje"]').native.rect
+    send_button = dialog.find_button('Enviar').native.rect
+    expect(message.width).to eq(send_button.width)
+    expect(send_button.y).to be >= message.y + message.height
+  end
+
   [390, 820, 1366].each do |width|
     context "with a viewport of #{width}px" do
       before { page.current_window.resize_to(width, 840) }

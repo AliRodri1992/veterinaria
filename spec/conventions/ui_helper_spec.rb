@@ -16,6 +16,21 @@ RSpec.describe UiHelper, type: :request do
     expect(files).to be_empty, "Use ui_form as documented in docs/formularios.md: #{files.join(', ')}"
   end
 
+  it 'starts account forms with a single Bootstrap column and preserves custom classes' do
+    get login_path
+    expect(Capybara.string(response.body)).to have_css('form.pc-sign-in.row.row-cols-1.g-0')
+  end
+
+  it 'rejects narrow base columns in forms and field groups' do
+    templates = Rails.root.glob('{app/views,app/components,spec/components/previews}/**/*.erb')
+    narrow = templates.select do |file|
+      source = file.read
+      source.match?(/ui_form|ui_field|auth_field|account_form/) &&
+        source.match?(/\b(?:row-cols-[2-6]|col-(?:[1-9]|1[01]))\b/)
+    end
+    expect(narrow).to be_empty, "Use col-12 or row-cols-1 below sm: #{narrow.join(', ')}"
+  end
+
   it 'keeps Bootstrap field feedback in the shared component' do
     component = Rails.root.join('app/components/ui/form_field_component.html.erb')
     templates = Rails.root.glob('app/{views,components}/**/*.erb')

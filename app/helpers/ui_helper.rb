@@ -16,10 +16,11 @@ module UiHelper
     link_to label, path, class: Ui::ButtonComponent.styles(**)
   end
 
-  def ui_form(data: {}, html: {}, **, &)
+  def ui_form(data: {}, html: {}, **options, &)
     controller = token_list('validation', data[:controller])
     action = token_list('input->validation#clear', data[:action])
-    form_with(**, html: html.merge(novalidate: true), data: data.merge(controller:, action:), &)
+    classes = class_names('row row-cols-1 g-0', options[:class], html[:class])
+    form_with(**options, html: html.merge(class: classes, novalidate: true), data: data.merge(controller:, action:), &)
   end
 
   def ui_field(record, attribute, **, &)

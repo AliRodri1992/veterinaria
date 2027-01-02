@@ -19,6 +19,15 @@ Todos los formularios deben reservar desde el primer render el espacio que ocupa
 - Solo el mensaje real lleva `role="alert"`, el identificador de error y la clase `invalid-feedback`. Al corregir el campo, elimina el mensaje y su referencia `aria-describedby` y conserva el contenedor vacío. Las validaciones locales de Stimulus siguen la misma regla.
 - Si el formulario presenta errores generales de validación, reserva también su espacio desde el inicio. Los campos ocultos y las acciones sin validación individual no necesitan un contenedor por control.
 
+## Un campo por fila en móviles
+
+En todos los formularios, incluidos filtros, diálogos y vistas previas, cada campo visible ocupa una fila completa por debajo de 576 px. Esta regla se aplica también a parciales y ViewComponents nuevos.
+
+- `ui_form` incluye la rejilla Bootstrap `row row-cols-1 g-0`. Usa `gx-3` o `g-3` cuando se necesite separación entre columnas.
+- Agrupa etiqueta, control, ayuda y espacio de validación en una misma columna. Usa `col-12 col-sm-6` para pasar a dos columnas desde 576 px o un prefijo mayor si falta espacio. En grupos anidados usa `row row-cols-1 row-cols-sm-2`.
+- Cada casilla o interruptor ocupa una fila con su etiqueta. Un grupo de opciones de una misma pregunta constituye un único campo. Los iconos y el botón para mostrar una contraseña permanecen dentro del control. Coloca las acciones del formulario en otra fila en móvil.
+- Verifica a 390 y 575 px que los campos ocupen el ancho disponible sin desplazamiento horizontal ni saltos al validar. A 576 px comprueba la distribución prevista para pantallas más anchas.
+
 ## Ejemplo de un formulario con errores
 
 El controlador suministra `draft`, la instancia de `Role` que se está creando. Al fallar, pasa la misma instancia a la vista. El contrato de esta ruta utiliza parámetros sin anidar.
@@ -27,14 +36,18 @@ El controlador suministra `draft`, la instancia de `Role` que se está creando. 
 <%= ui_form url: roles_path, data: { turbo: false } do |form| %>
   <%= form.hidden_field :version, value: Current.session.context_version %>
   <% %i[name code].each do |attribute| %>
-    <%= ui_field draft, attribute, id: "role-#{attribute}", required: true do |field| %>
-      <%= form.text_field attribute, value: draft[attribute], **field.input_options %>
+    <div class="col-12 col-sm-6">
+      <%= ui_field draft, attribute, id: "role-#{attribute}", required: true do |field| %>
+        <%= form.text_field attribute, value: draft[attribute], **field.input_options %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="col-12">
+    <%= ui_field draft, :scope_type, id: 'role-scope', required: true do |field| %>
+      <%= form.select :scope_type, [[t('roles.company'), 'company'], [t('roles.branch'), 'branch']],
+                      { selected: draft.scope_type }, field.input_options(base: 'form-select') %>
     <% end %>
-  <% end %>
-  <%= ui_field draft, :scope_type, id: 'role-scope', required: true do |field| %>
-    <%= form.select :scope_type, [[t('roles.company'), 'company'], [t('roles.branch'), 'branch']],
-                    { selected: draft.scope_type }, field.input_options(base: 'form-select') %>
-  <% end %>
+  </div>
   <%= form.submit t('roles.create'), class: 'btn btn-primary' %>
 <% end %>
 ```

@@ -146,11 +146,9 @@
 }
 
 .pc-access-options {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 6px 12px;
+  row-gap: 6px;
   margin-bottom: var(--auth-gap);
   font-size: 0.84rem;
 
@@ -214,7 +212,6 @@
 
       .pc-access-options {
         font-size: 0.8rem;
-        column-gap: 8px;
       }
     }
   }

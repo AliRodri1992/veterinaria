@@ -345,14 +345,6 @@
       font-size: 16px;
     }
 
-    .pc-search:focus-within {
-      position: absolute;
-      inset-inline: 8px;
-      max-width: none;
-      width: auto;
-      z-index: 5;
-    }
-
     .pc-clinic-heading {
       align-items: start;
       flex-direction: column;
@@ -400,7 +392,6 @@
     }
 
     .pc-ledger .form-select {
-      width: 100%;
       min-height: 44px;
     }
 
@@ -416,23 +407,13 @@
   }
 }
 
-@media (width < 460px) {
-  .pc-clinic .pc-search:not(:focus-within) {
-    flex: 0 0 40px;
-
-    .pc-icon {
-      pointer-events: none;
-      left: 10px;
-    }
-  }
-
-  .pc-clinic .pc-search:not(:focus-within) input {
-    padding: 0;
-    color: transparent;
-
-    &::placeholder {
-      color: transparent;
-    }
+@media (576px <= width < 768px) {
+  .pc-clinic .pc-search:focus-within {
+    position: absolute;
+    inset-inline: 8px;
+    max-width: none;
+    width: auto;
+    z-index: 5;
   }
 }
 
@@ -456,7 +437,7 @@
     .pc-main > .pc-heading button,
     .pc-day-summary,
     .pc-metrics,
-    .row:not(.pc-grid),
+    .pc-main > .row:not(.pc-grid),
     .pc-ledger :is(button, select, details),
     .pc-grid > :last-child {
       display: none !important;
