@@ -15,25 +15,29 @@
     </fieldset>
   </div>
   <div class="pc-offers">
-    <% self.class::PLANS.each_with_index do |plan, index| %>
-      <article class="<%= class_names('pc-panel', 'is-suggested' => index == self.class::DEFAULT_INDEX) %>" data-plan-guide-target="card">
-        <div class="pc-plan-head">
-          <%= helpers.market_icon(plan.icon) %>
-          <span class="pc-pick">Recomendado</span>
-        </div>
-        <h3 data-plan-name><%= plan.name %></h3>
-        <p><%= plan.description %></p>
-        <ul>
-          <% self.class.features(index).each do |feature| %>
-            <li><%= helpers.ui_icon(:check) %> <%= feature %></li>
-          <% end %>
-        </ul>
-        <%= helpers.access_button 'Me interesa este plan', plan: plan.name, class: 'w-100 mb-3', variant: :outline %>
-        <details>
-          <summary>Ver ejemplo <span class="visually-hidden">del plan <%= plan.name %></span> <%= helpers.ui_icon(:chevron) %></summary>
-          <p><%= plan.example %></p>
-        </details>
-      </article>
+    <%= render Ui::CardGridComponent.new do |grid| %>
+      <% self.class::PLANS.each_with_index do |plan, index| %>
+        <% grid.with_card do %>
+          <article class="<%= class_names('pc-panel', 'is-suggested' => index == self.class::DEFAULT_INDEX) %>" data-plan-guide-target="card">
+            <div class="pc-plan-head">
+              <%= helpers.market_icon(plan.icon) %>
+              <span class="pc-pick">Recomendado</span>
+            </div>
+            <h3 data-plan-name><%= plan.name %></h3>
+            <p><%= plan.description %></p>
+            <ul>
+              <% self.class.features(index).each do |feature| %>
+                <li><%= helpers.ui_icon(:check) %> <%= feature %></li>
+              <% end %>
+            </ul>
+            <%= helpers.access_button 'Me interesa este plan', plan: plan.name, class: 'w-100 mb-3', variant: :outline %>
+            <details>
+              <summary>Ver ejemplo <span class="visually-hidden">del plan <%= plan.name %></span> <%= helpers.ui_icon(:chevron) %></summary>
+              <p><%= plan.example %></p>
+            </details>
+          </article>
+        <% end %>
+      <% end %>
     <% end %>
   </div>
   <p class="visually-hidden" aria-live="polite">Plan recomendado para tu equipo

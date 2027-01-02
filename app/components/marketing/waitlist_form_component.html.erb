@@ -10,9 +10,9 @@
     <p class="pc-kicker"><%= helpers.ui_icon(:paw) %> PawCare Vet</p>
     <h2>Solicita acceso anticipado</h2>
     <p>Te avisaremos por correo. No se creará una cuenta.</p>
-    <%= helpers.ui_form model: @entry, url: helpers.waitlist_path, class: 'pc-wait-fields' do |form| %>
+    <%= helpers.ui_form model: @entry, url: helpers.waitlist_path, class: 'pc-wait-fields row' do |form| %>
       <% self.class::FIELDS.each do |field| %>
-        <div class="<%= 'pc-wide' unless %i[branches plan].include?(field) %>">
+        <div class="<%= helpers.waitlist_column(field) %>">
           <%= helpers.ui_field @entry, field, id: "waitlist-#{field}", required: self.class::REQUIRED.include?(field) do |control| %>
             <% case field %>
             <% when :plan %>
@@ -30,7 +30,7 @@
         </div>
       <% end %>
       <div hidden><%= text_field_tag :website, nil, tabindex: -1, autocomplete: 'off', aria: { label: 'Sitio web' } %></div>
-      <div class="pc-wide">
+      <div class="col-12">
         <% if @notice.present? %>
           <%= link_to 'Leer aviso de privacidad', @notice, target: '_blank', rel: 'noopener noreferrer' %>
         <% else %>
@@ -42,7 +42,9 @@
           <% end %>
         </div>
       </div>
-      <%= helpers.ui_button 'Unirme a la lista de espera', type: :submit, class: 'pc-wide', data: { turbo_submits_with: 'Enviando…' } %>
+      <div class="col-12 d-grid">
+        <%= helpers.ui_button 'Unirme a la lista de espera', type: :submit, data: { turbo_submits_with: 'Enviando…' } %>
+      </div>
     <% end %>
   <% end %>
 <% end %>

@@ -1,0 +1,12 @@
+<%= ui_form url: admin_waitlist_entries_path, method: :get, class: 'pc-filters row g-3 align-items-end' do |form| %>
+  <label class="col-12 col-md-6 col-xl-4">Buscar contacto o clínica<%= form.search_field :search, value: filters[:search], placeholder: 'Nombre o correo', class: 'form-control' %></label>
+  <label class="col-12 col-sm-6 col-md-3 col-xl-2">Estado<%= form.select :status, WaitlistHelper.waitlist_states, { include_blank: 'Todos', selected: filters[:status] }, class: 'form-select' %></label>
+  <label class="col-12 col-sm-6 col-md-3 col-xl-2">Plan<%= form.select :plan, WaitlistHelper.plan_names, { include_blank: 'Todos', selected: filters[:plan] }, class: 'form-select' %></label>
+  <% { from: 'Desde', to: 'Hasta' }.each do |field, caption| %>
+    <label class="col-12 col-sm-6 col-md-4 col-xl-2"><%= caption %><%= form.date_field field, value: filters[field], class: 'form-control' %></label>
+  <% end %>
+  <div class="col-12 col-md-4 col-xl-12 d-flex flex-wrap align-items-center gap-3">
+    <%= ui_button 'Filtrar', type: :submit %>
+    <%= link_to 'Limpiar', admin_waitlist_entries_path %>
+  </div>
+<% end %>

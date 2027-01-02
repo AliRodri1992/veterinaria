@@ -1,16 +1,16 @@
 <footer class="pc-market-footer">
   <div class="pc-container">
-    <div class="pc-footer-grid">
-      <div>
+    <div class="pc-footer-grid row">
+      <div class="col-12 col-lg-6">
         <%= helpers.brand_link %>
         <p>Agenda, pacientes y seguimiento en un solo lugar para tu equipo veterinario.</p>
       </div>
-      <nav aria-label="Producto">
+      <nav class="col-6 col-lg-3" aria-label="Producto">
         <h2>Producto</h2>
         <%= render 'marketing/links' %>
         <%= helpers.access_button 'Acceso anticipado', variant: :ghost, class: 'pc-footer-access' %>
       </nav>
-      <nav aria-label="Cuenta">
+      <nav class="col-6 col-lg-3" aria-label="Cuenta">
         <h2>Cuenta</h2>
         <%= link_to 'Acceder a mi cuenta', helpers.login_path %>
         <%= link_to 'Crear mi cuenta', helpers.register_path %>

@@ -1,0 +1,18 @@
+<%= ui_form url: roles_path, class: 'row gx-3', data: { turbo: false } do |form| %>
+  <%= form.hidden_field :version, value: Current.session.context_version %>
+  <% %i[name code scope_type].each do |attribute| %>
+    <div class="<%= attribute == :scope_type ? 'col-12' : 'col-12 col-sm-6' %> mt-2">
+      <%= ui_field draft, attribute, id: "role-#{attribute}", required: true do |field| %>
+        <% if attribute == :scope_type %>
+          <%= form.select attribute, [[t('roles.company'), 'company'], [t('roles.branch'), 'branch']],
+                          { selected: draft.scope_type }, field.input_options(base: 'form-select') %>
+        <% else %>
+          <%= form.text_field attribute, value: draft[attribute], **field.input_options %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="col-12">
+    <%= form.submit t('roles.create'), class: 'btn btn-primary mt-3' %>
+  </div>
+<% end %>

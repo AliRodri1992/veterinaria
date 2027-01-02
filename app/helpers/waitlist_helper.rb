@@ -7,6 +7,10 @@ module WaitlistHelper
     ui_button(label, data:, aria: { haspopup: 'dialog' }, **)
   end
 
+  def waitlist_column(field)
+    { branches: 'col-12 col-sm-5', plan: 'col-12 col-sm-7' }.fetch(field, 'col-12')
+  end
+
   def waitlist_form
     render Marketing::WaitlistFormComponent.new(entry: WaitlistEntry.new, notice: Waitlist::Campaign.notice)
   end

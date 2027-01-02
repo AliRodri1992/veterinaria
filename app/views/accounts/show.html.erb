@@ -1,4 +1,4 @@
-<section class="pc-sign-in">
+<section class="pc-sign-in text-break">
   <h1>Mi cuenta</h1>
   <p><%= Current.session.user.user_profile.preferred_name %> · <%= Current.session.user.email %></p>
   <% if Current.session.directory.portals.any? %>
@@ -10,16 +10,7 @@
   <% if RolePolicy.new(Current.authorization, Role).index? %>
     <%= link_to t('roles.title'), roles_path, class: 'btn btn-outline-primary mb-3' %>
   <% end %>
-  <h2>Sesiones activas</h2>
-  <% @sessions.each do |device| %>
-    <div class="my-3">
-      <strong><%= device == Current.session ? 'Sesión actual' : 'Otro dispositivo' %></strong>
-      <p class="text-break"><%= device.user_agent.to_s.truncate(90) %></p>
-      <%= button_to 'Cerrar sesión', device == Current.session ? logout_path : session_account_path(device.public_id),
-                    method: :delete, class: 'btn btn-outline-secondary' %>
-    </div>
-  <% end %>
-  <%= button_to 'Cerrar todas las sesiones', sessions_account_path, method: :delete, class: 'btn btn-outline-danger' %>
+  <%= render 'sessions', sessions: @sessions %>
   <%= tag.details class: 'mt-4', open: identity_form&.context == :change_email do %>
     <summary>Cambiar correo</summary>
     <%= account_form(email_account_path) do %>

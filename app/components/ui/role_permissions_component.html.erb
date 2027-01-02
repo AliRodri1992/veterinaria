@@ -5,13 +5,17 @@
     <%= form.hidden_field :version, value: @version %>
     <%= form.hidden_field :lock_version, value: @role.lock_version %>
     <fieldset class="mt-3" <%= 'disabled' unless @editable %>>
-      <% @choices.each do |key, delegable| %>
-        <label class="form-check form-switch py-1">
-          <%= check_box_tag 'keys[]', key, assigned.include?(key), id: nil, role: 'switch',
-                            class: 'form-check-input', disabled: !delegable %>
-          <span class="form-check-label"><%= key %></span>
-        </label>
-      <% end %>
+      <div class="row row-cols-1 row-cols-xl-2 gx-2 text-break">
+        <% @choices.each do |key, delegable| %>
+          <div class="col">
+            <label class="form-check form-switch py-1">
+              <%= check_box_tag 'keys[]', key, assigned.include?(key), id: nil, role: 'switch',
+                                class: 'form-check-input', disabled: !delegable %>
+              <span class="form-check-label"><%= key %></span>
+            </label>
+          </div>
+        <% end %>
+      </div>
       <label class="form-check form-switch border-top pt-2">
         <%= form.check_box :status, { checked: @role.active?, class: 'form-check-input', role: 'switch', id: nil }, 'active', 'inactive' %>
         <%= t('roles.active') %>

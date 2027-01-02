@@ -294,7 +294,7 @@
 
 .pc-main {
   padding: var(--space);
-  max-width: 1600px;
+  max-width: var(--vet-workspace-width);
   margin: auto;
 }
 
@@ -323,15 +323,14 @@
 }
 
 .pc-metrics,
-.pc-grid,
 .pc-pets {
   display: grid;
-  gap: 16px;
+  gap: var(--vet-grid-gap);
 }
 
 .pc-metrics {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 20px;
+  margin-bottom: var(--vet-space-5);
 
   article {
     padding: 20px 16px;
@@ -369,11 +368,6 @@
     width: 24px;
     height: 24px;
   }
-}
-
-.pc-grid {
-  grid-template-columns: minmax(0, 2.2fr) minmax(275px, 1fr);
-  align-items: start;
 }
 
 .pc-ledger {
@@ -514,14 +508,6 @@
 }
 
 @media (width < 1220px) {
-  .pc-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pc-grid > .d-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
-  }
-
   .pc-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

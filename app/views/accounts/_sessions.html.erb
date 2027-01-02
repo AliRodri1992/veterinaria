@@ -1,0 +1,10 @@
+<h2>Sesiones activas</h2>
+<% sessions.each do |device| %>
+  <div class="my-3">
+    <strong><%= device == Current.session ? 'Sesión actual' : 'Otro dispositivo' %></strong>
+    <p class="text-break"><%= device.user_agent.to_s.truncate(90) %></p>
+    <%= button_to 'Cerrar sesión', device == Current.session ? logout_path : session_account_path(device.public_id),
+                  method: :delete, class: 'btn btn-outline-secondary' %>
+  </div>
+<% end %>
+<%= button_to 'Cerrar todas las sesiones', sessions_account_path, method: :delete, class: 'btn btn-outline-danger' %>

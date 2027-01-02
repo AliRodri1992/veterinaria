@@ -80,9 +80,8 @@ body:has(.pc-wait-dialog[open]) {
 }
 
 .pc-wait-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 0 12px;
+  --bs-gutter-x: var(--vet-space-3);
+
   font-size: 0.875rem;
 
   .form-check {
@@ -104,10 +103,6 @@ body:has(.pc-wait-dialog[open]) {
     border-color: var(--bs-danger);
   }
 
-  .pc-wide {
-    grid-column: 1 / -1;
-  }
-
   p {
     margin-bottom: 8px;
     color: var(--vet-muted);
@@ -118,18 +113,14 @@ body:has(.pc-wait-dialog[open]) {
   overflow-wrap: anywhere;
 
   .pc-metrics {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: var(--vet-grid-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
 
     article {
-      display: flex;
+      flex-direction: row;
       align-items: center;
       padding: 18px;
       gap: 14px;
-      background: var(--vet-surface);
-      border: 1px solid var(--vet-border);
-      border-radius: 16px;
     }
 
     strong {
@@ -143,13 +134,7 @@ body:has(.pc-wait-dialog[open]) {
   }
 
   .pc-filters {
-    display: flex;
-    align-items: end;
-    flex-wrap: wrap;
-    gap: 12px;
-
     label {
-      flex: 1 0 150px;
       font-size: 0.875rem;
       font-weight: 600;
     }
@@ -175,10 +160,6 @@ body:has(.pc-wait-dialog[open]) {
   .pc-wait-dialog h2 {
     font-size: 1.3rem;
     margin-top: 12px;
-  }
-
-  .pc-wait-fields {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .pc-intro .pc-market-actions > * {

@@ -1,11 +1,8 @@
 .pc-auth {
-  width: min(1080px, 93%);
+  width: min(var(--vet-auth-width), 93%);
   margin: auto;
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 32px;
+  padding-block: var(--vet-space-8);
 
   main {
     display: grid;
@@ -444,28 +441,15 @@
   }
 }
 
-.pc-auth-form,
-.pc-registration-names,
 .pc-registration-passwords {
-  display: grid;
-  column-gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.pc-registration-names,
-.pc-registration-passwords {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.pc-registration-passwords {
-  margin-bottom: 12px;
-
-  @media (width < 620px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  margin-bottom: var(--vet-space-3);
 }
 
 .pc-auth-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--vet-grid-gap);
+
   h1 {
     margin-bottom: 4px;
   }
@@ -553,7 +537,7 @@
 
   @media (width < 420px) {
     .pc-registration-names {
-      column-gap: 10px;
+      --bs-gutter-x: 10px;
 
       .pc-credential {
         padding-inline: 8px;

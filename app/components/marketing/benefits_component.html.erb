@@ -1,9 +1,11 @@
 <section id="funciones" class="pc-benefits" aria-label="Funcionalidades">
-  <% self.class::BENEFITS.each do |icon, title, description| %>
-    <div>
-      <%= helpers.market_icon(icon) %>
-      <h2><%= title %></h2>
-      <p><%= description %></p>
-    </div>
+  <%= render Ui::CardGridComponent.new do |grid| %>
+    <% self.class::BENEFITS.each do |icon, title, description| %>
+      <% grid.with_card do %>
+        <%= helpers.market_icon(icon) %>
+        <h2><%= title %></h2>
+        <p><%= description %></p>
+      <% end %>
+    <% end %>
   <% end %>
 </section>

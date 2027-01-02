@@ -4,22 +4,7 @@
   <% if policy(Role).create? %>
     <%= tag.details class: 'card p-3 mb-3', open: draft.errors.any? do %>
       <summary><%= t('roles.create') %></summary>
-      <%= ui_form url: roles_path, data: { turbo: false } do |form| %>
-        <%= form.hidden_field :version, value: Current.session.context_version %>
-        <% %i[name code scope_type].each do |attribute| %>
-          <div class="mt-2">
-            <%= ui_field draft, attribute, id: "role-#{attribute}", required: true do |field| %>
-              <% if attribute == :scope_type %>
-                <%= form.select attribute, [[t('roles.company'), 'company'], [t('roles.branch'), 'branch']],
-                                { selected: draft.scope_type }, field.input_options(base: 'form-select') %>
-              <% else %>
-                <%= form.text_field attribute, value: draft[attribute], **field.input_options %>
-              <% end %>
-            <% end %>
-          </div>
-        <% end %>
-        <%= form.submit t('roles.create'), class: 'btn btn-primary mt-3' %>
-      <% end %>
+      <%= render 'form', draft: draft %>
     <% end %>
   <% end %>
   <% roles.each do |role| %>

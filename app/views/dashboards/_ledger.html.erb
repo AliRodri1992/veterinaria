@@ -1,0 +1,54 @@
+<section class="pc-panel pc-ledger" id="<%= table %>" data-search="<%= dashboard_sections[table].last %>">
+  <div class="pc-heading">
+    <h2><%= dashboard_area == 'app' ? 'Agenda de hoy' : 'Veterinarias' %></h2>
+    <select class="form-select" aria-label="Filtrar por estado" data-action="ledger#filter">
+      <option value="">Todos los estados</option>
+      <%= options_for_select(data[:rows].map { |row| row[3] }.uniq) %>
+    </select>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr>
+        <% data[:columns].each do |column| %><th scope="col"><%= column %></th><% end %>
+        <th scope="col"><span class="visually-hidden">Detalle</span></th>
+      </tr></thead>
+      <tbody>
+      <% data[:rows].each_with_index do |(time, name, service, state, tone, description, pet), index| %>
+        <tr id="row-<%= index %>" data-search="<%= [name, service, time].join(' · ') %>" data-ledger-target="row" data-state="<%= state %>">
+          <td><%= time %><% if dashboard_area == 'admin' %><span class="d-lg-none"><%= time == '1' ? ' sede' : ' sedes' %></span><% end %></td>
+          <th scope="row">
+            <% if pet %>
+              <%= image_tag "pawcare/#{pet}.svg", alt: '', width: 34, height: 34 %>
+            <% else %>
+              <span class="pc-initial"><%= name.first %></span>
+            <% end %>
+            <%= name %>
+          </th>
+          <td><%= service %></td>
+          <td><%= render Ui::StatusComponent.new(state, tone: tone) %></td>
+          <td>
+            <button class="pc-tool" aria-label="Ver detalle de <%= name %>" data-action="ledger#open" data-title="<%= name %> · <%= service %>" data-description="<%= description %>">
+              <%= ui_icon(:chevron) %>
+            </button>
+          </td>
+        </tr>
+      <% end %>
+      </tbody>
+    </table>
+  </div>
+  <dialog data-ledger-target="dialog" aria-labelledby="detail-title" class="pc-panel">
+    <h2 id="detail-title" data-ledger-target="title"></h2>
+    <p data-ledger-target="description"></p>
+    <form method="dialog"><%= ui_button('Cerrar', type: :submit) %></form>
+  </dialog>
+  <details id="<%= directory %>" class="pc-directory" data-search="<%= dashboard_sections[directory].last %>">
+    <summary>
+      <%= ui_icon(dashboard_sections[directory].first) %>
+      <strong><%= dashboard_sections[directory].last %></strong>
+      <span>· <%= data[:rows].size %> <%= dashboard_area == 'app' ? 'en agenda' : 'registradas' %></span>
+    </summary>
+    <% data[:rows].each do |_, name, _, _, _, description| %>
+      <div class="pc-item"><strong><%= name %></strong> <%= description %></div>
+    <% end %>
+  </details>
+</section>

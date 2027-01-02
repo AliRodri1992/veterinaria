@@ -3,7 +3,7 @@
 <% end %>
 <% content_for :shell do %>
   <%= yield :auth_tools %>
-  <div class="pc-auth">
+  <div class="pc-auth container-fluid px-0 d-flex flex-column justify-content-center">
     <main>
       <aside class="pc-welcome">
         <p><%= t('identity.welcome') %><br><%= t('identity.companions') %></p>

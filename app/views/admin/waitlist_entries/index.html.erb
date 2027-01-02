@@ -3,16 +3,7 @@
 <h1 class="mt-2 mb-4">Lista de espera</h1>
 <%= render Ui::MetricsComponent.new(WaitlistHelper.waitlist_metrics(counts)) %>
 <section class="pc-panel mt-4">
-  <%= ui_form url: admin_waitlist_entries_path, method: :get, class: 'pc-filters' do |form| %>
-    <label>Buscar contacto o clínica<%= form.search_field :search, value: filters[:search], placeholder: 'Nombre o correo', class: 'form-control' %></label>
-    <label>Estado<%= form.select :status, WaitlistHelper.waitlist_states, { include_blank: 'Todos', selected: filters[:status] }, class: 'form-select' %></label>
-    <label>Plan<%= form.select :plan, WaitlistHelper.plan_names, { include_blank: 'Todos', selected: filters[:plan] }, class: 'form-select' %></label>
-    <% { from: 'Desde', to: 'Hasta' }.each do |field, caption| %>
-      <label><%= caption %><%= form.date_field field, value: filters[field], class: 'form-control' %></label>
-    <% end %>
-    <%= ui_button 'Filtrar', type: :submit %>
-    <%= link_to 'Limpiar', admin_waitlist_entries_path %>
-  <% end %>
+  <%= render 'filters', filters: filters %>
   <div class="d-flex align-items-center flex-wrap gap-2 my-4">
     <h2 class="h5 me-auto">Resultados (<%= total %>)</h2>
     <% %w[csv xlsx].each do |format| %>

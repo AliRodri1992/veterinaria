@@ -25,7 +25,7 @@
 
   .pc-clinic-heading {
     align-items: end;
-    margin-bottom: 24px;
+    margin-bottom: var(--vet-section-gap);
     gap: 15px;
   }
 
@@ -45,7 +45,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: var(--vet-grid-gap);
     padding: 24px;
     background: linear-gradient(110deg, var(--vet-cobalt-950), var(--vet-cobalt-900));
     color: white;
@@ -91,7 +91,7 @@
   }
 
   .pc-metrics {
-    margin-bottom: 24px;
+    margin-bottom: var(--vet-section-gap);
 
     article {
       display: grid;
@@ -122,7 +122,7 @@
   .pc-clinic-visit {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--vet-grid-gap);
     background: transparent;
     width: 100%;
     padding: 9px 0;
@@ -456,14 +456,14 @@
     .pc-main > .pc-heading button,
     .pc-day-summary,
     .pc-metrics,
-    .row,
+    .row:not(.pc-grid),
     .pc-ledger :is(button, select, details),
-    .pc-grid > .d-grid {
+    .pc-grid > :last-child {
       display: none !important;
     }
 
-    .pc-grid {
-      display: block;
+    .pc-grid > :first-child {
+      width: 100%;
     }
   }
 }
