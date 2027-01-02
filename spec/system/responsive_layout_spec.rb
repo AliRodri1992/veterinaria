@@ -4,11 +4,12 @@ require_relative '../support/workspaces'
 RSpec.describe 'Responsive layouts', :js, type: :system do
   include_context 'with workspace grants'
 
+  let(:sections) { %w[.pc-benefits .pc-offers] }
+
   def fits_viewport?
     page.evaluate_script('document.documentElement.scrollWidth <= window.innerWidth')
   end
 
-  sections = %w[.pc-benefits .pc-offers]
   [390, 820, 1366].each do |width|
     context "with a viewport of #{width}px" do
       before { page.current_window.resize_to(width, 840) }
