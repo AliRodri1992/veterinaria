@@ -338,22 +338,29 @@
   }
 
   .pc-entry {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
     padding: calc(2 * var(--registration-gap)) clamp(18px, 3vw, 44px);
   }
 
   .pc-entry-header {
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     margin-bottom: var(--registration-gap);
   }
 
+  .pc-brand {
+    grid-column: 2;
+  }
+
   .pc-switch {
     position: static;
+    justify-self: end;
   }
 
   .pc-sign-in {
-    max-width: 560px;
+    max-width: none;
   }
 
   @media (width < 960px) {
@@ -420,6 +427,10 @@
     font-size: 0.875rem;
     line-height: 1.4;
     color: var(--vet-muted);
+  }
+
+  > :first-child {
+    text-align: center;
   }
 
   > :first-child,

@@ -12,6 +12,15 @@ RSpec.describe 'Personal registration', type: :system do
       JS
     end
 
+    it "centers the registration header over the fields at #{width}px", :js do
+      page.current_window.resize_to(width, height)
+      visit register_path
+      brand = find('.pc-entry-header .pc-brand').native.rect
+      form = find('.pc-registration').native.rect
+      expect(brand.x + (brand.width / 2.0)).to be_within(1).of(form.x + (form.width / 2.0))
+      expect(find('.pc-registration h1').native.css_value('text-align')).to eq('center')
+    end
+
     it "keeps controls in place during registration errors at #{width}px", :js do
       page.current_window.resize_to(width, height)
       visit register_path
